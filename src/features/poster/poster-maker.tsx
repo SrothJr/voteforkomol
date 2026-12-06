@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Check, CircleCheck, Download, Hand, Link2, Loader2, MessageCircle, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Link2, Loader2, MessageCircle, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { templates, templateAsset, type PosterTemplate } from "./templates";
 import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } from "./compose";
-import { preparePhoto, warmUp, type PreparedPhoto } from "./vision";
+import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
+import { CropDialog } from "./crop-dialog";
 
 type Status = "idle" | "processing" | "ready" | "error";
 type T = Dictionary["poster"];
@@ -63,6 +64,9 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [result, setResult] = useState<{ url: string; manual: boolean } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
+  const [caption, setCaption] = useState(0); // index into t.captions, -1 = none
+  const [cropSrc, setCropSrc] = useState<HTMLCanvasElement | null>(null);
+  const [original, setOriginal] = useState<HTMLCanvasElement | null>(null);
   const blobRef = useRef<Promise<Blob> | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -96,10 +100,22 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    try {
+      const src = await loadSource(file, 2400); // keep detail for tight crops (e.g. one person in a group photo)
+      setOriginal(src);
+      setCropSrc(src); // → crop step first
+    } catch (err) {
+      console.error(err);
+      alert(t.error);
+    }
+  }
+
+  async function process(cropped: HTMLCanvasElement) {
+    setCropSrc(null);
     setStatus("processing");
     setNotice(null);
     try {
-      const p = await preparePhoto(file);
+      const p = await preparePhoto(cropped);
       setPhoto(p);
       setAdjust(defaultAdjust);
       setNotice(!p.face ? "noFace" : p.faceCount > 1 ? "manyFaces" : null);
@@ -181,25 +197,32 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     const blob = await (blobRef.current ?? exportBlob());
     const name = nextFileName();
     const file = new File([blob], name, { type: "image/jpeg" });
-    const text = `${t.shareText} ${siteLink()}`;
+    const text = caption >= 0 ? `${t.captions[caption]} ${siteLink()}` : "";
     const label = app === "more" ? "" : t[app];
+
+    // Facebook drops any text that comes with a shared image, so the caption goes to the clipboard to paste.
+    if (text && app === "facebook") {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(t.captionCopied.replace("{app}", label), 7000);
+    }
 
     // Phones: the system share sheet hands the image itself to Facebook / WhatsApp / Messenger.
     if (navigator.canShare?.({ files: [file] })) {
-      if (label) showToast(t.pickApp.replace("{app}", label), 4000);
-      try { await navigator.share(app === "facebook" ? { files: [file] } : { files: [file], text }); } catch { /* cancelled */ }
+      if (label && !(text && app === "facebook")) showToast(t.pickApp.replace("{app}", label), 4000);
+      try { await navigator.share(app === "facebook" || !text ? { files: [file] } : { files: [file], text }); } catch { /* cancelled */ }
       return;
     }
     // No image sharing here (computer, in-app browser): save the poster, then open the app with the site link.
+    const linkText = text || `${t.shareText} ${siteLink()}`;
     if (app === "more") {
-      try { await navigator.clipboard.writeText(text); showToast(t.linkCopied); } catch { await saveFile(blob, name); }
+      try { await navigator.clipboard.writeText(linkText); showToast(t.linkCopied); } catch { await saveFile(blob, name); }
       return;
     }
     const saved = await saveFile(blob, name);
-    if (saved) showToast(t.savedThenPost.replace("{app}", label), 4500);
+    if (saved && !(text && app === "facebook")) showToast(t.savedThenPost.replace("{app}", label), 4500);
     const link = encodeURIComponent(siteLink());
     const target = app === "facebook" ? `https://www.facebook.com/sharer/sharer.php?u=${link}`
-      : app === "whatsapp" ? `https://wa.me/?text=${encodeURIComponent(text)}`
+      : app === "whatsapp" ? `https://wa.me/?text=${encodeURIComponent(linkText)}`
       : `fb-messenger://share/?link=${link}`;
     if (saved) window.open(target, "_blank", "noopener");
   }
@@ -269,6 +292,12 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
               hasPhoto ? "h-12 bg-chip text-[16px] text-ink active:bg-chip-hover" : "h-14 bg-brand text-[18px] text-white shadow-sm active:bg-brand-dark")}>
             <Camera className="size-6" aria-hidden /> {hasPhoto ? t.changePhoto : t.pickPhoto}
           </button>
+          {hasPhoto && original && (
+            <button type="button" onClick={() => setCropSrc(original)}
+              className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-chip text-[16px] font-bold active:bg-chip-hover">
+              <Crop className="size-5" aria-hidden /> {t.recrop}
+            </button>
+          )}
           {!hasPhoto && <p className="mt-2 text-[15px] leading-snug text-muted">{t.photoTip}</p>}
           <p className="mt-2 flex items-center gap-1.5 text-[13px] text-brand-dark">
             <ShieldCheck className="size-4 shrink-0" aria-hidden /> {t.privacy}
@@ -366,12 +395,30 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         </div>
       )}
 
+      {cropSrc && <CropDialog src={cropSrc} t={t} onDone={process} onCancel={() => setCropSrc(null)} />}
+
       {/* Share sheet — pick the app, like the phone's own share menu */}
       {sheet && (
         <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={() => setSheet(false)} role="dialog" aria-modal="true" aria-label={t.shareTo}>
           <div className="mx-auto w-full max-w-xl rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
-            <h2 className="mb-4 text-center text-[18px] font-bold">{t.shareTo}</h2>
+            <div className="max-h-[42dvh] overflow-y-auto">
+              <h2 className="mb-2 text-[16px] font-bold">{t.captionTitle}</h2>
+              <div className="space-y-2" role="radiogroup" aria-label={t.captionTitle}>
+                {[...t.captions.map((c, i) => [i, c] as const), [-1, t.noCaption] as const].map(([i, c]) => (
+                  <button key={i} type="button" role="radio" aria-checked={caption === i} onClick={() => setCaption(i)}
+                    className={clsx("flex w-full items-start gap-2.5 rounded-xl border-2 p-3 text-left text-[15px] leading-snug transition",
+                      caption === i ? "border-brand bg-brand-soft" : "border-line bg-card")}>
+                    <span className={clsx("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                      caption === i ? "border-brand bg-brand text-white" : "border-line")}>
+                      {caption === i && <Check className="size-3" strokeWidth={4} aria-hidden />}
+                    </span>
+                    <span className={i === -1 ? "font-semibold text-muted" : ""}>{c}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <h2 className="mt-4 mb-3 text-center text-[17px] font-bold">{t.shareTo}</h2>
             <div className="grid grid-cols-4 gap-2">
               {([
                 ["facebook", t.facebook, "bg-[#1877f2]", <FacebookMark key="f" />],

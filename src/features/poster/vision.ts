@@ -43,15 +43,61 @@ function loadTools() {
 /** Start downloading models early (e.g. when the poster page opens). */
 export function warmUp() { void loadTools(); }
 
-async function toCanvas(file: Blob): Promise<HTMLCanvasElement> {
+/** Decode a photo (EXIF orientation honoured) into a canvas no larger than maxSide. */
+export async function loadSource(file: Blob, maxSide = MAX_SIDE): Promise<HTMLCanvasElement> {
   const bmp = await createImageBitmap(file); // honours EXIF orientation in modern browsers
-  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * k);
   c.height = Math.round(bmp.height * k);
   c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close();
   return c;
+}
+
+async function toCanvas(input: Blob | HTMLCanvasElement): Promise<HTMLCanvasElement> {
+  if (!(input instanceof HTMLCanvasElement)) return loadSource(input);
+  const k = Math.min(1, MAX_SIDE / Math.max(input.width, input.height));
+  const c = document.createElement("canvas"); // always a private copy: preparePhoto draws into it
+  c.width = Math.round(input.width * k); c.height = Math.round(input.height * k);
+  c.getContext("2d")!.drawImage(input, 0, 0, c.width, c.height);
+  return c;
+}
+
+/**
+ * Largest face in a canvas (pixel coords), used to pre-frame the crop screen.
+ * The short-range detector misses small faces (wide or group photos), so if the whole image finds nothing
+ * we scan overlapping square tiles at two sizes.
+ */
+export async function findFace(c: HTMLCanvasElement): Promise<{ eyeX: number; eyeY: number; width: number } | null> {
+  const { detector } = await loadTools();
+  const scan = (x: number, y: number, side: number, src: HTMLCanvasElement) => {
+    let input = src;
+    if (side) {
+      input = document.createElement("canvas");
+      input.width = input.height = Math.min(512, side);
+      input.getContext("2d")!.drawImage(src, x, y, side, side, 0, 0, input.width, input.height);
+    }
+    const w = side || src.width, h = side || src.height;
+    return detector.detect(input).detections.map((d) => {
+      const [re, le] = d.keypoints;
+      return { eyeX: x + ((re.x + le.x) / 2) * w, eyeY: y + ((re.y + le.y) / 2) * h, width: (d.boundingBox!.width / input.width) * w, score: d.categories?.[0]?.score ?? 0 };
+    });
+  };
+  let found = scan(0, 0, 0, c);
+  const m = Math.min(c.width, c.height);
+  for (const side of [m, Math.round(m / 2)]) {
+    if (found.length || side < 160) break;
+    const step = Math.round(side / 2);
+    for (let y = 0; y + side <= c.height + 1; y += step) {
+      for (let x = 0; x + side <= c.width + 1; x += step) found.push(...scan(Math.min(x, c.width - side), Math.min(y, c.height - side), side, c));
+      if (y + side >= c.height) break;
+    }
+  }
+  if (!found.length) return null;
+  found = found.filter((f) => f.score >= 0.6).length ? found.filter((f) => f.score >= 0.6) : found;
+  const best = found.reduce((a, b) => (a.width >= b.width ? a : b));
+  return { eyeX: best.eyeX, eyeY: best.eyeY, width: best.width };
 }
 
 const smooth = (e0: number, e1: number, x: number) => {
@@ -198,7 +244,7 @@ function guidedCoefficients(rgb: Float32Array[], p: Float32Array, w: number, h: 
 
 const GRID = 640; // working size for mask refinement (memory-friendly on phones)
 
-export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
+export async function preparePhoto(file: Blob | HTMLCanvasElement): Promise<PreparedPhoto> {
   const [src, { detector, segmenter }] = await Promise.all([toCanvas(file), loadTools()]);
   const W = src.width, H = src.height;
 
