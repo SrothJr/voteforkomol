@@ -41,7 +41,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     title: { default: t.meta.title, template: `%s · ${t.candidate.name}` },
     description: t.meta.description,
     alternates: { languages: { bn: localePath("bn"), en: localePath("en") } },
-    openGraph: { title: t.meta.title, description: t.meta.description, images: ["/img/og.jpg"], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
+    openGraph: { title: t.meta.title, description: t.meta.description, images: [{ url: "/img/og-komol.jpg", width: 1200, height: 630, alt: t.meta.title }], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
+    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/img/og-komol.jpg"] },
   };
 }
 

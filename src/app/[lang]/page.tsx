@@ -95,14 +95,14 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             return (
               <div key={label as string} className="flex items-start gap-3">
                 <I className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
-                <div><dt className="sr-only">{label as string}</dt><dd><span className="text-muted">{label as string}: </span><span className="font-semibold">{value as string}</span></dd></div>
+                <div><dt className="sr-only">{label as string}</dt><dd><span className="text-muted">{label as string}: </span><span className={label === h.aboutDate ? "font-display text-[18px] font-bold" : "font-semibold"}>{value as string}</span></dd></div>
               </div>
             );
           })}
         </dl>
       </section>
 
-      <p className="px-4 pt-2 text-center text-sm text-muted">{t.footer.line}</p>
+      <p className="px-4 pt-2 text-center font-display text-[15px] font-semibold text-muted">{t.footer.line}</p>
     </div>
   );
 }
