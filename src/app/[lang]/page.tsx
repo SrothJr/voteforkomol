@@ -35,7 +35,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </p>
           <div className="mt-4 grid w-full grid-cols-[1fr_auto] gap-2">
             <Link href={localePath(lang, "/poster")}
-              className="flex h-12 items-center justify-center gap-2 rounded-lg bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
+              className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
               <ImagePlus className="size-5" aria-hidden /> {h.makePoster}
             </Link>
             <ShareButton label={h.share} text={t.meta.title} />
@@ -44,16 +44,16 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* Countdown */}
-      <section className="mx-3 rounded-xl bg-card p-4 shadow-sm">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h2 className="text-[17px] font-bold">{h.countdownTitle}</h2>
-          <span className="flex items-center gap-1 text-sm text-muted"><CalendarDays className="size-4" aria-hidden />{h.electionDay}</span>
-        </div>
+      <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
+        <h2 className="mb-3 text-[18px] font-bold">{h.countdownTitle}</h2>
         <Countdown lang={lang} t={h} />
+        <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gold-soft px-3 py-2.5 text-center text-[17px] font-semibold text-[#4d3b00]">
+          <CalendarDays className="size-5 shrink-0 text-[#8a6d00]" aria-hidden /> {h.electionDay}
+        </p>
       </section>
 
       {/* Actions — a simple list like Facebook's menu */}
-      <section className="mx-3 overflow-hidden rounded-xl bg-card shadow-sm">
+      <section className="mx-3 overflow-hidden rounded-2xl bg-card shadow-sm">
         <h2 className="px-4 pt-4 pb-2 text-[17px] font-bold">{h.whatToDo}</h2>
         <ul className="divide-y divide-line">
           <li>
@@ -82,7 +82,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* About — only facts we know */}
-      <section className="mx-3 rounded-xl bg-card p-4 shadow-sm">
+      <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
         <h2 className="mb-2 text-[17px] font-bold">{h.aboutTitle}</h2>
         <dl className="space-y-2.5 text-[16px]">
           {[

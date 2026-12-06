@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated / private / vendored — not our source.
+    ".open-next/**",
+    ".wrangler/**",
+    "design/**",
+    "public/mediapipe/**",
+    "cloudflare-env.d.ts",
   ]),
 ]);
 

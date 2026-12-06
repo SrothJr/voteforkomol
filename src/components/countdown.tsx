@@ -24,7 +24,7 @@ export function Countdown({ lang, t }: { lang: "bn" | "en"; t: Labels }) {
   // Ticks every 30 s; null on the server so the static HTML never shows a stale number.
   const now = useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 30_000) * 30_000, () => null);
 
-  if (now === null) return <div className="h-[76px]" aria-hidden />;
+  if (now === null) return <div className="h-[92px]" aria-hidden />;
   const r = remaining(now);
   if (r.done) return <p className="py-4 text-center text-lg font-bold text-brand">{t.electionToday}</p>;
 
@@ -36,9 +36,9 @@ export function Countdown({ lang, t }: { lang: "bn" | "en"; t: Labels }) {
   return (
     <div className="grid grid-cols-3 gap-2">
       {cells.map(([value, label]) => (
-        <div key={label} className="rounded-lg bg-brand-soft py-2 text-center">
-          <div className="font-display text-3xl leading-tight font-extrabold text-brand-dark tabular-nums">{formatNumber(value, lang)}</div>
-          <div className="text-sm text-muted">{label}</div>
+        <div key={label} className="rounded-xl bg-gradient-to-b from-brand to-brand-dark py-2.5 text-center text-white shadow-sm">
+          <div className="font-display text-[34px] leading-tight font-extrabold tabular-nums">{formatNumber(value, lang)}</div>
+          <div className="text-[15px] font-semibold text-white/90">{label}</div>
         </div>
       ))}
     </div>
