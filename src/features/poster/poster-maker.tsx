@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Check, CircleCheck, Download, Hand, Link2, Loader2, MessageCircle, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { templates, templateAsset, type PosterTemplate } from "./templates";
@@ -61,7 +61,9 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [adjust, setAdjust] = useState<Adjust>(defaultAdjust);
   const [notice, setNotice] = useState<"noFace" | "manyFaces" | null>(null);
   const [result, setResult] = useState<{ url: string; manual: boolean } | null>(null);
-  const [toast, setToast] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(false);
+  const blobRef = useRef<Promise<Blob> | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -145,31 +147,61 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     () => new Promise<Blob>((resolve, reject) => canvasRef.current!.toBlob((b) => (b ? resolve(b) : reject()), "image/jpeg", 0.92)),
     [],
   );
-  const fileName = "komol-poster.jpg";
+  /** "poster-with-komol-1.jpg", "-2", … — easy to find in the phone's gallery / downloads. */
+  const nextFileName = () => {
+    let n = 1;
+    try { n = Number(localStorage.getItem("posterCount") ?? 0) + 1; localStorage.setItem("posterCount", String(n)); } catch { /* private mode */ }
+    return `poster-with-komol-${n}.jpg`;
+  };
+  const showToast = (msg: string, ms = 2800) => { setToast(msg); setTimeout(() => setToast(null), ms); };
+  const siteLink = () => window.location.origin + (lang === "en" ? "/en/poster" : "/poster");
 
-  async function download() {
-    const blob = await exportBlob();
+  async function saveFile(blob: Blob, fileName: string) {
     const url = URL.createObjectURL(blob);
-    if (inAppBrowser()) { setResult({ url, manual: true }); return; }
+    if (inAppBrowser()) { setResult({ url, manual: true }); return false; }
     const a = document.createElement("a");
     a.href = url; a.download = fileName;
     document.body.appendChild(a); a.click(); a.remove();
     setResult({ url, manual: false });
-    setToast(true);
-    setTimeout(() => setToast(false), 2500);
+    return true;
   }
 
-  async function share() {
-    const blob = await exportBlob();
-    const file = new File([blob], fileName, { type: "image/jpeg" });
-    const site = window.location.origin + (lang === "en" ? "/en/poster" : "/poster");
+  async function download() {
+    if (await saveFile(await exportBlob(), nextFileName())) showToast(t.saved);
+  }
+
+  function openShare() {
+    blobRef.current = exportBlob(); // render now so the share call stays inside the tap gesture
+    setSheet(true);
+  }
+
+  type App = "facebook" | "whatsapp" | "messenger" | "more";
+  async function shareTo(app: App) {
+    setSheet(false);
+    const blob = await (blobRef.current ?? exportBlob());
+    const name = nextFileName();
+    const file = new File([blob], name, { type: "image/jpeg" });
+    const text = `${t.shareText} ${siteLink()}`;
+    const label = app === "more" ? "" : t[app];
+
+    // Phones: the system share sheet hands the image itself to Facebook / WhatsApp / Messenger.
     if (navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: `${t.shareText} ${site}` }); } catch { /* cancelled */ }
+      if (label) showToast(t.pickApp.replace("{app}", label), 4000);
+      try { await navigator.share(app === "facebook" ? { files: [file] } : { files: [file], text }); } catch { /* cancelled */ }
       return;
     }
-    // No file sharing (e.g. desktop or in-app browser): save first, then share the link.
-    await download();
-    window.open(`https://wa.me/?text=${encodeURIComponent(`${t.shareText} ${site}`)}`, "_blank", "noopener");
+    // No image sharing here (computer, in-app browser): save the poster, then open the app with the site link.
+    if (app === "more") {
+      try { await navigator.clipboard.writeText(text); showToast(t.linkCopied); } catch { await saveFile(blob, name); }
+      return;
+    }
+    const saved = await saveFile(blob, name);
+    if (saved) showToast(t.savedThenPost.replace("{app}", label), 4500);
+    const link = encodeURIComponent(siteLink());
+    const target = app === "facebook" ? `https://www.facebook.com/sharer/sharer.php?u=${link}`
+      : app === "whatsapp" ? `https://wa.me/?text=${encodeURIComponent(text)}`
+      : `fb-messenger://share/?link=${link}`;
+    if (saved) window.open(target, "_blank", "noopener");
   }
 
   const hasPhoto = !!photo && status !== "processing";
@@ -246,24 +278,39 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         {/* Adjust — right after the photo, while the effect is on screen */}
         {hasPhoto && (
           <section className="rounded-2xl bg-card p-4 shadow-sm">
-            <h2 className="text-[17px] font-bold">{t.adjust}</h2>
-            <p className="mb-3 flex items-center gap-1 text-[14px] text-muted"><Hand className="size-4 shrink-0" aria-hidden /> {t.adjustHint}</p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h2 className="text-[17px] font-bold">{t.adjust}</h2>
+                <p className="flex items-center gap-1 text-[14px] text-muted"><Hand className="size-4 shrink-0" aria-hidden /> {t.adjustHint}</p>
+              </div>
+              <button type="button" onClick={() => setAdjust(defaultAdjust)}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-chip px-3 py-1.5 text-[14px] font-semibold active:bg-chip-hover">
+                <RotateCcw className="size-4" aria-hidden /> {t.reset}
+              </button>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-2">
               {[
                 { label: t.smaller, Icon: ZoomOut, on: () => nudge({ zoom: -0.06 }) },
                 { label: t.bigger, Icon: ZoomIn, on: () => nudge({ zoom: 0.06 }) },
-                { label: t.brighter, Icon: Sun, on: () => setAdjust((s) => ({ ...s, bright: s.bright >= 1.3 ? 1 : s.bright + 0.1 })), active: adjust.bright > 1 },
                 { label: t.moveUp, Icon: ArrowUp, on: () => nudge({ dy: -24 }) },
                 { label: t.moveDown, Icon: ArrowDown, on: () => nudge({ dy: 24 }) },
-                { label: t.reset, Icon: RotateCcw, on: () => setAdjust(defaultAdjust) },
-              ].map(({ label, Icon, on, active }) => (
+              ].map(({ label, Icon, on }) => (
                 <button key={label} type="button" onClick={on}
-                  className={clsx("flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-xl text-[14px] font-semibold transition active:scale-95",
-                    active ? "bg-gold-soft text-[#6b5400]" : "bg-chip active:bg-chip-hover")}>
+                  className="flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-xl bg-chip text-[14px] font-semibold transition active:scale-95 active:bg-chip-hover">
                   <Icon className="size-5" aria-hidden /> {label}
                 </button>
               ))}
             </div>
+            <label className="mt-4 block">
+              <span className="mb-1 block text-[15px] font-semibold">{t.brightness}</span>
+              <span className="flex items-center gap-3">
+                <SunDim className="size-6 shrink-0 text-muted" aria-hidden />
+                <input type="range" min={0.6} max={1.4} step={0.02} value={adjust.bright}
+                  onChange={(e) => setAdjust((s) => ({ ...s, bright: Number(e.target.value) }))}
+                  className="range-big w-full" aria-label={t.brightness} />
+                <Sun className="size-7 shrink-0 text-[#c79a00]" aria-hidden />
+              </span>
+            </label>
           </section>
         )}
 
@@ -306,7 +353,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
             className="flex h-13 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white transition active:scale-[0.98] active:bg-brand-dark disabled:opacity-40">
             <Download className="size-6" aria-hidden /> {t.download}
           </button>
-          <button type="button" onClick={share} disabled={!hasPhoto}
+          <button type="button" onClick={openShare} disabled={!hasPhoto}
             className="flex h-13 items-center justify-center gap-2 rounded-xl bg-[#1877f2] text-[17px] font-bold text-white transition active:scale-[0.98] active:bg-[#145dbf] disabled:opacity-40">
             <Share2 className="size-6" aria-hidden /> {t.shareBtn}
           </button>
@@ -314,8 +361,34 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
       </div>
 
       {toast && (
-        <div role="status" className="fixed inset-x-0 top-16 z-50 mx-auto w-fit rounded-full bg-ink px-5 py-2.5 font-semibold text-white shadow-lg">
-          <CircleCheck className="mr-1 inline size-5 text-gold" aria-hidden /> {t.saved}
+        <div role="status" className="fixed inset-x-4 top-16 z-50 mx-auto w-fit max-w-md rounded-2xl bg-ink px-5 py-3 text-center font-semibold text-white shadow-lg">
+          <CircleCheck className="mr-1 inline size-5 text-gold" aria-hidden /> {toast}
+        </div>
+      )}
+
+      {/* Share sheet — pick the app, like the phone's own share menu */}
+      {sheet && (
+        <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={() => setSheet(false)} role="dialog" aria-modal="true" aria-label={t.shareTo}>
+          <div className="mx-auto w-full max-w-xl rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
+            <h2 className="mb-4 text-center text-[18px] font-bold">{t.shareTo}</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {([
+                ["facebook", t.facebook, "bg-[#1877f2]", <FacebookMark key="f" />],
+                ["whatsapp", t.whatsapp, "bg-[#25d366]", <WhatsAppMark key="w" />],
+                ["messenger", t.messenger, "bg-gradient-to-br from-[#00b2ff] to-[#a033ff]", <MessageCircle key="m" className="size-7" fill="currentColor" />],
+                ["more", t.moreApps, "bg-chip !text-ink", <Link2 key="o" className="size-7" />],
+              ] as const).map(([app, label, bg, icon]) => (
+                <button key={app} type="button" onClick={() => shareTo(app)}
+                  className="flex flex-col items-center gap-1.5 rounded-xl py-2 text-[14px] font-semibold active:bg-page">
+                  <span className={clsx("flex size-14 items-center justify-center rounded-full text-white shadow-sm", bg)}>{icon}</span>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setSheet(false)}
+              className="mt-4 h-12 w-full rounded-xl bg-chip text-[16px] font-bold active:bg-chip-hover">{t.cancel}</button>
+          </div>
         </div>
       )}
 
@@ -330,5 +403,21 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         </div>
       )}
     </div>
+  );
+}
+
+// Brand marks (simple shapes; lucide has no brand icons).
+function FacebookMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden>
+      <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10.5H7.8v3h2.6V21h3.1z" />
+    </svg>
+  );
+}
+function WhatsAppMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden>
+      <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm0 16.4c-1.4 0-2.8-.4-4-1.1l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 1 1 12 19.4zm4.1-5.5c-.2-.1-1.3-.7-1.5-.7-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6 6 0 0 1-3-2.6c-.2-.4.2-.4.7-1.3.1-.1 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.3-.5 1.5-1.1.2-.5.2-1 .1-1.1l-.4-.2z" />
+    </svg>
   );
 }

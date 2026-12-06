@@ -47,7 +47,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
         <h2 className="mb-3 text-[18px] font-bold">{h.countdownTitle}</h2>
         <Countdown lang={lang} t={h} />
-        <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gold-soft px-3 py-2.5 text-center text-[17px] font-semibold text-[#4d3b00]">
+        <p className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gold-soft px-3 py-2.5 text-center font-display text-[19px] leading-tight font-bold text-[#3d2f00]">
           <CalendarDays className="size-5 shrink-0 text-[#8a6d00]" aria-hidden /> {h.electionDay}
         </p>
       </section>

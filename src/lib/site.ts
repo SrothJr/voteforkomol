@@ -1,6 +1,6 @@
 /** Campaign facts used across the site. Change here, not in components. */
 export const site = {
-  url: "https://voteforkomol.nazimhossain14602.workers.dev", // Cloudflare workers.dev address; change when a custom domain is added
+  url: "https://voteforkomol.srjr.workers.dev", // Cloudflare workers.dev address; change when a custom domain is added
   electionDate: "2027-01-21T08:00:00+06:00", // polls open 8 AM Bangladesh time
 };
 
