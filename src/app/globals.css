@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Bangla digits from Baloo Da 2 (3 KB subset): Hind Siliguri's ১/২ are hard to read for many people.
+   unicode-range limits it to ০-৯, so all other text still uses Hind. */
+@font-face {
+  font-family: "BnDigits";
+  src: url("/fonts/bn-digits.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+09E6-09EF;
+}
+
 /* Facebook-like neutrals (familiar to users) + campaign green/gold/red. Light theme only. */
 @theme {
   --color-page: #f0f2f5;
@@ -17,7 +27,7 @@
   --color-gold-soft: #fff8d6;
   --color-flag: #e3141b;
 
-  --font-sans: var(--font-hind), "Noto Sans Bengali", system-ui, sans-serif;
+  --font-sans: "BnDigits", var(--font-hind), "Noto Sans Bengali", system-ui, sans-serif;
   --font-display: var(--font-baloo), var(--font-hind), system-ui, sans-serif;
 }
 

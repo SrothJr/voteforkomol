@@ -139,6 +139,16 @@ const en: Dictionary = {
     photos: "Photos",
     videos: "Videos",
   },
+  share: {
+    shareTo: "Where do you want to share?",
+    facebook: "Facebook",
+    whatsapp: "WhatsApp",
+    messenger: "Messenger",
+    copyLink: "Copy link",
+    more: "More",
+    cancel: "Cancel",
+    copied: "Link copied",
+  },
   footer: {
     line: "6 No. Rajganj Union Parishad Election 2027",
   },

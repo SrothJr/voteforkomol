@@ -137,6 +137,16 @@ const bn = {
     photos: "ছবি",
     videos: "ভিডিও",
   },
+  share: {
+    shareTo: "কোথায় শেয়ার করবেন?",
+    facebook: "ফেসবুক",
+    whatsapp: "হোয়াটসঅ্যাপ",
+    messenger: "মেসেঞ্জার",
+    copyLink: "লিংক কপি",
+    more: "অন্যান্য",
+    cancel: "বাতিল",
+    copied: "লিংক কপি হয়েছে",
+  },
   footer: {
     line: "৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচন ২০২৭",
   },

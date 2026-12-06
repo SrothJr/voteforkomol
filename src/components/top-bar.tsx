@@ -14,7 +14,7 @@ export function TopBar({ lang, t }: { lang: Locale; t: Dictionary }) {
           <span className="truncate font-display text-[22px] font-extrabold tracking-tight text-brand">{t.candidate.short}</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
-          <ShareButton label={t.nav.share} text={t.meta.title} iconOnly />
+          <ShareButton label={t.nav.share} text={t.meta.title} labels={t.share} iconOnly />
           <LangToggle lang={lang} label={t.nav.languageShort} title={t.nav.language} />
         </div>
       </div>

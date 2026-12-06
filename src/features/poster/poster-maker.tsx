@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Link2, Loader2, MessageCircle, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { templates, templateAsset, type PosterTemplate } from "./templates";
 import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } from "./compose";
 import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
 import { CropDialog } from "./crop-dialog";
-import { FacebookIcon, WhatsAppIcon } from "@/components/brand-icons";
+import { ShareSheet } from "@/components/share-sheet";
 
 type Status = "idle" | "processing" | "ready" | "error";
 type T = Dictionary["poster"];
@@ -398,47 +398,27 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
 
       {cropSrc && <CropDialog src={cropSrc} t={t} onDone={process} onCancel={() => setCropSrc(null)} />}
 
-      {/* Share sheet — pick the app, like the phone's own share menu */}
-      {sheet && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={() => setSheet(false)} role="dialog" aria-modal="true" aria-label={t.shareTo}>
-          <div className="mx-auto w-full max-w-xl rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
-            <div className="max-h-[42dvh] overflow-y-auto">
-              <h2 className="mb-2 text-[16px] font-bold">{t.captionTitle}</h2>
-              <div className="space-y-2" role="radiogroup" aria-label={t.captionTitle}>
-                {[...t.captions.map((c, i) => [i, c] as const), [-1, t.noCaption] as const].map(([i, c]) => (
-                  <button key={i} type="button" role="radio" aria-checked={caption === i} onClick={() => setCaption(i)}
-                    className={clsx("flex w-full items-start gap-2.5 rounded-xl border-2 p-3 text-left text-[15px] leading-snug transition",
-                      caption === i ? "border-brand bg-brand-soft" : "border-line bg-card")}>
-                    <span className={clsx("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                      caption === i ? "border-brand bg-brand text-white" : "border-line")}>
-                      {caption === i && <Check className="size-3" strokeWidth={4} aria-hidden />}
-                    </span>
-                    <span className={i === -1 ? "font-semibold text-muted" : ""}>{c}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <h2 className="mt-4 mb-3 text-center text-[17px] font-bold">{t.shareTo}</h2>
-            <div className="grid grid-cols-4 gap-2">
-              {([
-                ["facebook", t.facebook, "bg-[#1877f2]", <FacebookIcon key="f" className="size-8" />],
-                ["whatsapp", t.whatsapp, "bg-[#25d366]", <WhatsAppIcon key="w" className="size-8" />],
-                ["messenger", t.messenger, "bg-gradient-to-br from-[#00b2ff] to-[#a033ff]", <MessageCircle key="m" className="size-7" fill="currentColor" />],
-                ["more", t.moreApps, "bg-chip !text-ink", <Link2 key="o" className="size-7" />],
-              ] as const).map(([app, label, bg, icon]) => (
-                <button key={app} type="button" onClick={() => shareTo(app)}
-                  className="flex flex-col items-center gap-1.5 rounded-xl py-2 text-[14px] font-semibold active:bg-page">
-                  <span className={clsx("flex size-14 items-center justify-center rounded-full text-white shadow-sm", bg)}>{icon}</span>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <button type="button" onClick={() => setSheet(false)}
-              className="mt-4 h-12 w-full rounded-xl bg-chip text-[16px] font-bold active:bg-chip-hover">{t.cancel}</button>
+      {/* Share sheet — same menu as the rest of the site, plus a caption picker */}
+      <ShareSheet open={sheet} onClose={() => setSheet(false)} apps={["facebook", "whatsapp", "messenger", "more"]}
+        labels={{ shareTo: t.shareTo, facebook: t.facebook, whatsapp: t.whatsapp, messenger: t.messenger, copyLink: t.moreApps, more: t.moreApps, cancel: t.cancel }}
+        onPick={(app) => shareTo(app === "copy" ? "more" : app)}>
+        <div className="max-h-[42dvh] overflow-y-auto">
+          <h2 className="mb-2 text-[16px] font-bold">{t.captionTitle}</h2>
+          <div className="space-y-2" role="radiogroup" aria-label={t.captionTitle}>
+            {[...t.captions.map((c, i) => [i, c] as const), [-1, t.noCaption] as const].map(([i, c]) => (
+              <button key={i} type="button" role="radio" aria-checked={caption === i} onClick={() => setCaption(i)}
+                className={clsx("flex w-full items-start gap-2.5 rounded-xl border-2 p-3 text-left text-[15px] leading-snug transition",
+                  caption === i ? "border-brand bg-brand-soft" : "border-line bg-card")}>
+                <span className={clsx("mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                  caption === i ? "border-brand bg-brand text-white" : "border-line")}>
+                  {caption === i && <Check className="size-3" strokeWidth={4} aria-hidden />}
+                </span>
+                <span className={i === -1 ? "font-semibold text-muted" : ""}>{c}</span>
+              </button>
+            ))}
           </div>
         </div>
-      )}
+      </ShareSheet>
 
       {/* In-app browsers (Facebook/Messenger) can't download — show the image to long-press. */}
       {result?.manual && (

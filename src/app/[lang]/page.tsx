@@ -43,7 +43,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
               <ImagePlus className="size-5" aria-hidden /> {h.makePoster}
             </Link>
-            <ShareButton label={h.share} text={t.meta.title} />
+            <ShareButton label={h.share} text={t.meta.title} labels={t.share} />
           </div>
         </div>
       </section>

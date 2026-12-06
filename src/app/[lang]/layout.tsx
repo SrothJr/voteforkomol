@@ -60,6 +60,9 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
 
   return (
     <html lang={lang} className={`${hind.variable} ${baloo.variable}`}>
+      <head>
+        <link rel="preload" href="/fonts/bn-digits.woff2" as="font" type="font/woff2" crossOrigin="" />
+      </head>
       <body className="min-h-dvh antialiased">
         <TopBar lang={lang} t={t} />
         <main className="mx-auto w-full max-w-xl pb-24">

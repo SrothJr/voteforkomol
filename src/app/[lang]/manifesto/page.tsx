@@ -114,7 +114,7 @@ export default async function ManifestoPage({ params }: PageProps<"/[lang]/manif
           className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
           <ImagePlus className="size-5" aria-hidden /> {t.pages.makePoster}
         </Link>
-        <ShareButton label={t.home.share} text={m.title} />
+        <ShareButton label={t.home.share} text={m.title} labels={t.share} />
       </div>
     </div>
   );
