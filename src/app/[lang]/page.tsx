@@ -1,16 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, UserRound, Landmark } from "lucide-react";
+import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, ScrollText } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Countdown } from "@/components/countdown";
 import { ShareButton } from "@/components/share-button";
+import { priorityIcons } from "@/components/priority-icon";
+import { manifesto } from "@/content/manifesto";
+import { biography } from "@/content/biography";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
   const t = await getDictionary(lang);
   const h = t.home;
+  const m = manifesto[lang];
+  const b = biography[lang];
 
   return (
     <div className="space-y-3 pb-4">
@@ -52,6 +57,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </p>
       </section>
 
+      {/* Manifesto teaser — the 12 priorities at a glance */}
+      <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
+        <div className="mb-1 flex items-center gap-2">
+          <ScrollText className="size-6 text-brand" aria-hidden />
+          <h2 className="font-display text-[22px] leading-tight font-extrabold">{m.title}</h2>
+        </div>
+        <p className="mb-3 text-[15px] leading-snug text-muted">{t.pages.manifestoTeaser}</p>
+        <div className="grid grid-cols-3 gap-2">
+          {m.priorities.map((p) => {
+            const Icon = priorityIcons[p.icon];
+            return (
+              <Link key={p.icon} href={`${localePath(lang, "/manifesto")}#${p.icon}`}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-brand-soft/70 px-1 py-3 text-center active:bg-brand-soft">
+                <span className="flex size-10 items-center justify-center rounded-full bg-brand text-white"><Icon className="size-5" aria-hidden /></span>
+                <span className="text-[13px] leading-tight font-semibold text-brand-dark">{p.short}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <Link href={localePath(lang, "/manifesto")}
+          className="mt-3 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white active:bg-brand-dark">
+          {t.pages.readManifesto} <ChevronRight className="size-5" aria-hidden />
+        </Link>
+      </section>
+
       {/* Actions — a simple list like Facebook's menu */}
       <section className="mx-3 overflow-hidden rounded-2xl bg-card shadow-sm">
         <h2 className="px-4 pt-4 pb-2 text-[17px] font-bold">{h.whatToDo}</h2>
@@ -81,28 +111,27 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </ul>
       </section>
 
-      {/* About — only facts we know */}
-      <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
-        <h2 className="mb-2 text-[17px] font-bold">{h.aboutTitle}</h2>
-        <dl className="space-y-2.5 text-[16px]">
-          {[
-            [UserRound, h.aboutCandidate, t.candidate.name],
-            [Landmark, h.aboutPost, h.aboutPostValue],
-            [MapPin, h.aboutArea, t.candidate.area],
-            [CalendarDays, h.aboutDate, h.electionDay],
-          ].map(([Icon, label, value]) => {
-            const I = Icon as typeof MapPin;
-            return (
-              <div key={label as string} className="flex items-start gap-3">
-                <I className="mt-0.5 size-5 shrink-0 text-muted" aria-hidden />
-                <div><dt className="sr-only">{label as string}</dt><dd><span className="text-muted">{label as string}: </span><span className={label === h.aboutDate ? "font-display text-[18px] font-bold" : "font-semibold"}>{value as string}</span></dd></div>
-              </div>
-            );
-          })}
+      {/* About teaser */}
+      <section className="mx-3 overflow-hidden rounded-2xl bg-card shadow-sm">
+        <div className="flex items-center gap-3 p-4 pb-3">
+          <Image src="/img/komol-avatar.webp" alt="" width={56} height={56} className="size-14 rounded-full ring-2 ring-brand/20" />
+          <div className="min-w-0">
+            <h2 className="font-display text-[20px] leading-tight font-extrabold">{b.title}</h2>
+            <p className="text-[15px] leading-snug text-muted">{t.pages.aboutTeaser}</p>
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-2 px-4">
+          {b.facts.map((f) => (
+            <div key={f.label} className="rounded-xl bg-page px-3 py-2">
+              <dt className="text-[13px] font-semibold text-muted">{f.label}</dt>
+              <dd className="font-display text-[16px] leading-snug font-bold text-ink">{f.value}</dd>
+            </div>
+          ))}
         </dl>
+        <Link href={localePath(lang, "/about")} className="mt-3 flex items-center justify-between border-t border-line px-4 py-3 font-bold text-brand active:bg-page">
+          {t.pages.readAbout} <ChevronRight className="size-5" aria-hidden />
+        </Link>
       </section>
-
-      <p className="px-4 pt-2 text-center font-display text-[15px] font-semibold text-muted">{t.footer.line}</p>
     </div>
   );
 }

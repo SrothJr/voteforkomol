@@ -8,6 +8,7 @@ import { templates, templateAsset, type PosterTemplate } from "./templates";
 import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } from "./compose";
 import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
 import { CropDialog } from "./crop-dialog";
+import { FacebookIcon, WhatsAppIcon } from "@/components/brand-icons";
 
 type Status = "idle" | "processing" | "ready" | "error";
 type T = Dictionary["poster"];
@@ -421,8 +422,8 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
             <h2 className="mt-4 mb-3 text-center text-[17px] font-bold">{t.shareTo}</h2>
             <div className="grid grid-cols-4 gap-2">
               {([
-                ["facebook", t.facebook, "bg-[#1877f2]", <FacebookMark key="f" />],
-                ["whatsapp", t.whatsapp, "bg-[#25d366]", <WhatsAppMark key="w" />],
+                ["facebook", t.facebook, "bg-[#1877f2]", <FacebookIcon key="f" className="size-8" />],
+                ["whatsapp", t.whatsapp, "bg-[#25d366]", <WhatsAppIcon key="w" className="size-8" />],
                 ["messenger", t.messenger, "bg-gradient-to-br from-[#00b2ff] to-[#a033ff]", <MessageCircle key="m" className="size-7" fill="currentColor" />],
                 ["more", t.moreApps, "bg-chip !text-ink", <Link2 key="o" className="size-7" />],
               ] as const).map(([app, label, bg, icon]) => (
@@ -453,18 +454,3 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   );
 }
 
-// Brand marks (simple shapes; lucide has no brand icons).
-function FacebookMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden>
-      <path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V10.5H7.8v3h2.6V21h3.1z" />
-    </svg>
-  );
-}
-function WhatsAppMark() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-8" fill="currentColor" aria-hidden>
-      <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm0 16.4c-1.4 0-2.8-.4-4-1.1l-.3-.2-2.7.7.7-2.6-.2-.3A7.4 7.4 0 1 1 12 19.4zm4.1-5.5c-.2-.1-1.3-.7-1.5-.7-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6 6 0 0 1-3-2.6c-.2-.4.2-.4.7-1.3.1-.1 0-.3 0-.4l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.1 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.3-.5 1.5-1.1.2-.5.2-1 .1-1.1l-.4-.2z" />
-    </svg>
-  );
-}

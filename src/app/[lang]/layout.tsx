@@ -7,6 +7,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
 import { TopBar } from "@/components/top-bar";
 import { BottomNav } from "@/components/bottom-nav";
+import { SiteFooter } from "@/components/site-footer";
 
 const hind = localFont({
   variable: "--font-hind",
@@ -61,7 +62,10 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={`${hind.variable} ${baloo.variable}`}>
       <body className="min-h-dvh antialiased">
         <TopBar lang={lang} t={t} />
-        <main className="mx-auto w-full max-w-xl pb-24">{children}</main>
+        <main className="mx-auto w-full max-w-xl pb-24">
+          {children}
+          <SiteFooter lang={lang} t={t} />
+        </main>
         <BottomNav lang={lang} t={t.nav} />
       </body>
     </html>

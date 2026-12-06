@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { Phone } from "lucide-react";
+import { localePath, type Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import { phones } from "@/content/contact";
+import { SocialIcons } from "./contact-links";
+
+/** Same footer on every page: who, where, social links, phone numbers. */
+export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
+  return (
+    <footer className="mx-3 mt-6 mb-2 rounded-2xl bg-card px-4 py-5 text-center shadow-sm">
+      <p className="font-display text-[20px] leading-tight font-extrabold">{t.candidate.name}</p>
+      <p className="text-[15px] font-semibold text-brand">{t.candidate.role}</p>
+      <p className="mb-4 text-[14px] text-muted">{t.candidate.area}</p>
+      <SocialIcons t={t.contact} />
+      <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[15px]">
+        {phones.map((p) => (
+          <a key={p.tel} href={`tel:${p.tel}`} className="flex items-center gap-1 font-display font-semibold text-brand-dark">
+            <Phone className="size-4" aria-hidden /> {p.display[lang]}
+          </a>
+        ))}
+      </div>
+      <Link href={localePath(lang, "/contact")} className="mt-3 inline-block text-[14px] font-semibold text-muted underline underline-offset-4">
+        {t.pages.contactUs}
+      </Link>
+      <p className="mt-3 border-t border-line pt-3 font-display text-[14px] font-semibold text-muted">{t.footer.line}</p>
+    </footer>
+  );
+}
