@@ -1,0 +1,68 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { notFound } from "next/navigation";
+import "../globals.css";
+import { isLocale, locales, localePath, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { site } from "@/lib/site";
+import { TopBar } from "@/components/top-bar";
+import { BottomNav } from "@/components/bottom-nav";
+
+const hind = localFont({
+  variable: "--font-hind",
+  display: "swap",
+  src: [
+    { path: "../../fonts/HindSiliguri-Regular.ttf", weight: "400" },
+    { path: "../../fonts/HindSiliguri-Medium.ttf", weight: "500" },
+    { path: "../../fonts/HindSiliguri-SemiBold.ttf", weight: "600" },
+    { path: "../../fonts/HindSiliguri-Bold.ttf", weight: "700" },
+  ],
+});
+
+// Display font for headings — also used by the poster canvas (see features/poster/compose.ts).
+const baloo = localFont({
+  variable: "--font-baloo",
+  display: "swap",
+  src: [{ path: "../../fonts/BalooDa2.ttf", weight: "400 800" }],
+});
+
+export const dynamicParams = false; // only /bn and /en exist
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLocale(lang)) return {};
+  const t = await getDictionary(lang);
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: t.meta.title, template: `%s · ${t.candidate.name}` },
+    description: t.meta.description,
+    alternates: { languages: { bn: localePath("bn"), en: localePath("en") } },
+    openGraph: { title: t.meta.title, description: t.meta.description, images: ["/img/og.jpg"], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0a7a35",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default async function LangLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  const t = await getDictionary(lang as Locale);
+
+  return (
+    <html lang={lang} className={`${hind.variable} ${baloo.variable}`}>
+      <body className="min-h-dvh antialiased">
+        <TopBar lang={lang} t={t} />
+        <main className="mx-auto w-full max-w-xl pb-24">{children}</main>
+        <BottomNav lang={lang} t={t.nav} />
+      </body>
+    </html>
+  );
+}

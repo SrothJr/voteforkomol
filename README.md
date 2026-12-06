@@ -1,2 +1,2 @@
 # voteforkomol
-Election campaign for Foysal Imam Komol
+Election campaign for Foysal Inam Komol

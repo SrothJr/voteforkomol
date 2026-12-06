@@ -1,0 +1,82 @@
+/**
+ * Poster templates. Each template is two pre-rendered layers (made in the private design/ workspace):
+ *   below.webp — everything under the supporter (background, sometimes Komol)
+ *   above.webp — everything over the supporter (slogans, banners, sometimes Komol), transparent
+ * The supporter photo and the name tag are drawn live in the browser between/over them.
+ */
+
+export type Glow = { color: string; blur: number; dx?: number; dy?: number };
+
+export type TagSpec = {
+  x: number; y: number; w: number; h: number;
+  rotate?: number; // degrees
+  radius: number | [number, number, number, number];
+  fill: string | [string, string]; // solid or vertical gradient
+  border?: { color: string; width: number };
+  inner?: { color: string; width: number }; // inset ring inside the border
+  leftBar?: { color: string; width: number };
+  shadow?: boolean;
+  nameColor: string;
+  roleColor: string;
+  nameSize?: number; roleSize?: number; roleSoloSize?: number;
+};
+
+export type PosterTemplate = {
+  id: string;
+  width: number; height: number;
+  /** Where the supporter's face goes: centre x, eye-line y, and face-box width (MediaPipe bbox). */
+  slot: { cx: number; eyeY: number; faceW: number; fadeFrom: number; fadeTo: number };
+  glow: Glow[];
+  tag: TagSpec;
+};
+
+const white = (a: number) => `rgba(255,255,255,${a})`;
+const dark = (a: number) => `rgba(0,0,0,${a})`;
+
+export const templates: PosterTemplate[] = [
+  {
+    id: "t1", width: 1080, height: 1350,
+    slot: { cx: 289, eyeY: 328, faceW: 261, fadeFrom: 630, fadeTo: 777 },
+    glow: [{ color: "#fff", blur: 10 }, { color: white(0.9), blur: 26 }, { color: white(0.6), blur: 60 }],
+    tag: { x: 60, y: 575, w: 380, h: 104, rotate: -3, radius: 22, fill: ["#ffffff", "#f1f7ee"],
+      border: { color: "#ffd400", width: 5 }, inner: { color: "#0d7a35", width: 3 }, shadow: true,
+      nameColor: "#0a5a26", roleColor: "#c40d0d" },
+  },
+  {
+    id: "t2", width: 1080, height: 1350,
+    slot: { cx: 817, eyeY: 473, faceW: 257, fadeFrom: 785, fadeTo: 937 },
+    glow: [{ color: white(0.9), blur: 10 }, { color: dark(0.4), blur: 26, dx: -14, dy: 10 }],
+    tag: { x: 640, y: 770, w: 400, h: 100, radius: 50, fill: ["#0d7a35", "#04431b"],
+      border: { color: "#ffd400", width: 5 }, shadow: true, nameColor: "#ffffff", roleColor: "#ffd400" },
+  },
+  {
+    id: "t3", width: 1080, height: 1350,
+    slot: { cx: 809, eyeY: 508, faceW: 246, fadeFrom: 810, fadeTo: 957 },
+    glow: [{ color: white(0.9), blur: 10 }, { color: dark(0.35), blur: 24, dx: -12, dy: 10 }],
+    tag: { x: 600, y: 905, w: 420, h: 96, rotate: -2, radius: 16, fill: "#ffffff",
+      leftBar: { color: "#e3141b", width: 14 }, shadow: true, nameColor: "#0a3d8f", roleColor: "#0a7a33" },
+  },
+  {
+    id: "t4", width: 1080, height: 1350,
+    slot: { cx: 297, eyeY: 483, faceW: 243, fadeFrom: 795, fadeTo: 947 },
+    glow: [{ color: "#ffe58a", blur: 2 }, { color: "rgba(255,214,90,0.45)", blur: 22 }],
+    tag: { x: 60, y: 905, w: 440, h: 92, radius: 6, fill: "rgba(3,36,18,0.85)",
+      border: { color: "#e9c25a", width: 2 }, nameColor: "#f6d77a", roleColor: "#ffffff" },
+  },
+  {
+    id: "t5", width: 1080, height: 1350,
+    slot: { cx: 821, eyeY: 512, faceW: 235, fadeFrom: 805, fadeTo: 948 },
+    glow: [{ color: white(0.9), blur: 10 }, { color: dark(0.4), blur: 24, dx: -12, dy: 10 }],
+    tag: { x: 610, y: 900, w: 410, h: 96, radius: [48, 8, 48, 8], fill: "#ffd400", shadow: true,
+      nameColor: "#7a0000", roleColor: "#0a5a26" },
+  },
+  {
+    id: "t6", width: 1080, height: 1080,
+    slot: { cx: 540, eyeY: 330, faceW: 330, fadeFrom: 715, fadeTo: 913 },
+    glow: [{ color: white(0.85), blur: 12 }, { color: dark(0.35), blur: 30, dy: 14 }],
+    tag: { x: 240, y: 790, w: 600, h: 92, radius: 46, fill: "rgba(255,255,255,0.96)", shadow: true,
+      nameColor: "#0a5a26", roleColor: "#c40d0d" },
+  },
+];
+
+export const templateAsset = (id: string, layer: "below" | "above" | "thumb") => `/templates/${id}/${layer}.webp`;

@@ -1,0 +1,9 @@
+# Long browser caching for heavy, rarely-changing files (Cloudflare static assets)
+/mediapipe/*
+  Cache-Control: public, max-age=2592000, immutable
+/models/*
+  Cache-Control: public, max-age=2592000, immutable
+/templates/*
+  Cache-Control: public, max-age=604800
+/img/*
+  Cache-Control: public, max-age=604800
