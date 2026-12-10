@@ -14,5 +14,5 @@ export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) 
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
   const t = await getDictionary(lang);
-  return <AdminApp t={t.admin} feed={t.komolFeed} lang={lang} candidate={{ name: t.candidate.name, role: t.candidate.role }} />;
+  return <AdminApp t={t.admin} feed={t.komolFeed} keno={t.keno} lang={lang} candidate={{ name: t.candidate.name, role: t.candidate.role }} />;
 }

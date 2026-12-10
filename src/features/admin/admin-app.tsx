@@ -1,24 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
 import clsx from "clsx";
 import { api, type StaffUser } from "./api";
 import { Card, type AdminT } from "./ui";
+import { toBnDigits } from "@/lib/site";
 import { LoginForm } from "./login-form";
 import { TeamTab } from "./team-tab";
 import { AccountTab } from "./account-tab";
 import { KomolTab } from "./komol-tab";
+import { PendingTab } from "./pending-tab";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 
 type Tab = "pending" | "komol" | "team" | "account";
 
 /** Staff panel: login screen, then tabs. Everything talks to /api/admin (session cookie). */
-export function AdminApp({ t, feed, lang, candidate }: {
-  t: AdminT; feed: Dictionary["komolFeed"]; lang: "bn" | "en"; candidate: { name: string; role: string };
+export function AdminApp({ t, feed, keno, lang, candidate }: {
+  t: AdminT; feed: Dictionary["komolFeed"]; keno: Dictionary["keno"]; lang: "bn" | "en"; candidate: { name: string; role: string };
 }) {
   const [me, setMe] = useState<StaffUser | null | undefined>(undefined); // undefined = checking
   const [tab, setTab] = useState<Tab>("pending");
+  const [pending, setPending] = useState(0);
+  const onCount = useCallback((n: number) => setPending(n), []);
 
   useEffect(() => {
     api<{ staff: StaffUser | null }>("/api/admin/me").then((r) => setMe(r.ok ? r.data.staff : null));
@@ -59,7 +63,15 @@ export function AdminApp({ t, feed, lang, candidate }: {
             <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined}
               className={clsx("flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[13px] leading-tight font-bold",
                 tab === id ? "bg-brand text-white" : "text-muted active:bg-page")}>
-              <Icon className="size-5 shrink-0" aria-hidden /> <span className="max-w-full truncate">{label}</span>
+              <span className="relative">
+                <Icon className="size-5 shrink-0" aria-hidden />
+                {id === "pending" && pending > 0 && (
+                  <span className="absolute -top-1.5 -right-3 min-w-5 rounded-full bg-flag px-1 text-center text-[11px] leading-5 font-bold text-white" data-testid="pending-count">
+                    {lang === "bn" ? toBnDigits(pending) : pending}
+                  </span>
+                )}
+              </span>
+              <span className="max-w-full truncate">{label}</span>
             </button>
           ))}
         </div>
@@ -68,7 +80,7 @@ export function AdminApp({ t, feed, lang, candidate }: {
       {tab === "team" && me.role === "admin" && <TeamTab t={t} me={me} />}
       {tab === "account" && <AccountTab t={t} />}
       {tab === "komol" && <KomolTab t={t} feed={feed} lang={lang} name={candidate.name} role={candidate.role} />}
-      {tab === "pending" && <Card><p className="text-center text-muted">{t.comingSoon}</p></Card>}
+      {tab === "pending" && <PendingTab t={t} keno={keno} lang={lang} onCount={onCount} />}
     </div>
   );
 }

@@ -1,2 +1,4 @@
 # Copy to .dev.vars for local dev/preview. Production values are set with `wrangler secret put`.
 IP_SALT=any-long-random-string
+# Cloudflare's always-pass Turnstile test secret; production uses `wrangler secret put TURNSTILE_SECRET`.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

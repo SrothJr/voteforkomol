@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { MessageSquareHeart } from "lucide-react";
+import { isLocale, type Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { KenoKomolApp } from "@/features/supporters/keno-komol-app";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/keno-komol">): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary((isLocale(lang) ? lang : "bn") as Locale);
+  return { title: t.keno.title, description: t.keno.subtitle };
+}
+
+export default async function KenoKomolPage({ params }: PageProps<"/[lang]/keno-komol">) {
+  const { lang: raw } = await params;
+  const lang = (isLocale(raw) ? raw : "bn") as Locale;
+  const t = await getDictionary(lang);
+  const p = t.poster;
+  return (
+    <div className="space-y-3 pt-3">
+      <section className="mx-3 rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-5 text-white shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/15"><MessageSquareHeart className="size-7" aria-hidden /></span>
+          <h1 className="font-display text-[30px] leading-tight font-extrabold">{t.keno.title}</h1>
+        </div>
+        <p className="mt-2 text-[16px] leading-snug text-white/90">{t.keno.subtitle}</p>
+      </section>
+      <KenoKomolApp t={t.keno} lang={lang}
+        crop={{ cropTitle: p.cropTitle, cropHint: p.cropHint, cancel: p.cancel, smaller: p.smaller, bigger: p.bigger, rotate: p.rotate, cropDone: p.cropDone }} />
+    </div>
+  );
+}

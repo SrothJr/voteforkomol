@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, ImagePlus, MessagesSquare, ScrollText, UserRound } from "lucide-react";
+import { House, ImagePlus, MessageSquareHeart, ScrollText, UserRound } from "lucide-react";
 import clsx from "clsx";
 import { localePath, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -17,7 +17,8 @@ export function BottomNav({ lang, t }: { lang: Locale; t: Dictionary["nav"] }) {
     { href: "/manifesto", label: t.manifesto, Icon: ScrollText, active: rest.startsWith("/manifesto") },
     { href: "/poster", label: t.poster, Icon: ImagePlus, active: rest.startsWith("/poster") },
     { href: "/about", label: t.about, Icon: UserRound, active: rest.startsWith("/about") },
-    { href: "/contact", label: t.contact, Icon: MessagesSquare, active: rest.startsWith("/contact") },
+    // কেন কমল? replaced যোগাযোগ here (6 tabs don't fit at 390px); contact stays in the footer and the home menu.
+    { href: "/keno-komol", label: t.whyKomol, Icon: MessageSquareHeart, active: rest.startsWith("/keno-komol") },
   ];
 
   return (
