@@ -8,13 +8,13 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  // D1 (SQLite). database_id is a placeholder until the first production deploy (`wrangler d1 create voteforkomol`);
+  // D1 (SQLite). Production database created 2026-12-10 (`wrangler d1 create voteforkomol`, region APAC);
   // local dev/preview store data under .wrangler/state and don't need a real id.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "voteforkomol",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "a903ad69-73f9-49e4-bbd1-7a4f8b1636c4",
       "migrations_dir": "drizzle"
     }
   ],
