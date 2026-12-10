@@ -1,0 +1,79 @@
+import { sql } from "drizzle-orm";
+import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+
+// Standard SQLite only (portable: D1 today, better-sqlite3 on a VPS later).
+// Timestamps are unix epoch seconds.
+const createdAt = () => integer("created_at").notNull().default(sql`(unixepoch())`);
+
+/** Campaign team: one admin (manages team) + a few mods (moderate, post Komol's messages). No self-signup. */
+export const staff = sqliteTable("staff", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  role: text("role", { enum: ["admin", "mod"] }).notNull(),
+  pwHash: text("pw_hash").notNull(), // base64 PBKDF2-SHA256
+  pwSalt: text("pw_salt").notNull(), // base64, 16 bytes
+  pwIter: integer("pw_iter").notNull(), // stored per hash so it can be raised later
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex("staff_email_uq").on(t.email)]);
+
+/** Login sessions. Only the SHA-256 of the cookie token is stored. */
+export const sessions = sqliteTable("sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  staffId: integer("staff_id").notNull().references(() => staff.id, { onDelete: "cascade" }),
+  expiresAt: integer("expires_at").notNull(),
+  createdAt: createdAt(),
+}, (t) => [index("sessions_staff_idx").on(t.staffId)]);
+
+/** Photos as small WebP blobs (no R2 on the free plan). Separate table so lists never read the bytes. */
+export const images = sqliteTable("images", {
+  id: text("id").primaryKey(), // random, URL-safe; never reused → immutable caching
+  mime: text("mime").notNull(),
+  width: integer("width").notNull(),
+  height: integer("height").notNull(),
+  bytes: blob("bytes", { mode: "buffer" }).notNull(),
+  /** false while the owning supporter post is pending → only staff may load it. */
+  isPublic: integer("is_public", { mode: "boolean" }).notNull().default(false),
+  createdAt: createdAt(),
+});
+
+/** "কেন কমল?" — supporters' messages, published only after a mod/admin approves. */
+export const supporterPosts = sqliteTable("supporter_posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  ward: integer("ward"), // 1–9, optional
+  bari: text("bari"),
+  village: text("village"),
+  profession: text("profession"),
+  message: text("message").notNull(),
+  photoId: text("photo_id").references(() => images.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+  ipHash: text("ip_hash"), // salted hash, for abuse handling only
+  createdAt: createdAt(),
+  reviewedBy: integer("reviewed_by").references(() => staff.id, { onDelete: "set null" }),
+  reviewedAt: integer("reviewed_at"),
+}, (t) => [index("supporter_posts_status_id_idx").on(t.status, t.id)]);
+
+/** Komol's own messages / speeches, posted by staff. */
+export const komolPosts = sqliteTable("komol_posts", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  body: text("body").notNull(),
+  photoId: text("photo_id").references(() => images.id, { onDelete: "set null" }),
+  kind: text("kind", { enum: ["message", "speech"] }).notNull().default("message"),
+  published: integer("published", { mode: "boolean" }).notNull().default(true),
+  createdBy: integer("created_by").references(() => staff.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+  updatedAt: integer("updated_at"),
+}, (t) => [index("komol_posts_published_id_idx").on(t.published, t.id)]);
+
+/** Fixed-window counters for rate limiting (key already includes the window). */
+export const rateLimits = sqliteTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+}, (t) => [index("rate_limits_expires_idx").on(t.expiresAt)]);
+
+export type Staff = typeof staff.$inferSelect;
+export type SupporterPost = typeof supporterPosts.$inferSelect;
+export type KomolPost = typeof komolPosts.$inferSelect;
