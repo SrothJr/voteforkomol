@@ -226,10 +226,14 @@ function komolCard(ctx: CanvasRenderingContext2D, c: Extract<CardInput, { kind: 
   background(ctx);
   frame(ctx, STRIP - 30);
 
-  pill(ctx, c.speech ? s.speechLabel : s.komolLabel, 90, 86, f);
-  ctx.font = `500 30px ${f.body}`;
-  ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
-  ctx.fillText(c.date, CARD_W - 92, 118);
+  const pillRight = pill(ctx, c.speech ? s.speechLabel : s.komolLabel, 90, 86, f);
+  // Date in the top-right corner: shrink to the free space and place it by its measured width
+  // (iOS Safari/Chrome drew it partly outside the card with textAlign "right").
+  const right = CARD_W - 92, room = right - pillRight - 24;
+  fitLine(ctx, c.date, 500, f.body, 30, 18, room);
+  const date = clipLine(ctx, c.date, room);
+  ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText(date, right - ctx.measureText(date).width, 118);
 
   quoteMark(ctx, 70, 410);
   const truncated = body(ctx, c.text, { x: 110, y: 320, w: 860, h: 480 }, f, 64);
