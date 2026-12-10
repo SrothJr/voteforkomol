@@ -5,6 +5,8 @@ import { Camera, Send, X } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { toBnDigits } from "@/lib/site";
+import { localePath } from "@/i18n/config";
+import Link from "@/components/link";
 import { encodeCanvas, uploadLimits } from "@/lib/resize-image";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { CropDialog } from "@/features/poster/crop-dialog";
@@ -179,7 +181,10 @@ export function SupporterForm({ t, crop, lang, profile, onProfile, onSent, onCan
         <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="size-5 accent-[var(--color-brand)]" />
         {t.remember}
       </label>
-      <p className="px-1 text-[14px] leading-snug text-muted">{t.reviewNote}</p>
+      <p className="px-1 text-[14px] leading-snug text-muted">
+        {t.reviewNote}{" "}
+        <Link href={localePath(lang, "/privacy")} className="font-semibold text-brand underline underline-offset-2">{t.privacyLink}</Link>
+      </p>
 
       <TurnstileWidget onToken={setToken} lang={lang} resetKey={resetKey} />
       {error && <p role="alert" className="rounded-lg bg-[#fde8e8] px-3 py-2 font-semibold text-[#b3261e]">{error}</p>}

@@ -150,6 +150,19 @@ const en: Dictionary = {
     cancel: "Cancel",
     copied: "Link copied",
   },
+  privacy: {
+    title: "Privacy",
+    subtitle: "What information we keep, and why — in plain words.",
+    link: "Privacy",
+    items: [
+      { title: "Posters and photocards", body: "The photo you use for a poster stays on your phone — it is never uploaded. Photocards are also made on your phone." },
+      { title: "Why Komol? — your post", body: "What you send (name, message and, if you like, ward, home, village, profession and photo) is checked by our team. Only after approval can everyone see it on this site. Photos of posts we don't publish are deleted. We never ask for a phone number or NID number." },
+      { title: "Stopping spam", body: "A Cloudflare security check (Turnstile) confirms you are a person, not a robot. Your internet address (IP) is not stored as it is — only a secret code made from it, used only to stop repeated sending and abuse. These counters are deleted after an hour." },
+      { title: "What stays on your phone", body: "If you tick \"remember\", your name, address and photo are kept only in this phone's browser so you don't have to type them again. Tap \"Forget\" to delete them." },
+      { title: "What we don't do", body: "No advertising, no tracking cookies, and your information is never sold or handed to anyone." },
+      { title: "Want something removed?", body: "To remove your published post or photo, tell us by phone or on Facebook — we will delete it." },
+    ],
+  },
   photocard: {
     share: "Share",
     download: "Download",
@@ -215,6 +228,7 @@ const en: Dictionary = {
     removePhoto: "Remove photo",
     consent: "I agree to my photo being published on this website",
     reviewNote: "After a check, your name, address and text will be published on this page.",
+    privacyLink: "How we keep your information",
     remember: "Remember my details on this phone",
     submit: "Send",
     sending: "Sending…",

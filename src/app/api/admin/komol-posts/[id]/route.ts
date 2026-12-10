@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { komolPosts } from "@/db/schema";
 import { deleteImage, putImage, setImagePublic } from "@/db/images";
-import { fail, json } from "@/lib/api";
+import { bodyLimits, fail, json, tooLarge } from "@/lib/api";
 import { requireStaff } from "@/features/auth/guard";
 import { PostFields } from "@/features/komol-posts/server";
 
@@ -20,6 +20,7 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/admin/komol-po
   const l = await load(req, ctx);
   if (l instanceof Response) return l;
   const { db, post } = l;
+  if (tooLarge(req, bodyLimits.komolPost)) return fail("too_large", 413);
   const form = await req.formData().catch(() => null);
   if (!form) return fail("invalid", 400);
   const parsed = PostFields.safeParse({

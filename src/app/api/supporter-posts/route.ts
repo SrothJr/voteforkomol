@@ -1,7 +1,7 @@
 import { getDb } from "@/db/client";
 import { supporterPosts } from "@/db/schema";
 import { putImage } from "@/db/images";
-import { fail, json, sameOrigin } from "@/lib/api";
+import { bodyLimits, fail, json, sameOrigin, tooLarge } from "@/lib/api";
 import { clientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { SupporterFields, SupporterPageQuery, listSupporterPosts } from "@/features/supporters/server";
@@ -23,6 +23,7 @@ export async function GET(req: Request) {
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("bad_origin", 403);
+  if (tooLarge(req, bodyLimits.supporterPost)) return fail("too_large", 413);
   const form = await req.formData().catch(() => null);
   if (!form) return fail("invalid", 400);
   const str = (k: string) => { const v = form.get(k); return typeof v === "string" ? v : undefined; };

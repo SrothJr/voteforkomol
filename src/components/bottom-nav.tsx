@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { House, ImagePlus, MessageSquareHeart, ScrollText, UserRound } from "lucide-react";
 import clsx from "clsx";

@@ -1,6 +1,6 @@
 import { komolPosts } from "@/db/schema";
 import { putImage } from "@/db/images";
-import { fail, json } from "@/lib/api";
+import { bodyLimits, fail, json, tooLarge } from "@/lib/api";
 import { requireStaff } from "@/features/auth/guard";
 import { PageQuery, PostFields, listKomolPosts } from "@/features/komol-posts/server";
 
@@ -17,6 +17,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const g = await requireStaff(req);
   if (g instanceof Response) return g;
+  if (tooLarge(req, bodyLimits.komolPost)) return fail("too_large", 413);
   const form = await req.formData().catch(() => null);
   if (!form) return fail("invalid", 400);
   const parsed = PostFields.safeParse({
