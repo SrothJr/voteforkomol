@@ -9,9 +9,10 @@ export const site = {
   turnstileTestSiteKey: "1x00000000000000000000AA",
 };
 
-/** Real Turnstile key on the live site, test key on local dev/preview. */
+/** Real Turnstile key on the live site, test key on local dev/preview (localhost or a phone on the LAN). */
 export function turnstileKeyFor(hostname: string): string {
-  return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(hostname) ? site.turnstileTestSiteKey : site.turnstileSiteKey;
+  const local = /^(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
+  return local.test(hostname) ? site.turnstileTestSiteKey : site.turnstileSiteKey;
 }
 
 const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
