@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { site } from "@/lib/site";
+import { turnstileKeyFor } from "@/lib/site";
 
 type TurnstileApi = {
   render: (el: HTMLElement, opts: Record<string, unknown>) => string;
@@ -38,7 +38,7 @@ export function TurnstileWidget({ onToken, lang, resetKey }: { onToken: (t: stri
     loadScript().then(() => {
       if (!alive || !el.current || !window.turnstile) return;
       id.current = window.turnstile.render(el.current, {
-        sitekey: site.turnstileSiteKey,
+        sitekey: turnstileKeyFor(window.location.hostname),
         language: lang === "bn" ? "bn" : "en",
         appearance: "interaction-only", // invisible unless Cloudflare really needs a tap
         callback: (t: string) => cb.current(t),
