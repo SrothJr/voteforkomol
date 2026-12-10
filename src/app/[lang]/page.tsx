@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, MessageSquareHeart, MessagesSquare, ScrollText } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { Countdown } from "@/components/countdown";
+import { Countdown, CountdownCompact } from "@/components/countdown";
 import { ShareButton } from "@/components/share-button";
 import { priorityIcons } from "@/components/priority-icon";
 import { manifesto } from "@/content/manifesto";
@@ -25,9 +25,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <div className="relative h-36 overflow-hidden bg-gradient-to-br from-brand via-brand-dark to-[#04381a] sm:h-44">
           <div className="absolute -right-10 -top-16 size-56 rounded-full bg-flag/90 blur-[2px]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_120%,rgba(245,196,0,.35),transparent_55%)]" />
-          <p className="absolute top-3 left-4 max-w-[55%] font-display text-[15px] leading-snug font-bold text-white/95 drop-shadow">
+          <p className="absolute top-3 left-4 max-w-[52%] font-display text-[15px] leading-snug font-bold text-white/95 drop-shadow">
             {t.footer.line}
           </p>
+          <div className="absolute top-3 right-3">
+            <CountdownCompact lang={lang} t={h} />
+          </div>
         </div>
         <div className="relative z-10 -mt-16 flex flex-col items-center px-4 text-center">
           <Image
@@ -39,6 +42,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <p className="flex items-center gap-1 text-[15px] text-muted">
             <MapPin className="size-4 shrink-0" aria-hidden /> {t.candidate.area}
           </p>
+          <p className="mt-2 flex items-center gap-1.5 rounded-full bg-gold-soft px-3.5 py-1 font-display text-[15px] font-bold text-[#3d2f00]">
+            <CalendarDays className="size-4 shrink-0 text-[#8a6d00]" aria-hidden /> {h.electionDay}
+          </p>
           <div className="mt-4 grid w-full grid-cols-[1fr_auto] gap-2">
             <Link href={localePath(lang, "/poster")}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
@@ -46,6 +52,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </Link>
             <ShareButton label={h.share} text={t.meta.title} labels={t.share} />
           </div>
+          {/* Shortcuts — the sections further down, one tap away before the feed starts */}
+          <nav className="mt-3 grid w-full grid-cols-4 gap-2" aria-label={h.whatToDo}>
+            {[
+              { href: "/manifesto", label: t.nav.manifesto, Icon: ScrollText, look: "bg-brand text-white" },
+              { href: "/keno-komol", label: t.nav.whyKomol, Icon: MessageSquareHeart, look: "bg-flag text-white" },
+              { href: "/slip", label: t.nav.slip, Icon: IdCard, look: "bg-gold text-[#3d2f00]" },
+              { href: "/contact", label: t.nav.contact, Icon: MessagesSquare, look: "bg-[#1877f2] text-white" },
+            ].map(({ href, label, Icon, look }) => (
+              <Link key={href} href={localePath(lang, href)}
+                className="flex flex-col items-center gap-1 rounded-xl bg-page px-1 py-2.5 text-[13.5px] leading-tight font-bold active:bg-chip">
+                <span className={`flex size-10 items-center justify-center rounded-full shadow-sm ${look}`}><Icon className="size-5" aria-hidden /></span>
+                {label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 

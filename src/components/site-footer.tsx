@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone } from "lucide-react";
+import { MessagesSquare, Phone } from "lucide-react";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { phones } from "@/content/contact";
@@ -20,8 +20,9 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
           </a>
         ))}
       </div>
-      <Link href={localePath(lang, "/contact")} className="mt-3 inline-block text-[14px] font-semibold text-muted underline underline-offset-4">
-        {t.pages.contactUs}
+      <Link href={localePath(lang, "/contact")}
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
+        <MessagesSquare className="size-5" aria-hidden /> {t.pages.contactUs}
       </Link>
       <p className="mt-3 border-t border-line pt-3 font-display text-[14px] font-semibold text-muted">{t.footer.line}</p>
     </footer>

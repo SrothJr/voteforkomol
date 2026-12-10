@@ -16,6 +16,7 @@ const en: Dictionary = {
     makePoster: "Make a poster",
     share: "Share",
     countdownTitle: "Time left until election",
+    countdownShort: "Election in",
     days: "days",
     hours: "hours",
     minutes: "minutes",

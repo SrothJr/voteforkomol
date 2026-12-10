@@ -20,9 +20,30 @@ function remaining(now: number) {
   };
 }
 
+/** Small glass box for the home cover: "ভোটের বাকি / ৪১ দিন / ১০ ঘণ্টা ১৪ মিনিট". */
+export function CountdownCompact({ lang, t }: { lang: "bn" | "en"; t: Labels & { countdownShort: string } }) {
+  const now = useNow();
+  const box = "rounded-xl bg-black/25 px-3 py-1.5 text-center text-white ring-1 ring-white/25 backdrop-blur-sm";
+  if (now === null) return <div className={`${box} h-[72px] w-[104px]`} aria-hidden />;
+  const r = remaining(now);
+  if (r.done) return <p className={`${box} max-w-[150px] text-[14px] font-bold`}>{t.electionToday}</p>;
+  const n = (v: number) => formatNumber(v, lang);
+  return (
+    <div className={box} role="timer" aria-label={`${t.countdownShort} ${n(r.days)} ${t.days}`}>
+      <p className="text-[12px] leading-tight font-semibold text-white/85">{t.countdownShort}</p>
+      <p className="font-display text-[26px] leading-none font-extrabold text-gold tabular-nums">
+        {n(r.days)} <span className="text-[16px]">{t.days}</span>
+      </p>
+      <p className="text-[12px] leading-tight font-semibold text-white/85 tabular-nums">{n(r.hours)} {t.hours} {n(r.minutes)} {t.minutes}</p>
+    </div>
+  );
+}
+
+// Ticks every 30 s; null on the server so the static HTML never shows a stale number.
+const useNow = () => useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 30_000) * 30_000, () => null);
+
 export function Countdown({ lang, t }: { lang: "bn" | "en"; t: Labels }) {
-  // Ticks every 30 s; null on the server so the static HTML never shows a stale number.
-  const now = useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 30_000) * 30_000, () => null);
+  const now = useNow();
 
   if (now === null) return <div className="h-[92px]" aria-hidden />;
   const r = remaining(now);

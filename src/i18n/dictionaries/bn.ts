@@ -14,6 +14,7 @@ const bn = {
     makePoster: "পোস্টার বানান",
     share: "শেয়ার করুন",
     countdownTitle: "নির্বাচনের বাকি",
+    countdownShort: "ভোটের বাকি",
     days: "দিন",
     hours: "ঘণ্টা",
     minutes: "মিনিট",
