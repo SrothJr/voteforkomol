@@ -12,6 +12,6 @@ export async function GET(req: Request) {
   const q = Query.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return fail("invalid", 400);
   const { status, ...page } = q.data;
-  const [list, pending] = await Promise.all([listSupporterPosts(g.db, status, page), countPending(g.db)]);
+  const [list, pending] = await Promise.all([listSupporterPosts(g.db, status, { ...page, withStaff: g.staff.role === "admin" }), countPending(g.db)]);
   return json({ ...list, pending });
 }

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { Check, Pencil, Pin, PinOff, Trash2, X } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { toBnDigits } from "@/lib/site";
-import { SupporterCard } from "@/features/supporters/supporter-card";
+import { PinnedMark, SupporterCard } from "@/features/supporters/supporter-card";
 import { imgUrl } from "@/features/komol-posts/types";
-import type { StaffSupporterPost, SupporterPage } from "@/features/supporters/types";
+import type { StaffRef, StaffSupporterPost, SupporterPage } from "@/features/supporters/types";
 import { api } from "./api";
 import { Button, Card, ErrorNote, errorText, type AdminT } from "./ui";
 
@@ -73,8 +73,12 @@ export function PendingTab({ t, keno, lang, onCount }: {
           <EditForm key={p.id} p={p} t={t} keno={keno} lang={lang} onCancel={() => setEditing(null)}
             onSave={(fields) => act(p, { action: "edit", fields }, undefined, t.savedPost)} />
         ) : (
-          <SupporterCard key={p.id} post={p} t={keno} lang={lang}
+          <SupporterCard key={p.id} post={p} t={keno} lang={lang} badge={p.pinned ? <PinnedMark t={keno} /> : undefined}
             footer={<>
+              <StaffLine t={t} lines={[
+                [status === "rejected" ? t.rejectedBy : t.approvedBy, status === "pending" ? undefined : p.reviewer],
+                [t.pinnedBy, p.pinned ? p.pinner : undefined],
+              ]} />
               {p.photo && status === "pending" && (
                 <div className="mx-4 mb-3 flex items-center gap-3 rounded-xl bg-page p-2">
                   <Image src={imgUrl(p.photo.id)} alt="" width={96} height={96} unoptimized className="size-24 rounded-lg object-cover" />
@@ -85,6 +89,12 @@ export function PendingTab({ t, keno, lang, onCount }: {
                 {status !== "approved" && (
                   <button type="button" className={`${action} text-brand`} onClick={() => act(p, { action: "approve" }, undefined, t.approved)}>
                     <Check className="size-5 shrink-0" aria-hidden /> {t.approve}
+                  </button>
+                )}
+                {status === "approved" && (
+                  <button type="button" className={`${action} text-[#8a6d00]`} aria-pressed={!!p.pinned}
+                    onClick={() => act(p, { action: p.pinned ? "unpin" : "pin" }, undefined, p.pinned ? t.unpinnedToast : t.pinnedToast)}>
+                    {p.pinned ? <PinOff className="size-5 shrink-0" aria-hidden /> : <Pin className="size-5 shrink-0" aria-hidden />} {p.pinned ? t.unpin : t.pin}
                   </button>
                 )}
                 {status !== "rejected" && (
@@ -132,5 +142,21 @@ function EditForm({ p, t, keno, lang, onSave, onCancel }: {
         </div>
       </form>
     </Card>
+  );
+}
+
+/**
+ * "Published by: name · email" lines — admins only (the server sends reviewer/pinner/author to admins only;
+ * `undefined` = not sent or not applicable, `null` = the member no longer exists).
+ */
+export function StaffLine({ t, lines }: { t: AdminT; lines: [string, StaffRef | null | undefined][] }) {
+  const shown = lines.filter(([, who]) => who !== undefined);
+  if (!shown.length) return null;
+  return (
+    <div className="mx-4 mb-2 space-y-0.5 rounded-lg bg-page px-3 py-1.5 text-[13px] leading-snug text-muted">
+      {shown.map(([label, who]) => (
+        <p key={label} className="break-words">{label.replace("{who}", who ? `${who.name} · ${who.email}` : t.unknownStaff)}</p>
+      ))}
+    </div>
   );
 }

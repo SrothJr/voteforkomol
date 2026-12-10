@@ -4,7 +4,8 @@ import { supporterPosts } from "@/db/schema";
 import { deleteImage, setImagePublic } from "@/db/images";
 import { fail, json, readJson } from "@/lib/api";
 import { requireStaff } from "@/features/auth/guard";
-import { SupporterFields } from "@/features/supporters/server";
+import { SupporterFields, countPinned } from "@/features/supporters/server";
+import { MAX_PINNED } from "@/features/supporters/types";
 
 async function load(req: Request, ctx: RouteContext<"/api/admin/supporter-posts/[id]">) {
   const g = await requireStaff(req);
@@ -20,9 +21,14 @@ const Action = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve") }),
   z.object({ action: z.literal("reject") }),
   z.object({ action: z.literal("edit"), fields: SupporterFields }),
+  z.object({ action: z.literal("pin") }),
+  z.object({ action: z.literal("unpin") }),
 ]);
 
-/** approve → public (photo too) · reject → hidden, photo deleted · edit → fix typos (status unchanged). */
+/**
+ * approve → public (photo too) · reject → hidden, photo deleted, unpinned · edit → fix typos (status unchanged)
+ * · pin / unpin → approved posts only, at most MAX_PINNED pinned at a time.
+ */
 export async function PATCH(req: Request, ctx: RouteContext<"/api/admin/supporter-posts/[id]">) {
   const l = await load(req, ctx);
   if (l instanceof Response) return l;
@@ -36,8 +42,15 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/admin/supporte
     await db.update(supporterPosts).set({ status: "approved", ...reviewed }).where(eq(supporterPosts.id, post.id));
     if (post.photoId) await setImagePublic(db, post.photoId, true);
   } else if (a.action === "reject") {
-    await db.update(supporterPosts).set({ status: "rejected", photoId: null, ...reviewed }).where(eq(supporterPosts.id, post.id));
+    await db.update(supporterPosts).set({ status: "rejected", photoId: null, pinnedAt: null, pinnedBy: null, ...reviewed })
+      .where(eq(supporterPosts.id, post.id));
     if (post.photoId) await deleteImage(db, post.photoId); // never keep photos we won't publish
+  } else if (a.action === "pin") {
+    if (post.status !== "approved") return fail("not_approved", 400);
+    if (post.pinnedAt === null && (await countPinned(db)) >= MAX_PINNED) return fail("pin_limit", 409);
+    await db.update(supporterPosts).set({ pinnedAt: Math.floor(Date.now() / 1000), pinnedBy: staff.id }).where(eq(supporterPosts.id, post.id));
+  } else if (a.action === "unpin") {
+    await db.update(supporterPosts).set({ pinnedAt: null, pinnedBy: null }).where(eq(supporterPosts.id, post.id));
   } else {
     await db.update(supporterPosts).set(a.fields).where(eq(supporterPosts.id, post.id));
   }

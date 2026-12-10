@@ -53,7 +53,13 @@ export const supporterPosts = sqliteTable("supporter_posts", {
   createdAt: createdAt(),
   reviewedBy: integer("reviewed_by").references(() => staff.id, { onDelete: "set null" }),
   reviewedAt: integer("reviewed_at"),
-}, (t) => [index("supporter_posts_status_id_idx").on(t.status, t.id)]);
+  /** Pinned by staff → shown above the newest posts on the wall (latest pin first). null = not pinned. */
+  pinnedAt: integer("pinned_at"),
+  pinnedBy: integer("pinned_by").references(() => staff.id, { onDelete: "set null" }),
+}, (t) => [
+  index("supporter_posts_status_id_idx").on(t.status, t.id),
+  index("supporter_posts_status_pinned_idx").on(t.status, t.pinnedAt),
+]);
 
 /** Komol's own messages / speeches, posted by staff. */
 export const komolPosts = sqliteTable("komol_posts", {

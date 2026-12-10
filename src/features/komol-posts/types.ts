@@ -6,6 +6,8 @@ export type KomolPost = {
   published: boolean;
   createdAt: number; // unix seconds
   photo: { id: string; width: number; height: number } | null;
+  /** who wrote it — only sent to admins */
+  author?: { name: string; email: string } | null;
 };
 export type KomolPage = { posts: KomolPost[]; next: number | null };
 

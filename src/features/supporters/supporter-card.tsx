@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
-import { MapPin } from "lucide-react";
+import { MapPin, Pin } from "lucide-react";
 import { toBnDigits } from "@/lib/site";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { formatPostDate, imgUrl } from "@/features/komol-posts/types";
@@ -52,5 +52,15 @@ export function SupporterCard({ post, t, lang, badge, footer, avatarSrc }: {
       </div>
       {footer}
     </article>
+  );
+}
+
+/** Small "pinned" marker so readers know why a post sits above newer ones. */
+export function PinnedMark({ t }: { t: Pick<T, "pinned" | "pinnedHint"> }) {
+  return (
+    <span title={t.pinnedHint} className="flex shrink-0 items-center gap-1 pt-0.5 text-[12.5px] font-semibold text-muted">
+      <Pin className="size-3.5 rotate-45 text-[#c79a00]" fill="currentColor" aria-hidden />
+      {t.pinned}<span className="sr-only"> — {t.pinnedHint}</span>
+    </span>
   );
 }

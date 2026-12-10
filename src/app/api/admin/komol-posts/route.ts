@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   if (g instanceof Response) return g;
   const q = PageQuery.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return fail("invalid", 400);
-  return json(await listKomolPosts(g.db, { ...q.data, includeHidden: true }));
+  return json(await listKomolPosts(g.db, { ...q.data, includeHidden: true, withAuthor: g.staff.role === "admin" }));
 }
 
 /** New post: multipart form { body, kind, published, photo? } — photo already resized on the phone. */

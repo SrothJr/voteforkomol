@@ -1,8 +1,8 @@
 import "server-only";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "@/db/client";
-import { images, komolPosts } from "@/db/schema";
+import { images, komolPosts, staff } from "@/db/schema";
 
 export const KOMOL_BODY_MAX = 5000;
 
@@ -14,21 +14,28 @@ export type KomolPostDto = {
   published: boolean;
   createdAt: number;
   photo: { id: string; width: number; height: number } | null;
+  /** who wrote it — admins only */
+  author?: { name: string; email: string } | null;
 };
 
 /** Newest first, keyset-paginated by id. Never selects image bytes. */
-export async function listKomolPosts(db: Db, opts: { cursor?: number; limit: number; includeHidden: boolean }) {
+export async function listKomolPosts(db: Db, opts: { cursor?: number; limit: number; includeHidden: boolean; withAuthor?: boolean }) {
   const where = and(
     opts.includeHidden ? undefined : eq(komolPosts.published, true),
     opts.cursor ? lt(komolPosts.id, opts.cursor) : undefined,
   );
-  const rows = await db
+  const none = sql<string | null>`null`;
+  const q = db
     .select({
       id: komolPosts.id, body: komolPosts.body, kind: komolPosts.kind, published: komolPosts.published,
       createdAt: komolPosts.createdAt, photoId: images.id, width: images.width, height: images.height,
+      authorName: opts.withAuthor ? staff.name : none, authorEmail: opts.withAuthor ? staff.email : none,
     })
     .from(komolPosts)
     .leftJoin(images, eq(images.id, komolPosts.photoId))
+    .$dynamic();
+  // Staff join only for admins (saves D1 row reads on the public feed).
+  const rows = await (opts.withAuthor ? q.leftJoin(staff, eq(staff.id, komolPosts.createdBy)) : q)
     .where(where)
     .orderBy(desc(komolPosts.id))
     .limit(opts.limit + 1);
@@ -36,6 +43,7 @@ export async function listKomolPosts(db: Db, opts: { cursor?: number; limit: num
   const posts: KomolPostDto[] = page.map((r) => ({
     id: r.id, body: r.body, kind: r.kind, published: r.published, createdAt: r.createdAt,
     photo: r.photoId ? { id: r.photoId, width: r.width!, height: r.height! } : null,
+    ...(opts.withAuthor ? { author: r.authorName && r.authorEmail ? { name: r.authorName, email: r.authorEmail } : null } : {}),
   }));
   return { posts, next: rows.length > opts.limit ? page[page.length - 1].id : null };
 }

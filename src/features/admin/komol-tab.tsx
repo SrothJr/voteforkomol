@@ -8,6 +8,7 @@ import type { KomolPage, KomolPost } from "@/features/komol-posts/types";
 import { api } from "./api";
 import { KomolComposer } from "./komol-composer";
 import { Card, ErrorNote, errorText, type AdminT } from "./ui";
+import { StaffLine } from "./pending-tab";
 
 /** Staff: write Komol's messages and manage all of them (hidden ones included). */
 export function KomolTab({ t, feed, lang, name, role }: {
@@ -64,7 +65,8 @@ export function KomolTab({ t, feed, lang, name, role }: {
         : posts.length === 0 ? <Card><p className="text-center text-muted">{t.noPosts}</p></Card>
         : posts.map((p) => (
           <KomolPostCard key={p.id} post={p} t={feed} lang={lang} name={name} role={role} hiddenLabel={t.hidden}
-            footer={
+            footer={<>
+              <StaffLine t={t} lines={[[t.writtenBy, p.author]]} />
               <div className="flex divide-x divide-line border-t border-line">
                 <button type="button" className={`${action} text-ink`} onClick={() => { setEditing(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
                   <Pencil className="size-4" aria-hidden /> {t.edit}
@@ -76,7 +78,7 @@ export function KomolTab({ t, feed, lang, name, role }: {
                   <Trash2 className="size-4" aria-hidden /> {t.delete}
                 </button>
               </div>
-            } />
+            </>} />
         ))}
       {next && (
         <button type="button" onClick={() => load(next)} className="h-12 w-full rounded-xl bg-card font-bold text-brand shadow-sm">{t.loadMore}</button>
