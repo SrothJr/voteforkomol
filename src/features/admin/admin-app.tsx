@@ -1,0 +1,69 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
+import clsx from "clsx";
+import { api, type StaffUser } from "./api";
+import { Card, type AdminT } from "./ui";
+import { LoginForm } from "./login-form";
+import { TeamTab } from "./team-tab";
+import { AccountTab } from "./account-tab";
+
+type Tab = "pending" | "komol" | "team" | "account";
+
+/** Staff panel: login screen, then tabs. Everything talks to /api/admin (session cookie). */
+export function AdminApp({ t }: { t: AdminT }) {
+  const [me, setMe] = useState<StaffUser | null | undefined>(undefined); // undefined = checking
+  const [tab, setTab] = useState<Tab>("pending");
+
+  useEffect(() => {
+    api<{ staff: StaffUser | null }>("/api/admin/me").then((r) => setMe(r.ok ? r.data.staff : null));
+  }, []);
+
+  if (me === undefined) return <p className="p-6 text-center text-muted">{t.loading}</p>;
+  if (me === null) return <div className="p-3"><LoginForm t={t} onLogin={setMe} /></div>;
+
+  async function logout() {
+    await api("/api/admin/logout", { method: "POST" });
+    setMe(null);
+    setTab("pending");
+  }
+
+  const tabs: { id: Tab; label: string; Icon: typeof Clock; show: boolean }[] = [
+    { id: "pending", label: t.tabPending, Icon: Clock, show: true },
+    { id: "komol", label: t.tabKomol, Icon: Megaphone, show: true },
+    { id: "team", label: t.tabTeam, Icon: Users, show: me.role === "admin" },
+    { id: "account", label: t.tabAccount, Icon: UserCog, show: true },
+  ];
+
+  return (
+    <div className="space-y-3 p-3">
+      <Card className="flex items-center gap-3">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand font-display text-[22px] font-bold text-white">{me.name.slice(0, 1)}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[18px] font-bold">{me.name}</span>
+          <span className="block text-[14px] font-semibold text-brand">{me.role === "admin" ? t.roleAdmin : t.roleMod} · {t.title}</span>
+        </span>
+        <button type="button" onClick={logout} className="flex h-11 items-center gap-1.5 rounded-xl bg-chip px-3 text-[15px] font-bold active:bg-chip-hover">
+          <LogOut className="size-5" aria-hidden /> {t.logout}
+        </button>
+      </Card>
+
+      <nav className="sticky top-14 z-20 -mx-3 bg-page/95 px-3 py-1 backdrop-blur">
+        <div className="flex gap-1 rounded-2xl bg-card p-1 shadow-sm">
+          {tabs.filter((x) => x.show).map(({ id, label, Icon }) => (
+            <button key={id} type="button" onClick={() => setTab(id)} aria-current={tab === id ? "page" : undefined}
+              className={clsx("flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-[13px] leading-tight font-bold",
+                tab === id ? "bg-brand text-white" : "text-muted active:bg-page")}>
+              <Icon className="size-5 shrink-0" aria-hidden /> <span className="max-w-full truncate">{label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {tab === "team" && me.role === "admin" && <TeamTab t={t} me={me} />}
+      {tab === "account" && <AccountTab t={t} />}
+      {(tab === "pending" || tab === "komol") && <Card><p className="text-center text-muted">{t.comingSoon}</p></Card>}
+    </div>
+  );
+}

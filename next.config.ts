@@ -6,12 +6,13 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   // Bangla lives at the root ("/poster"), English under "/en/poster". Pages live in app/[lang],
   // so root paths are rewritten to /bn/... (afterFiles: public files are served first).
+  // /api is excluded: afterFiles rewrites run BEFORE dynamic routes, so /api/x/[id] would become /bn/api/... (404).
   async rewrites() {
     return {
       beforeFiles: [],
       afterFiles: [
         { source: "/", destination: "/bn" },
-        { source: "/:path((?!(?:en|bn)(?:/|$)).*)", destination: "/bn/:path" },
+        { source: "/:path((?!(?:en|bn|api)(?:/|$)).*)", destination: "/bn/:path" },
       ],
       fallback: [],
     };
