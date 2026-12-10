@@ -3,13 +3,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Megaphone } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
+import { CardActions } from "@/features/photocard/card-actions";
 import { KomolPostCard } from "./komol-post-card";
-import type { KomolPage, KomolPost } from "./types";
+import { formatPostDate, type KomolPage, type KomolPost } from "./types";
 
 const PAGE = 5; // few posts per request: fewer photos to load and fewer worker requests on the free plan
 
 /** Home-page feed of Komol's published messages. Renders nothing until there is at least one post. */
-export function KomolFeed({ t, lang, name, role }: { t: Dictionary["komolFeed"]; lang: "bn" | "en"; name: string; role: string }) {
+export function KomolFeed({ t, card, lang, name, role }: {
+  t: Dictionary["komolFeed"]; card: Dictionary["photocard"]; lang: "bn" | "en"; name: string; role: string;
+}) {
   const [posts, setPosts] = useState<KomolPost[] | null>(null);
   const [next, setNext] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "error">("loading");
@@ -41,7 +44,12 @@ export function KomolFeed({ t, lang, name, role }: { t: Dictionary["komolFeed"];
           <p className="text-[14px] leading-snug text-muted">{t.subtitle}</p>
         </div>
       </div>
-      {posts?.map((p) => <KomolPostCard key={p.id} post={p} t={t} lang={lang} name={name} role={role} />)}
+      {posts?.map((p) => (
+        <KomolPostCard key={p.id} post={p} t={t} lang={lang} name={name} role={role}
+          footer={<CardActions t={card} lang={lang} candidate={{ name, role }} card={{
+            kind: "komol", text: p.body, speech: p.kind === "speech", date: formatPostDate(p.createdAt, lang),
+          }} />} />
+      ))}
       {state === "error" && (
         <div className="rounded-2xl bg-card p-4 text-center shadow-sm">
           <p className="text-muted">{t.error}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, ZoomIn, ZoomOut } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { templates, templateAsset, type PosterTemplate } from "./templates";
@@ -9,6 +9,8 @@ import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } fr
 import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
 import { CropDialog } from "./crop-dialog";
 import { ShareSheet } from "@/components/share-sheet";
+import { useShareUi } from "@/components/share-image-ui";
+import { canvasToBlob, nextFileName, saveBlob, shareImage, type ShareTarget } from "@/lib/share-image";
 
 type Status = "idle" | "processing" | "ready" | "error";
 type T = Dictionary["poster"];
@@ -52,8 +54,6 @@ function readFonts(): Fonts {
   };
 }
 
-const inAppBrowser = () => /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\//i.test(navigator.userAgent);
-
 export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
@@ -62,8 +62,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [role, setRole] = useState("");
   const [adjust, setAdjust] = useState<Adjust>(defaultAdjust);
   const [notice, setNotice] = useState<"noFace" | "manyFaces" | null>(null);
-  const [result, setResult] = useState<{ url: string; manual: boolean } | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const { ui, toast: showToast, overlay } = useShareUi(t);
   const [sheet, setSheet] = useState(false);
   const [caption, setCaption] = useState(0); // index into t.captions, -1 = none
   const [cropSrc, setCropSrc] = useState<HTMLCanvasElement | null>(null);
@@ -160,31 +159,12 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     if (pointers.current.size < 2) pinch.current = null;
   };
 
-  const exportBlob = useCallback(
-    () => new Promise<Blob>((resolve, reject) => canvasRef.current!.toBlob((b) => (b ? resolve(b) : reject()), "image/jpeg", 0.92)),
-    [],
-  );
-  /** "poster-with-komol-1.jpg", "-2", … — easy to find in the phone's gallery / downloads. */
-  const nextFileName = () => {
-    let n = 1;
-    try { n = Number(localStorage.getItem("posterCount") ?? 0) + 1; localStorage.setItem("posterCount", String(n)); } catch { /* private mode */ }
-    return `poster-with-komol-${n}.jpg`;
-  };
-  const showToast = (msg: string, ms = 2800) => { setToast(msg); setTimeout(() => setToast(null), ms); };
+  const exportBlob = useCallback(() => canvasToBlob(canvasRef.current!), []);
+  const posterFileName = () => nextFileName("poster-with-komol", "posterCount");
   const siteLink = () => window.location.origin + (lang === "en" ? "/en/poster" : "/poster");
 
-  async function saveFile(blob: Blob, fileName: string) {
-    const url = URL.createObjectURL(blob);
-    if (inAppBrowser()) { setResult({ url, manual: true }); return false; }
-    const a = document.createElement("a");
-    a.href = url; a.download = fileName;
-    document.body.appendChild(a); a.click(); a.remove();
-    setResult({ url, manual: false });
-    return true;
-  }
-
   async function download() {
-    if (await saveFile(await exportBlob(), nextFileName())) showToast(t.saved);
+    if (saveBlob(await exportBlob(), posterFileName(), ui)) showToast(t.saved);
   }
 
   function openShare() {
@@ -192,40 +172,13 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     setSheet(true);
   }
 
-  type App = "facebook" | "whatsapp" | "messenger" | "more";
-  async function shareTo(app: App) {
+  async function shareTo(app: ShareTarget) {
     setSheet(false);
-    const blob = await (blobRef.current ?? exportBlob());
-    const name = nextFileName();
-    const file = new File([blob], name, { type: "image/jpeg" });
-    const text = caption >= 0 ? `${t.captions[caption]} ${siteLink()}` : "";
-    const label = app === "more" ? "" : t[app];
-
-    // Facebook drops any text that comes with a shared image, so the caption goes to the clipboard to paste.
-    if (text && app === "facebook") {
-      navigator.clipboard?.writeText(text).catch(() => {});
-      showToast(t.captionCopied.replace("{app}", label), 7000);
-    }
-
-    // Phones: the system share sheet hands the image itself to Facebook / WhatsApp / Messenger.
-    if (navigator.canShare?.({ files: [file] })) {
-      if (label && !(text && app === "facebook")) showToast(t.pickApp.replace("{app}", label), 4000);
-      try { await navigator.share(app === "facebook" || !text ? { files: [file] } : { files: [file], text }); } catch { /* cancelled */ }
-      return;
-    }
-    // No image sharing here (computer, in-app browser): save the poster, then open the app with the site link.
-    const linkText = text || `${t.shareText} ${siteLink()}`;
-    if (app === "more") {
-      try { await navigator.clipboard.writeText(linkText); showToast(t.linkCopied); } catch { await saveFile(blob, name); }
-      return;
-    }
-    const saved = await saveFile(blob, name);
-    if (saved && !(text && app === "facebook")) showToast(t.savedThenPost.replace("{app}", label), 4500);
-    const link = encodeURIComponent(siteLink());
-    const target = app === "facebook" ? `https://www.facebook.com/sharer/sharer.php?u=${link}`
-      : app === "whatsapp" ? `https://wa.me/?text=${encodeURIComponent(linkText)}`
-      : `fb-messenger://share/?link=${link}`;
-    if (saved) window.open(target, "_blank", "noopener");
+    await shareImage({
+      app, blob: blobRef.current ?? exportBlob(), fileName: posterFileName(), labels: t, ui, link: siteLink(),
+      text: caption >= 0 ? `${t.captions[caption]} ${siteLink()}` : "",
+      fallbackText: `${t.shareText} ${siteLink()}`,
+    });
   }
 
   const hasPhoto = !!photo && status !== "processing";
@@ -390,12 +343,6 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         </div>}
       </div>
 
-      {toast && (
-        <div role="status" className="fixed inset-x-4 top-16 z-50 mx-auto w-fit max-w-md rounded-2xl bg-ink px-5 py-3 text-center font-semibold text-white shadow-lg">
-          <CircleCheck className="mr-1 inline size-5 text-gold" aria-hidden /> {toast}
-        </div>
-      )}
-
       {cropSrc && <CropDialog src={cropSrc} t={t} onDone={process} onCancel={() => setCropSrc(null)} />}
 
       {/* Share sheet — same menu as the rest of the site, plus a caption picker */}
@@ -420,16 +367,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         </div>
       </ShareSheet>
 
-      {/* In-app browsers (Facebook/Messenger) can't download — show the image to long-press. */}
-      {result?.manual && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-black/90 p-4" role="dialog" aria-modal="true">
-          <button type="button" onClick={() => setResult(null)} aria-label="Close"
-            className="ml-auto flex size-11 items-center justify-center rounded-full bg-white/15 text-white"><X className="size-6" /></button>
-          <p className="my-3 text-center text-lg font-bold text-white">{t.longPress}</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={result.url} alt={t.ready} className="mx-auto max-h-[75dvh] w-auto rounded-lg" />
-        </div>
-      )}
+      {overlay}
     </div>
   );
 }

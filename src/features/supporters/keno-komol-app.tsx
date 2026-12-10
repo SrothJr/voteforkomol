@@ -3,16 +3,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ChevronDown, Clock, XCircle } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
-import { Avatar, SupporterCard } from "./supporter-card";
+import { CardActions } from "@/features/photocard/card-actions";
+import { Avatar, SupporterCard, placeLine } from "./supporter-card";
 import { SupporterForm } from "./supporter-form";
 import { loadMyPosts, loadProfile, updateMyStatuses, type MyPost, type SavedProfile } from "./profile";
 import type { SupporterPage, SupporterPost } from "./types";
+import { imgUrl } from "@/features/komol-posts/types";
 
 type T = Dictionary["keno"];
 type CropT = Pick<Dictionary["poster"], "cropTitle" | "cropHint" | "cancel" | "smaller" | "bigger" | "rotate" | "cropDone">;
 
 /** কেন কমল? page body: "what's on your mind" prompt → form, the sender's own pending posts, the approved wall. */
-export function KenoKomolApp({ t, crop, lang }: { t: T; crop: CropT; lang: "bn" | "en" }) {
+export function KenoKomolApp({ t, crop, lang, card, candidate }: {
+  t: T; crop: CropT; lang: "bn" | "en"; card: Dictionary["photocard"]; candidate: { name: string; role: string };
+}) {
   const [profile, setProfile] = useState<SavedProfile | null>(null);
   const [mine, setMine] = useState<MyPost[]>([]);
   const [open, setOpen] = useState(false);
@@ -89,7 +93,13 @@ export function KenoKomolApp({ t, crop, lang }: { t: T; crop: CropT; lang: "bn" 
       <section className="space-y-3" aria-labelledby="wall-title">
         <h2 id="wall-title" className="px-1 pt-2 font-display text-[21px] font-extrabold">{t.wallTitle}</h2>
         {wall?.length === 0 && <p className="rounded-2xl bg-card p-5 text-center text-muted shadow-sm">{t.empty}</p>}
-        {wall?.map((p) => <SupporterCard key={p.id} post={p} t={t} lang={lang} />)}
+        {wall?.map((p) => (
+          <SupporterCard key={p.id} post={p} t={t} lang={lang}
+            footer={<CardActions t={card} lang={lang} candidate={candidate} card={{
+              kind: "supporter", text: p.message, name: p.name, photo: p.photo ? imgUrl(p.photo.id) : null,
+              meta: [placeLine(p, t, lang), p.profession].filter(Boolean).join(" · "),
+            }} />} />
+        ))}
         {wallState === "loading" && !wall && <p className="p-4 text-center text-muted">{t.loading}</p>}
         {wallState === "error" && (
           <div className="rounded-2xl bg-card p-4 text-center shadow-sm">

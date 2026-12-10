@@ -50,7 +50,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       {/* Komol's own messages (from the staff panel); hidden while there are none */}
-      <KomolFeed t={t.komolFeed} lang={lang} name={t.candidate.name} role={t.candidate.role} />
+      <KomolFeed t={t.komolFeed} card={t.photocard} lang={lang} name={t.candidate.name} role={t.candidate.role} />
 
       {/* Countdown */}
       <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">
