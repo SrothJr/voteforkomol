@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/page-meta";
 import { MessageSquareHeart } from "lucide-react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -6,8 +7,9 @@ import { KenoKomolApp } from "@/features/supporters/keno-komol-app";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/keno-komol">): Promise<Metadata> {
   const { lang } = await params;
-  const t = await getDictionary((isLocale(lang) ? lang : "bn") as Locale);
-  return { title: t.keno.title, description: t.keno.subtitle };
+  const l = (isLocale(lang) ? lang : "bn") as Locale;
+  const t = await getDictionary(l);
+  return pageMeta(l, t, "keno", "/keno-komol", t.keno.title);
 }
 
 export default async function KenoKomolPage({ params }: PageProps<"/[lang]/keno-komol">) {

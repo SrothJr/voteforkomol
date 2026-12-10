@@ -1,4 +1,5 @@
 import { ShieldCheck } from "lucide-react";
+import { pageMeta } from "@/lib/page-meta";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { PageHero } from "@/components/page-hero";
@@ -6,8 +7,9 @@ import { PhoneList } from "@/components/contact-links";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/privacy">) {
   const { lang } = await params;
-  const t = await getDictionary((isLocale(lang) ? lang : "bn") as Locale);
-  return { title: t.privacy.title, description: t.privacy.subtitle };
+  const l = (isLocale(lang) ? lang : "bn") as Locale;
+  const t = await getDictionary(l);
+  return pageMeta(l, t, "privacy", "/privacy", t.privacy.title);
 }
 
 export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy">) {

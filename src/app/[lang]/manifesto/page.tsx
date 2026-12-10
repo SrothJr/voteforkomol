@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "@/components/link";
 import { ChevronDown, ImagePlus, Quote, ScrollText } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
@@ -13,7 +14,7 @@ import { OpenFromHash } from "@/components/open-from-hash";
 export async function generateMetadata({ params }: PageProps<"/[lang]/manifesto">) {
   const { lang } = await params;
   const l = (isLocale(lang) ? lang : "bn") as Locale;
-  return { title: manifesto[l].title, description: manifesto[l].tagline };
+  return pageMeta(l, await getDictionary(l), "manifesto", "/manifesto", manifesto[l].title);
 }
 
 export default async function ManifestoPage({ params }: PageProps<"/[lang]/manifesto">) {

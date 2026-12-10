@@ -150,6 +150,15 @@ const en: Dictionary = {
     cancel: "Cancel",
     copied: "Link copied",
   },
+  previews: {
+    keno: { title: "Why Komol? — Have your say", description: "Why do you want Komol Bhai as chairman? Write it down, and read what supporters across Rajganj say." },
+    poster: { title: "Make your poster with Komol Bhai", description: "Add your photo and name — your poster is ready in a minute. Your photo stays on your phone." },
+    manifesto: { title: "Election manifesto — Foysal Inam Komol", description: "Roads, education, health, jobs — Komol Bhai's 12 priorities for Rajganj." },
+    about: { title: "About — Foysal Inam Komol", description: "A son of Rajganj: his grandfather was a UP member, his father a former chairman. His life and work." },
+    contact: { title: "Contact — Komol Bhai's campaign team", description: "Reach Komol Bhai by phone, Facebook or YouTube." },
+    slip: { title: "Voter slip — find your polling centre", description: "An easy way to find your voter number and polling centre. 21 January 2027 — vote for Komol Bhai." },
+    privacy: { title: "Privacy — Komol Bhai's website", description: "What information this website keeps, and why — in plain words." },
+  },
   privacy: {
     title: "Privacy",
     subtitle: "What information we keep, and why — in plain words.",

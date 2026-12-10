@@ -1,4 +1,5 @@
 import { ClipboardPen, ExternalLink, Images, Phone, Video, MessagesSquare } from "lucide-react";
+import { pageMeta } from "@/lib/page-meta";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { social } from "@/content/contact";
@@ -7,8 +8,9 @@ import { PhoneList, SocialList } from "@/components/contact-links";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contact">) {
   const { lang } = await params;
-  const t = await getDictionary((isLocale(lang) ? lang : "bn") as Locale);
-  return { title: t.contact.title, description: t.contact.subtitle };
+  const l = (isLocale(lang) ? lang : "bn") as Locale;
+  const t = await getDictionary(l);
+  return pageMeta(l, t, "contact", "/contact", t.contact.title);
 }
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { pageMeta } from "@/lib/page-meta";
 import Link from "@/components/link";
 import { Award, BookOpen, Flag, GraduationCap, HandHeart, HeartHandshake, ScrollText, UsersRound, type LucideIcon } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
@@ -12,7 +13,7 @@ const icons: Record<BioIcon, LucideIcon> = {
 export async function generateMetadata({ params }: PageProps<"/[lang]/about">) {
   const { lang } = await params;
   const l = (isLocale(lang) ? lang : "bn") as Locale;
-  return { title: biography[l].title, description: biography[l].lead };
+  return pageMeta(l, await getDictionary(l), "about", "/about", biography[l].title);
 }
 
 export default async function AboutPage({ params }: PageProps<"/[lang]/about">) {

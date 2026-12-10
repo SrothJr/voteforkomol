@@ -1,12 +1,14 @@
 import Link from "@/components/link";
+import { pageMeta } from "@/lib/page-meta";
 import { IdCard, MessageSquareText, Phone, ImagePlus } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/slip">) {
   const { lang } = await params;
-  const t = await getDictionary((isLocale(lang) ? lang : "bn") as Locale);
-  return { title: t.slip.title };
+  const l = (isLocale(lang) ? lang : "bn") as Locale;
+  const t = await getDictionary(l);
+  return pageMeta(l, t, "slip", "/slip", t.slip.title);
 }
 
 export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
