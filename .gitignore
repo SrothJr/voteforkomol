@@ -15,6 +15,9 @@ data/
 *.csv
 scripts/import-voters/input/
 scripts/import-voters/output/
+# Production database backups (supporters' names, messages, photos, staff emails)
+backups/
+*.sql.bak
 
 # Secrets
 .env
