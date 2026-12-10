@@ -1,3 +1,4 @@
+import { site } from "@/lib/site";
 import { getDb } from "@/db/client";
 import { supporterPosts } from "@/db/schema";
 import { putImage } from "@/db/images";
@@ -8,6 +9,7 @@ import { SupporterFields, SupporterPageQuery, listSupporterPosts } from "@/featu
 
 /** Approved supporter posts (public wall): GET /api/supporter-posts?limit=10&cursor=<id> */
 export async function GET(req: Request) {
+  if (!site.kenoKomolEnabled) return fail("not_found", 404); // কেন কমল? paused (src/lib/site.ts)
   const q = SupporterPageQuery.safeParse(Object.fromEntries(new URL(req.url).searchParams));
   if (!q.success) return fail("invalid", 400);
   const page = await listSupporterPosts(getDb(), "approved", q.data);
@@ -22,6 +24,7 @@ export async function GET(req: Request) {
  * Personal input is never logged.
  */
 export async function POST(req: Request) {
+  if (!site.kenoKomolEnabled) return fail("not_found", 404); // কেন কমল? paused (src/lib/site.ts)
   if (!sameOrigin(req)) return fail("bad_origin", 403);
   if (tooLarge(req, bodyLimits.supporterPost)) return fail("too_large", 413);
   const form = await req.formData().catch(() => null);

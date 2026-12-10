@@ -7,6 +7,9 @@ export const site = {
   // on localhost the widget uses Cloudflare's always-pass test key instead (see turnstileKeyFor).
   turnstileSiteKey: "0x4AAAAAAGpb65rzwplzd18x",
   turnstileTestSiteKey: "1x00000000000000000000AA",
+  // কেন কমল? supporter wall on/off. Paused 2026-12-11 until the client confirms it; set true to relaunch
+  // (restores the bottom-nav tab, home links, the /keno-komol page and the public supporter-posts API).
+  kenoKomolEnabled: false,
 };
 
 /** Real Turnstile key on the live site, test key on local dev/preview (localhost or a phone on the LAN). */

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "@/components/link";
-import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, MessageSquareHeart, MessagesSquare, ScrollText } from "lucide-react";
+import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, MessageSquareHeart, MessagesSquare, ScrollText, UserRound } from "lucide-react";
+import { site } from "@/lib/site";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { Countdown, CountdownCompact } from "@/components/countdown";
@@ -56,7 +57,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           <nav className="mt-3 grid w-full grid-cols-4 gap-2" aria-label={h.whatToDo}>
             {[
               { href: "/manifesto", label: t.nav.manifesto, Icon: ScrollText, look: "bg-brand text-white" },
-              { href: "/keno-komol", label: t.nav.whyKomol, Icon: MessageSquareHeart, look: "bg-flag text-white" },
+              // While কেন কমল? is paused the slot shows পরিচিতি (keeps the 4-column grid even).
+              site.kenoKomolEnabled
+                ? { href: "/keno-komol", label: t.nav.whyKomol, Icon: MessageSquareHeart, look: "bg-flag text-white" }
+                : { href: "/about", label: t.nav.about, Icon: UserRound, look: "bg-flag text-white" },
               { href: "/slip", label: t.nav.slip, Icon: IdCard, look: "bg-gold text-[#3d2f00]" },
               { href: "/contact", label: t.nav.contact, Icon: MessagesSquare, look: "bg-[#1877f2] text-white" },
             ].map(({ href, label, Icon, look }) => (
@@ -121,7 +125,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <ChevronRight className="size-5 text-muted" aria-hidden />
             </Link>
           </li>
-          <li>
+          {site.kenoKomolEnabled && <li>
             <Link href={localePath(lang, "/keno-komol")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
               <span className="flex size-14 items-center justify-center rounded-full bg-brand text-white"><MessageSquareHeart className="size-7" aria-hidden /></span>
               <span className="min-w-0 flex-1">
@@ -130,7 +134,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </span>
               <ChevronRight className="size-5 text-muted" aria-hidden />
             </Link>
-          </li>
+          </li>}
           <li>
             <Link href={localePath(lang, "/slip")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
               <span className="flex size-14 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><IdCard className="size-7" aria-hidden /></span>

@@ -2,10 +2,11 @@
 
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
-import { House, ImagePlus, MessageSquareHeart, ScrollText, UserRound } from "lucide-react";
+import { House, ImagePlus, MessageSquareHeart, MessagesSquare, ScrollText, UserRound } from "lucide-react";
 import clsx from "clsx";
 import { localePath, stripLocale, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { site } from "@/lib/site";
 
 // Big, labelled tabs at thumb height — like the Facebook app.
 export function BottomNav({ lang, t }: { lang: Locale; t: Dictionary["nav"] }) {
@@ -18,7 +19,10 @@ export function BottomNav({ lang, t }: { lang: Locale; t: Dictionary["nav"] }) {
     { href: "/poster", label: t.poster, Icon: ImagePlus, active: rest.startsWith("/poster") },
     { href: "/about", label: t.about, Icon: UserRound, active: rest.startsWith("/about") },
     // কেন কমল? replaced যোগাযোগ here (6 tabs don't fit at 390px); contact stays in the footer and the home menu.
-    { href: "/keno-komol", label: t.whyKomol, Icon: MessageSquareHeart, active: rest.startsWith("/keno-komol") },
+    // While the wall is paused (site.kenoKomolEnabled), the যোগাযোগ tab is back.
+    site.kenoKomolEnabled
+      ? { href: "/keno-komol", label: t.whyKomol, Icon: MessageSquareHeart, active: rest.startsWith("/keno-komol") }
+      : { href: "/contact", label: t.contact, Icon: MessagesSquare, active: rest.startsWith("/contact") },
   ];
 
   return (

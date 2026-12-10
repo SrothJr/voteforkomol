@@ -3,6 +3,9 @@ import { pageMeta } from "@/lib/page-meta";
 import { MessageSquareHeart } from "lucide-react";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { redirect } from "next/navigation";
+import { localePath } from "@/i18n/config";
+import { site } from "@/lib/site";
 import { KenoKomolApp } from "@/features/supporters/keno-komol-app";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/keno-komol">): Promise<Metadata> {
@@ -15,6 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/keno-komol
 export default async function KenoKomolPage({ params }: PageProps<"/[lang]/keno-komol">) {
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
+  // Paused (site.kenoKomolEnabled): old links land on the home page instead.
+  if (!site.kenoKomolEnabled) redirect(localePath(lang, "/"));
   const t = await getDictionary(lang);
   const p = t.poster;
   return (
