@@ -3,11 +3,12 @@
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<ApiResult<T>> {
+  const form = init.body instanceof FormData; // multipart (photo uploads): let the browser set the boundary
   try {
     const res = await fetch(path, {
       method: init.method ?? "GET",
-      headers: init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      headers: init.body !== undefined && !form ? { "Content-Type": "application/json" } : undefined,
+      body: init.body === undefined ? undefined : form ? (init.body as FormData) : JSON.stringify(init.body),
       credentials: "same-origin",
       cache: "no-store",
     });

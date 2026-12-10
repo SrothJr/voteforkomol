@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/admin">): 
 // Static shell; the panel itself runs in the browser against /api/admin.
 export default async function AdminPage({ params }: PageProps<"/[lang]/admin">) {
   const { lang: raw } = await params;
-  const t = await getDictionary((isLocale(raw) ? raw : "bn") as Locale);
-  return <AdminApp t={t.admin} />;
+  const lang = (isLocale(raw) ? raw : "bn") as Locale;
+  const t = await getDictionary(lang);
+  return <AdminApp t={t.admin} feed={t.komolFeed} lang={lang} candidate={{ name: t.candidate.name, role: t.candidate.role }} />;
 }

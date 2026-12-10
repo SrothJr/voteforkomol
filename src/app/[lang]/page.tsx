@@ -8,6 +8,7 @@ import { ShareButton } from "@/components/share-button";
 import { priorityIcons } from "@/components/priority-icon";
 import { manifesto } from "@/content/manifesto";
 import { biography } from "@/content/biography";
+import { KomolFeed } from "@/features/komol-posts/komol-feed";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang: raw } = await params;
@@ -47,6 +48,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
       </section>
+
+      {/* Komol's own messages (from the staff panel); hidden while there are none */}
+      <KomolFeed t={t.komolFeed} lang={lang} name={t.candidate.name} role={t.candidate.role} />
 
       {/* Countdown */}
       <section className="mx-3 rounded-2xl bg-card p-4 shadow-sm">

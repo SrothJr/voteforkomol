@@ -8,11 +8,15 @@ import { Card, type AdminT } from "./ui";
 import { LoginForm } from "./login-form";
 import { TeamTab } from "./team-tab";
 import { AccountTab } from "./account-tab";
+import { KomolTab } from "./komol-tab";
+import type { Dictionary } from "@/i18n/dictionaries/bn";
 
 type Tab = "pending" | "komol" | "team" | "account";
 
 /** Staff panel: login screen, then tabs. Everything talks to /api/admin (session cookie). */
-export function AdminApp({ t }: { t: AdminT }) {
+export function AdminApp({ t, feed, lang, candidate }: {
+  t: AdminT; feed: Dictionary["komolFeed"]; lang: "bn" | "en"; candidate: { name: string; role: string };
+}) {
   const [me, setMe] = useState<StaffUser | null | undefined>(undefined); // undefined = checking
   const [tab, setTab] = useState<Tab>("pending");
 
@@ -63,7 +67,8 @@ export function AdminApp({ t }: { t: AdminT }) {
 
       {tab === "team" && me.role === "admin" && <TeamTab t={t} me={me} />}
       {tab === "account" && <AccountTab t={t} />}
-      {(tab === "pending" || tab === "komol") && <Card><p className="text-center text-muted">{t.comingSoon}</p></Card>}
+      {tab === "komol" && <KomolTab t={t} feed={feed} lang={lang} name={candidate.name} role={candidate.role} />}
+      {tab === "pending" && <Card><p className="text-center text-muted">{t.comingSoon}</p></Card>}
     </div>
   );
 }
