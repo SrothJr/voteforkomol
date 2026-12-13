@@ -8,6 +8,7 @@ export type SupporterPost = {
   profession: string | null;
   message: string;
   createdAt: number; // unix seconds
+  hearts: number;
   photo: { id: string; width: number; height: number } | null;
   /** pinned by the team → shown above the newest posts */
   pinned?: boolean;

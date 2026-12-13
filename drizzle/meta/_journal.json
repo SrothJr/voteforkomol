@@ -15,6 +15,13 @@
       "when": 1796923458048,
       "tag": "0001_pin_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797167585437,
+      "tag": "0002_hearts",
+      "breakpoints": true
     }
   ]
 }

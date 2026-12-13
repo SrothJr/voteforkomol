@@ -13,6 +13,7 @@ export type KomolPostDto = {
   kind: "message" | "speech";
   published: boolean;
   createdAt: number;
+  hearts: number;
   photo: { id: string; width: number; height: number } | null;
   /** who wrote it — admins only */
   author?: { name: string; email: string } | null;
@@ -28,7 +29,7 @@ export async function listKomolPosts(db: Db, opts: { cursor?: number; limit: num
   const q = db
     .select({
       id: komolPosts.id, body: komolPosts.body, kind: komolPosts.kind, published: komolPosts.published,
-      createdAt: komolPosts.createdAt, photoId: images.id, width: images.width, height: images.height,
+      createdAt: komolPosts.createdAt, hearts: komolPosts.hearts, photoId: images.id, width: images.width, height: images.height,
       authorName: opts.withAuthor ? staff.name : none, authorEmail: opts.withAuthor ? staff.email : none,
     })
     .from(komolPosts)
@@ -41,7 +42,7 @@ export async function listKomolPosts(db: Db, opts: { cursor?: number; limit: num
     .limit(opts.limit + 1);
   const page = rows.slice(0, opts.limit);
   const posts: KomolPostDto[] = page.map((r) => ({
-    id: r.id, body: r.body, kind: r.kind, published: r.published, createdAt: r.createdAt,
+    id: r.id, body: r.body, kind: r.kind, published: r.published, createdAt: r.createdAt, hearts: r.hearts,
     photo: r.photoId ? { id: r.photoId, width: r.width!, height: r.height! } : null,
     ...(opts.withAuthor ? { author: r.authorName && r.authorEmail ? { name: r.authorName, email: r.authorEmail } : null } : {}),
   }));

@@ -43,7 +43,7 @@ export async function listSupporterPosts(db: Db, status: Status, opts: { cursor?
       .select({
         id: supporterPosts.id, name: supporterPosts.name, ward: supporterPosts.ward, bari: supporterPosts.bari,
         village: supporterPosts.village, profession: supporterPosts.profession, message: supporterPosts.message,
-        createdAt: supporterPosts.createdAt, status: supporterPosts.status, pinnedAt: supporterPosts.pinnedAt,
+        createdAt: supporterPosts.createdAt, hearts: supporterPosts.hearts, status: supporterPosts.status, pinnedAt: supporterPosts.pinnedAt,
         photoId: images.id, width: images.width, height: images.height,
         reviewerName: opts.withStaff ? reviewer.name : none, reviewerEmail: opts.withStaff ? reviewer.email : none,
         pinnerName: opts.withStaff ? pinner.name : none, pinnerEmail: opts.withStaff ? pinner.email : none,
@@ -71,7 +71,7 @@ export async function listSupporterPosts(db: Db, status: Status, opts: { cursor?
   const page = rows.slice(0, opts.limit);
   const posts: StaffSupporterPost[] = [...pinned, ...page].map((r) => ({
     id: r.id, name: r.name, ward: r.ward, bari: r.bari, village: r.village, profession: r.profession,
-    message: r.message, createdAt: r.createdAt, status: r.status, pinned: r.pinnedAt !== null,
+    message: r.message, createdAt: r.createdAt, hearts: r.hearts, status: r.status, pinned: r.pinnedAt !== null,
     photo: r.photoId ? { id: r.photoId, width: r.width!, height: r.height! } : null,
     ...(opts.withStaff ? { reviewer: staffRef(r.reviewerName, r.reviewerEmail), pinner: staffRef(r.pinnerName, r.pinnerEmail) } : {}),
   }));

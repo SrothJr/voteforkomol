@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { blob, index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 // Standard SQLite only (portable: D1 today, better-sqlite3 on a VPS later).
 // Timestamps are unix epoch seconds.
@@ -53,6 +53,8 @@ export const supporterPosts = sqliteTable("supporter_posts", {
   createdAt: createdAt(),
   reviewedBy: integer("reviewed_by").references(() => staff.id, { onDelete: "set null" }),
   reviewedAt: integer("reviewed_at"),
+  /** Total of supporter_hearts, kept here so the wall never counts rows. */
+  hearts: integer("hearts").notNull().default(0),
   /** Pinned by staff → shown above the newest posts on the wall (latest pin first). null = not pinned. */
   pinnedAt: integer("pinned_at"),
   pinnedBy: integer("pinned_by").references(() => staff.id, { onDelete: "set null" }),
@@ -71,7 +73,19 @@ export const komolPosts = sqliteTable("komol_posts", {
   createdBy: integer("created_by").references(() => staff.id, { onDelete: "set null" }),
   createdAt: createdAt(),
   updatedAt: integer("updated_at"),
+  /** Total of komol_hearts, kept here so the feed never counts rows. */
+  hearts: integer("hearts").notNull().default(0),
 }, (t) => [index("komol_posts_published_id_idx").on(t.published, t.id)]);
+
+/** One heart per browser (random code from the visitor's browser, no personal data). Deleted with the post. */
+export const komolHearts = sqliteTable("komol_hearts", {
+  postId: integer("post_id").notNull().references(() => komolPosts.id, { onDelete: "cascade" }),
+  device: text("device").notNull(),
+}, (t) => [primaryKey({ columns: [t.postId, t.device] })]);
+export const supporterHearts = sqliteTable("supporter_hearts", {
+  postId: integer("post_id").notNull().references(() => supporterPosts.id, { onDelete: "cascade" }),
+  device: text("device").notNull(),
+}, (t) => [primaryKey({ columns: [t.postId, t.device] })]);
 
 /** Fixed-window counters for rate limiting (key already includes the window). */
 export const rateLimits = sqliteTable("rate_limits", {

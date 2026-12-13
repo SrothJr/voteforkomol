@@ -27,7 +27,7 @@ export function Avatar({ name, src, size = 44 }: { name: string; src: string | n
 
 /** A supporter's post on the কেন কমল? wall (Facebook-style). */
 export function SupporterCard({ post, t, lang, badge, footer, avatarSrc }: {
-  post: SupporterPost; t: T; lang: "bn" | "en"; badge?: ReactNode; footer?: ReactNode;
+  post: Omit<SupporterPost, "hearts">; t: T; lang: "bn" | "en"; badge?: ReactNode; footer?: ReactNode;
   /** override (e.g. the photo saved on this phone for the sender's own pending posts) */ avatarSrc?: string | null;
 }) {
   const long = post.message.length > 320 || post.message.split("\n").length > 7;

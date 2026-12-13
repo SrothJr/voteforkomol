@@ -31,7 +31,7 @@ export default async function KenoKomolPage({ params }: PageProps<"/[lang]/keno-
         </div>
         <p className="mt-2 text-[16px] leading-snug text-white/90">{t.keno.subtitle}</p>
       </section>
-      <KenoKomolApp t={t.keno} lang={lang} card={t.photocard} candidate={{ name: t.candidate.name, role: t.candidate.role }}
+      <KenoKomolApp hearts={t.hearts} t={t.keno} lang={lang} card={t.photocard} candidate={{ name: t.candidate.name, role: t.candidate.role }}
         crop={{ cropTitle: p.cropTitle, cropHint: p.cropHint, cancel: p.cancel, smaller: p.smaller, bigger: p.bigger, rotate: p.rotate, cropDone: p.cropDone }} />
     </div>
   );

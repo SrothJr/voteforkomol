@@ -5,6 +5,7 @@ export type KomolPost = {
   kind: "message" | "speech";
   published: boolean;
   createdAt: number; // unix seconds
+  hearts: number;
   photo: { id: string; width: number; height: number } | null;
   /** who wrote it — only sent to admins */
   author?: { name: string; email: string } | null;

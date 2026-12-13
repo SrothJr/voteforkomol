@@ -91,8 +91,8 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
 
   return (
     <>
-      {/* Text above brings its own spacing, a photo doesn't. The two buttons stack on very narrow phones. */}
-      <div className={clsx("flex flex-wrap gap-2 px-3 pb-3", photo && "pt-3")} data-card-buttons>
+      {/* The two buttons stack on very narrow phones. */}
+      <div className="flex flex-wrap gap-2 px-3 pb-3" data-card-buttons>
         <button type="button" onClick={() => setMenu("share")}
           className="flex h-12 flex-auto items-center justify-center gap-1.5 rounded-xl bg-brand-soft px-2 text-[15px] font-bold whitespace-nowrap text-brand active:bg-chip">
           <ImageIcon className="size-5 shrink-0 max-[379px]:hidden" aria-hidden /> {t.shareCard}
