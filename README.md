@@ -39,7 +39,8 @@ Chairman candidate · 06 No. Rajganj Union Parishad · Begumganj, Noakhali
 | ✂️ | **Smart crop** | Finds your face automatically (even small faces in wide photos) and frames it. Drag, pinch, zoom and rotate. |
 | 📣 | **কমলের বার্তা** | The candidate's own messages and speeches on the home page, Facebook-style, posted by the campaign team. |
 | 💬 | **কেন কমল? (Why Komol?)** | Supporters write why they back the candidate, with no login. Posts are published only after a moderator approves them. The team can pin the best ones to the top. |
-| 🪪 | **Quote photocards** | Any message or supporter post becomes a 1080×1350 share card, drawn on the phone. Long text is copied to the clipboard so it can be pasted into the post. |
+| 🪪 | **Quote photocards** | Any message or supporter post becomes a 1080×1350 share card, drawn on the phone. Pick from seven designs (six for supporter posts), see the finished card, then share or download it. Long text is copied to the clipboard so it can be pasted into the post. |
+| ❤️ | **Hearts** | Visitors can give a post a heart without logging in. A random code in the browser keeps it to one per post; no names or raw IP addresses are stored. |
 | 🛡️ | **Staff panel (`/admin`)** | Per-person login for admins and moderators: approve, reject, edit, pin, write messages and manage the team. |
 | 📜 | **Manifesto (ইশতেহার)** | 12 priorities with icons, a three-phase plan and the candidate's pledge. Links open the right section directly. |
 | 👤 | **Biography (পরিচিতি)** | Key facts, a timeline and the candidate's story. |
