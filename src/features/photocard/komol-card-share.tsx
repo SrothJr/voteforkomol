@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, ImageIcon, Loader2 } from "lucide-react";
+import { Check, Download, ImageIcon, Loader2 } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { localePath } from "@/i18n/config";
@@ -15,8 +15,8 @@ type T = Dictionary["photocard"];
 type Made = { template: TemplateId; blob: Blob; url: string; truncated: boolean };
 
 /**
- * "Share as photocard" button under a Komol message. It opens the share menu, which shows the finished card, lets people
- * switch the design, and shares or downloads exactly that picture. The card is drawn on the phone when the menu opens.
+ * "Share as photocard" and "Download" buttons under a Komol message. Both open a menu that shows the finished card and lets
+ * people switch the design; the first then offers the apps, the second only a download button. The card is drawn on the phone when the menu opens.
  * Long messages are cut on the card, so the full text is copied for pasting into the post.
  */
 export function KomolCardShare({ t, lang, candidate, postId, text, speech, date, photo }: {
@@ -29,11 +29,11 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
   const [card, setCard] = useState<Made | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [sheet, setSheet] = useState(false);
+  const [menu, setMenu] = useState<"share" | "download" | null>(null);
   const { name, role } = candidate;
 
   useEffect(() => {
-    if (!sheet) return;
+    if (!menu) return;
     let stale = false;
     (async () => {
       try {
@@ -53,7 +53,7 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
       }
     })();
     return () => { stale = true; };
-  }, [sheet, template, attempt, text, speech, date, photo, t, name, role]);
+  }, [menu, template, attempt, text, speech, date, photo, t, name, role]);
 
   useEffect(() => {
     const made = cache.current;
@@ -76,7 +76,7 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
 
   async function pickApp(app: ShareApp) {
     if (!ready) return;
-    setSheet(false);
+    setMenu(null);
     if (app === "download") return download();
     await shareImage({
       app: app === "copy" ? "more" : app, blob: ready.blob, fileName: fileName(), labels: t, ui, link: link(),
@@ -85,22 +85,27 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
     });
   }
 
-  const closeSheet = useCallback(() => setSheet(false), []);
+  const closeSheet = useCallback(() => setMenu(null), []);
   const retry = () => { setFailed(false); setAttempt((n) => n + 1); };
   const choose = (id: TemplateId) => { setFailed(false); setTemplate(id); };
 
   return (
     <>
-      <div className="px-4 pb-4">
-        <button type="button" onClick={() => setSheet(true)} data-card-share
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-soft text-[16px] font-bold text-brand active:bg-chip">
-          <ImageIcon className="size-5 shrink-0" aria-hidden /> {t.shareCard}
+      {/* Text above brings its own spacing, a photo doesn't. The two buttons stack on very narrow phones. */}
+      <div className={clsx("flex flex-wrap gap-2 px-3 pb-3", photo && "pt-3")} data-card-buttons>
+        <button type="button" onClick={() => setMenu("share")}
+          className="flex h-12 flex-auto items-center justify-center gap-1.5 rounded-xl bg-brand-soft px-2 text-[15px] font-bold whitespace-nowrap text-brand active:bg-chip">
+          <ImageIcon className="size-5 shrink-0 max-[379px]:hidden" aria-hidden /> {t.shareCard}
+        </button>
+        <button type="button" onClick={() => setMenu("download")}
+          className="flex h-12 flex-auto items-center justify-center gap-1.5 rounded-xl bg-chip px-2 text-[15px] font-bold whitespace-nowrap active:bg-chip-hover">
+          <Download className="size-5 shrink-0" aria-hidden /> {t.download}
         </button>
       </div>
-      <ShareSheet open={sheet} onClose={closeSheet} apps={["facebook", "whatsapp", "messenger", "download", "more"]} disabled={!ready}
-        labels={{ shareTo: t.shareTo, facebook: t.facebook, whatsapp: t.whatsapp, messenger: t.messenger, copyLink: t.moreApps, download: t.download, more: t.moreApps, cancel: t.cancel }}
+      <ShareSheet open={!!menu} onClose={closeSheet} apps={menu === "download" ? [] : ["facebook", "whatsapp", "messenger", "download", "more"]} disabled={!ready}
+        labels={{ shareTo: menu === "download" ? t.downloadTitle : t.shareTo, facebook: t.facebook, whatsapp: t.whatsapp, messenger: t.messenger, copyLink: t.moreApps, download: t.download, more: t.moreApps, cancel: t.cancel }}
         onPick={pickApp}>
-        <h2 className="mb-2.5 flex items-center justify-center gap-2 text-[18px] font-bold"><ImageIcon className="size-5 text-brand" aria-hidden /> {t.sheetTitle}</h2>
+        <h2 className="mb-2.5 flex items-center justify-center gap-2 text-[18px] font-bold"><ImageIcon className="size-5 text-brand" aria-hidden /> {menu === "download" ? t.downloadTitle : t.sheetTitle}</h2>
         <div className="relative mx-auto aspect-[4/5] h-[min(36dvh,360px)] overflow-hidden rounded-xl bg-chip shadow-md ring-1 ring-black/10" aria-busy={!ready && !failed}>
           {/* eslint-disable-next-line @next/next/no-img-element -- blob made on the phone */}
           {card && <img src={card.url} alt={t.designs[card.template]} className="size-full object-cover" data-photocard={ready ? template : undefined} />}
@@ -115,8 +120,14 @@ export function KomolCardShare({ t, lang, candidate, postId, text, speech, date,
             </div>
           )}
         </div>
-        {ready?.truncated && <p className="mt-2 text-center text-[14px] leading-snug text-muted">{t.longTextHint}</p>}
+        {ready?.truncated && <p className="mt-2 text-center text-[14px] leading-snug text-muted">{menu === "download" ? t.longTextHintDownload : t.longTextHint}</p>}
         <div className="mt-3"><DesignPicker t={t} ids={templatesFor(!!photo)} value={template} onChange={choose} /></div>
+        {menu === "download" && (
+          <button type="button" onClick={() => pickApp("download")} disabled={!ready}
+            className="mt-4 flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white active:bg-brand-dark disabled:opacity-60">
+            <Download className="size-5" aria-hidden /> {t.downloadThis}
+          </button>
+        )}
       </ShareSheet>
       {overlay}
     </>

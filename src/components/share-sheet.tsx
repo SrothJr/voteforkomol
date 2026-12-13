@@ -22,6 +22,7 @@ const looks: Record<ShareApp, { bg: string; icon: ReactNode }> = {
 
 /**
  * Bottom sheet with big app buttons — the same share menu everywhere on the site.
+ * With no `apps` it only shows `children` and the cancel button (labels.shareTo is still its accessible name).
  * Rendered in a portal so it isn't trapped inside the blurred top bar.
  */
 export function ShareSheet({ open, onClose, apps, labels, onPick, disabled, children }: {
@@ -48,18 +49,22 @@ export function ShareSheet({ open, onClose, apps, labels, onPick, disabled, chil
       <div className="mx-auto max-h-[96dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
         {children}
-        <h2 className={clsx("mb-3 text-center text-[17px] font-bold", children && "mt-4")}>{labels.shareTo}</h2>
-        <div className={clsx("grid gap-2", apps.length >= 5 ? "grid-cols-5" : "grid-cols-4")}>
-          {apps.map((app) => (
-            <button key={app} type="button" disabled={disabled} onClick={() => onPick(app)}
-              className="flex flex-col items-center gap-1.5 rounded-xl py-2 text-[13.5px] leading-tight font-semibold active:bg-page disabled:opacity-50">
-              <span className={clsx("flex size-14 items-center justify-center rounded-full shadow-sm", looks[app].bg)}>{looks[app].icon}</span>
-              {name[app]}
-            </button>
-          ))}
-        </div>
+        {apps.length > 0 && (
+          <>
+            <h2 className={clsx("mb-3 text-center text-[17px] font-bold", children && "mt-4")}>{labels.shareTo}</h2>
+            <div className={clsx("grid gap-2", apps.length >= 5 ? "grid-cols-5" : "grid-cols-4")}>
+              {apps.map((app) => (
+                <button key={app} type="button" disabled={disabled} onClick={() => onPick(app)}
+                  className="flex flex-col items-center gap-1.5 rounded-xl py-2 text-[13.5px] leading-tight font-semibold active:bg-page disabled:opacity-50">
+                  <span className={clsx("flex size-14 items-center justify-center rounded-full shadow-sm", looks[app].bg)}>{looks[app].icon}</span>
+                  {name[app]}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
         <button type="button" onClick={onClose}
-          className="mt-4 h-12 w-full rounded-xl bg-chip text-[16px] font-bold active:bg-chip-hover">{labels.cancel}</button>
+          className={clsx("h-12 w-full rounded-xl bg-chip text-[16px] font-bold active:bg-chip-hover", apps.length ? "mt-4" : "mt-2")}>{labels.cancel}</button>
       </div>
     </div>,
     document.body,
