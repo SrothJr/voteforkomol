@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { templates, templateAsset, type PosterTemplate } from "./templates";
 import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } from "./compose";
 import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
+import { MovePad } from "./move-pad";
 import { CropDialog } from "./crop-dialog";
 import { ShareSheet } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
@@ -263,19 +264,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
                 <RotateCcw className="size-4" aria-hidden /> {t.reset}
               </button>
             </div>
-            <div className="mt-3 grid grid-cols-4 gap-2">
-              {[
-                { label: t.smaller, Icon: ZoomOut, on: () => nudge({ zoom: -0.06 }) },
-                { label: t.bigger, Icon: ZoomIn, on: () => nudge({ zoom: 0.06 }) },
-                { label: t.moveUp, Icon: ArrowUp, on: () => nudge({ dy: -24 }) },
-                { label: t.moveDown, Icon: ArrowDown, on: () => nudge({ dy: 24 }) },
-              ].map(({ label, Icon, on }) => (
-                <button key={label} type="button" onClick={on}
-                  className="flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-xl bg-chip text-[14px] font-semibold transition active:scale-95 active:bg-chip-hover">
-                  <Icon className="size-5" aria-hidden /> {label}
-                </button>
-              ))}
-            </div>
+            <MovePad t={t} onMove={(dx, dy) => nudge({ dx, dy })} onZoom={(dir) => nudge({ zoom: dir * 0.06 })} />
             <label className="mt-4 block">
               <span className="mb-1 block text-[15px] font-semibold">{t.brightness}</span>
               <span className="flex items-center gap-3">

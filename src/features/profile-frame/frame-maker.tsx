@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Camera, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, ShieldCheck, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toBnDigits } from "@/lib/site";
@@ -11,6 +11,7 @@ import { FacebookIcon } from "@/components/brand-icons";
 import { ShareSheet } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
 import { installGuide } from "@/features/install/install-prompt";
+import { MovePad } from "@/features/poster/move-pad";
 import { loadSource } from "@/features/poster/vision";
 import { clampView, drawFrame, frameAsset, frameIds, makeBackdrop, SIZE, startView, type FrameId, type View } from "./frames";
 
@@ -168,19 +169,16 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
             <Camera className="size-6" aria-hidden /> {photo ? p.changePhoto : p.pickPhoto}
           </button>
           {photo && (
-            <div className="mt-2 grid grid-cols-5 gap-1.5">
-              {[
-                { label: p.smaller, Icon: ZoomOut, on: () => change((v) => ({ ...v, zoom: v.zoom / 1.08 })) },
-                { label: p.bigger, Icon: ZoomIn, on: () => change((v) => ({ ...v, zoom: v.zoom * 1.08 })) },
-                { label: p.moveUp, Icon: ArrowUp, on: () => change((v) => ({ ...v, dy: v.dy - 24 })) },
-                { label: p.moveDown, Icon: ArrowDown, on: () => change((v) => ({ ...v, dy: v.dy + 24 })) },
-                { label: p.reset, Icon: RotateCcw, on: () => setView(startView(photo.src)) },
-              ].map(({ label, Icon, on }) => (
-                <button key={label} type="button" onClick={on}
-                  className="flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-xl bg-chip text-[13px] leading-tight font-semibold transition active:scale-95 active:bg-chip-hover">
-                  <Icon className="size-5" aria-hidden /> {label}
+            <div className="mt-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[16px] font-bold">{p.adjust}</h3>
+                <button type="button" onClick={() => setView(startView(photo.src))}
+                  className="flex shrink-0 items-center gap-1 rounded-full bg-chip px-3 py-1.5 text-[14px] font-semibold active:bg-chip-hover">
+                  <RotateCcw className="size-4" aria-hidden /> {p.reset}
                 </button>
-              ))}
+              </div>
+              <MovePad t={p} onMove={(dx, dy) => change((v) => ({ ...v, dx: v.dx + dx, dy: v.dy + dy }))}
+                onZoom={(dir) => change((v) => ({ ...v, zoom: v.zoom * 1.08 ** dir }))} />
             </div>
           )}
           <p className="mt-2 flex items-center gap-1.5 text-[13px] text-brand-dark">
@@ -203,7 +201,9 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
           </div>
         </section>
 
-        {photo && <div className="sticky bottom-[76px] z-20 space-y-2 rounded-2xl bg-card/95 p-2 shadow-[0_-2px_20px_rgba(0,0,0,0.12)] ring-1 ring-line backdrop-blur">
+        {/* 3 — in the normal flow, not floating: a bar this tall covered the controls */}
+        {photo && <section className="space-y-2 rounded-2xl bg-card p-4 shadow-sm">
+          <h2 className="mb-3 flex items-center gap-2 text-[17px] font-bold">{step(3, false)} {t.finish}</h2>
           <button type="button" onClick={toFacebook}
             className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#1877f2] text-[17px] font-bold text-white transition active:scale-[0.98] active:bg-[#145dbf]">
             <FacebookIcon className="size-6" /> {t.toFacebook}
@@ -212,7 +212,7 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
             className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-chip text-[16px] font-bold transition active:scale-[0.98] active:bg-chip-hover">
             <Download className="size-5" aria-hidden /> {t.downloadOnly}
           </button>
-        </div>}
+        </section>}
       </div>
 
       <ShareSheet open={!!result} onClose={closeSheet} apps={[]} onPick={() => {}}
