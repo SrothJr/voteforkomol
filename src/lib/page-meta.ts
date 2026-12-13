@@ -2,23 +2,29 @@ import type { Metadata } from "next";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
-const ogImage = { url: "/img/og-komol.jpg", width: 1200, height: 630 };
+const size = { width: 1200, height: 630 };
+const defaultImage = "/img/og-komol.jpg";
+/** Pages with their own preview picture. Facebook/WhatsApp cache by address: rename the file when the picture changes. */
+const pageImages: Partial<Record<keyof Dictionary["previews"], Record<Locale, string>>> = {
+  keno: { bn: "/img/og-keno-bn.jpg", en: "/img/og-keno-en.jpg" },
+};
 
 /**
- * Per-page link preview (WhatsApp, Messenger, Facebook): own title + description, the shared campaign image,
+ * Per-page link preview (WhatsApp, Messenger, Facebook): own title + description, its own picture (pageImages) or the shared campaign one,
  * the page's own URL. `title` is the short browser-tab title (the layout appends the candidate's name).
  */
 export function pageMeta(lang: Locale, t: Dictionary, page: keyof Dictionary["previews"], path: string, title: string): Metadata {
   const p = t.previews[page];
   const url = localePath(lang, path);
+  const image = pageImages[page]?.[lang] ?? defaultImage;
   return {
     title,
     description: p.description,
     alternates: { canonical: url, languages: { bn: localePath("bn", path), en: localePath("en", path) } },
     openGraph: {
       title: p.title, description: p.description, url, type: "website", locale: lang === "bn" ? "bn_BD" : "en_US",
-      siteName: t.meta.title, images: [{ ...ogImage, alt: p.title }],
+      siteName: t.meta.title, images: [{ url: image, ...size, alt: p.title }],
     },
-    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [ogImage.url] },
+    twitter: { card: "summary_large_image", title: p.title, description: p.description, images: [image] },
   };
 }

@@ -36,7 +36,7 @@ export function SupporterForm({ t, crop, lang, profile, onProfile, onSent, onCan
   const [remember, setRemember] = useState(true);
   const [editIdentity, setEditIdentity] = useState(!profile);
   const [cropSrc, setCropSrc] = useState<HTMLCanvasElement | null>(null);
-  const [token, setToken] = useState<string | null>(null);
+  const token = useRef<string | null>(null); // a ref: submit() waits for it on slow connections
   const [resetKey, setResetKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -70,15 +70,17 @@ export function SupporterForm({ t, crop, lang, profile, onProfile, onSent, onCan
     setError("");
     if (!name.trim() || !message.trim()) return setError(err("invalid"));
     if (photo && !consent) return setError(err("consent_required"));
-    if (!token) return setError(err("captcha"));
-    const f = new FormData();
-    f.set("name", name.trim()); f.set("message", message.trim());
-    if (ward) f.set("ward", String(ward));
-    f.set("bari", bari.trim()); f.set("village", village.trim()); f.set("profession", profession.trim());
-    if (photo) { const b = await dataUrlToBlob(photo); f.set("photo", b, b.type === "image/webp" ? "me.webp" : "me.jpg"); f.set("consent", consent ? "1" : "0"); }
-    f.set("cf-turnstile-response", token);
     setBusy(true);
+    // The background spam check can take a while on a slow phone: wait for it instead of failing at once.
+    for (let waited = 0; !token.current && waited < 20_000; waited += 200) await new Promise((done) => setTimeout(done, 200));
+    if (!token.current) { setBusy(false); return setError(err("captcha")); }
     try {
+      const f = new FormData();
+      f.set("name", name.trim()); f.set("message", message.trim());
+      if (ward) f.set("ward", String(ward));
+      f.set("bari", bari.trim()); f.set("village", village.trim()); f.set("profession", profession.trim());
+      if (photo) { const b = await dataUrlToBlob(photo); f.set("photo", b, b.type === "image/webp" ? "me.webp" : "me.jpg"); f.set("consent", consent ? "1" : "0"); }
+      f.set("cf-turnstile-response", token.current);
       const res = await fetch("/api/supporter-posts", { method: "POST", body: f });
       const data = (await res.json().catch(() => ({}))) as { id?: number; createdAt?: number; error?: string };
       if (!res.ok || !data.id) throw new Error(data.error ?? "generic");
@@ -186,7 +188,7 @@ export function SupporterForm({ t, crop, lang, profile, onProfile, onSent, onCan
         <Link href={localePath(lang, "/privacy")} className="font-semibold text-brand underline underline-offset-2">{t.privacyLink}</Link>
       </p>
 
-      <TurnstileWidget onToken={setToken} lang={lang} resetKey={resetKey} />
+      <TurnstileWidget onToken={(v) => { token.current = v; }} lang={lang} resetKey={resetKey} />
       {error && <p role="alert" className="rounded-lg bg-[#fde8e8] px-3 py-2 font-semibold text-[#b3261e]">{error}</p>}
       <button type="submit" disabled={busy}
         className="flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-brand py-3 text-[18px] font-bold text-white active:bg-brand-dark disabled:opacity-60">
