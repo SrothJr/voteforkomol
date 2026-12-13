@@ -14,7 +14,7 @@ import { getInstallEvent, installGuide, type InstallGuide } from "./install-prom
  * Hidden (CSS) when the site already runs as the installed app.
  */
 export function InstallButton({ t, shareLabels, variant, homePath }: {
-  t: Dictionary["install"]; shareLabels: Dictionary["share"]; variant: "card" | "footer"; /** home page address, "/" or "/en" */ homePath: string;
+  t: Dictionary["install"]; shareLabels: Dictionary["share"]; variant: "card" | "footer" | "bar"; /** home page address, "/" or "/en" */ homePath: string;
 }) {
   const [guide, setGuide] = useState<InstallGuide | null>(null);
   const [busy, setBusy] = useState(false);
@@ -67,6 +67,12 @@ export function InstallButton({ t, shareLabels, variant, homePath }: {
             <span className="block text-[14px] leading-snug text-muted">{t.desc}</span>
           </span>
           <span className="flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-3 text-[15px] font-bold text-white"><Download className="size-4" aria-hidden /> {t.button}</span>
+        </button>
+      ) : variant === "bar" ? (
+        // Top bar: icon + one word, because a bare download arrow would look like "download the poster" on the poster page
+        <button type="button" onClick={install} disabled={busy} data-testid="install-bar" aria-label={t.footerButton} title={t.footerButton}
+          className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-brand px-3 text-[15px] font-bold text-white active:bg-brand-dark disabled:opacity-60 [@media(display-mode:standalone)]:hidden">
+          <Download className="size-[18px]" aria-hidden /> <span className="max-[349px]:hidden">{t.barButton}</span>
         </button>
       ) : (
         <button type="button" onClick={install} disabled={busy} data-testid="install-footer"

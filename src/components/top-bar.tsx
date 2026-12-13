@@ -4,6 +4,7 @@ import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { LangToggle } from "./lang-toggle";
 import { ShareButton } from "./share-button";
+import { InstallButton } from "@/features/install/install-button";
 
 export function TopBar({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
@@ -14,6 +15,7 @@ export function TopBar({ lang, t }: { lang: Locale; t: Dictionary }) {
           <span className="truncate font-display text-[22px] font-extrabold tracking-tight text-brand">{t.candidate.short}</span>
         </Link>
         <div className="ml-auto flex items-center gap-2">
+          <InstallButton variant="bar" t={t.install} shareLabels={t.share} homePath={localePath(lang)} />
           <ShareButton label={t.nav.share} text={t.meta.title} labels={t.share} iconOnly />
           <LangToggle lang={lang} label={t.nav.languageShort} title={t.nav.language} />
         </div>

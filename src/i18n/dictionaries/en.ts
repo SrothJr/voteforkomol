@@ -425,6 +425,7 @@ const en: Dictionary = {
     title: "Komol Bhai app",
     desc: "Keep it on your phone, one tap to open",
     button: "Install",
+    barButton: "App",
     footerButton: "Install the app",
     sheetTitle: "Put the Komol Bhai app on your phone",
     installed: "The app is on your phone",
