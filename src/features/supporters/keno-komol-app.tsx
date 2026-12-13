@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, ChevronDown, Clock, XCircle } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
-import { CardActions } from "@/features/photocard/card-actions";
+import { CardShare } from "@/features/photocard/card-share";
 import { HeartButton } from "@/features/hearts/heart-button";
 import { Avatar, PinnedMark, SupporterCard, placeLine } from "./supporter-card";
 import { SupporterForm } from "./supporter-form";
@@ -96,7 +96,7 @@ export function KenoKomolApp({ t, hearts, crop, lang, card, candidate }: {
         {wall?.length === 0 && <p className="rounded-2xl bg-card p-5 text-center text-muted shadow-sm">{t.empty}</p>}
         {wall?.map((p) => (
           <SupporterCard key={p.id} post={p} t={t} lang={lang} badge={p.pinned ? <PinnedMark t={t} /> : undefined}
-            footer={<><HeartButton t={hearts} lang={lang} kind="supporter" id={p.id} hearts={p.hearts} /><CardActions t={card} lang={lang} candidate={candidate} card={{
+            footer={<><HeartButton t={hearts} lang={lang} kind="supporter" id={p.id} hearts={p.hearts} /><CardShare t={card} lang={lang} candidate={candidate} postId={p.id} source={{
               kind: "supporter", text: p.message, name: p.name, photo: p.photo ? imgUrl(p.photo.id) : null,
               meta: [placeLine(p, t, lang), p.profession].filter(Boolean).join(" · "),
             }} /></>} />

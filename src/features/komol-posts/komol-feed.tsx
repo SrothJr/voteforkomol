@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Megaphone } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { HeartButton } from "@/features/hearts/heart-button";
-import { KomolCardShare } from "@/features/photocard/komol-card-share";
+import { CardShare } from "@/features/photocard/card-share";
 import { KomolPostCard } from "./komol-post-card";
 import { formatPostDate, imgUrl, type KomolPage, type KomolPost } from "./types";
 
@@ -49,8 +49,9 @@ export function KomolFeed({ t, hearts, card, lang, name, role }: {
         <KomolPostCard key={p.id} post={p} t={t} lang={lang} name={name} role={role}
           footer={<div className={p.photo ? "pt-3" : undefined}>
             <HeartButton t={hearts} lang={lang} kind="komol" id={p.id} hearts={p.hearts} />
-            <KomolCardShare t={card} lang={lang} candidate={{ name, role }} postId={p.id}
-            text={p.body} speech={p.kind === "speech"} date={formatPostDate(p.createdAt, lang)} photo={p.photo ? imgUrl(p.photo.id) : null} />
+            <CardShare t={card} lang={lang} candidate={{ name, role }} postId={p.id} source={{
+              kind: "komol", text: p.body, speech: p.kind === "speech", date: formatPostDate(p.createdAt, lang), photo: p.photo ? imgUrl(p.photo.id) : null,
+            }} />
           </div>} />
       ))}
       {state === "error" && (

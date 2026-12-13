@@ -178,7 +178,6 @@ const en: Dictionary = {
     error: "Not saved, please try again",
   },
   photocard: {
-    share: "Share",
     download: "Download",
     sheetTitle: "This picture will be shared",
     pickDesign: "Choose a design you like",

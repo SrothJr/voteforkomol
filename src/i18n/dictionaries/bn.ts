@@ -177,7 +177,6 @@ const bn = {
     error: "সেভ হয়নি, আবার চেষ্টা করুন",
   },
   photocard: {
-    share: "শেয়ার",
     download: "ডাউনলোড",
     sheetTitle: "এই ছবিটি শেয়ার হবে",
     pickDesign: "পছন্দের ডিজাইন বেছে নিন",

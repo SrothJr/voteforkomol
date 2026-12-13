@@ -1,13 +1,13 @@
 "use client";
 
-// Photocard designs for Komol's messages. Look: Bangladeshi news photocards (big portrait, bold centred
+// Photocard designs for Komol's messages and (at the end) supporters' posts. Look: Bangladeshi news photocards (big portrait, bold centred
 // headline in two colours, date row, solid footer) in the campaign's own colours — never a news outlet's branding.
 // No ctx.filter here: Safari doesn't support it. After changing a design, re-export its thumbnail (template-list.ts).
 
 import { fitText, type FitResult } from "./layout";
 import { CARD_H, CARD_W, circleImage, clipLine, fitLine, loadFonts, loadImage, readFonts, ring, type Ctx, type Fonts } from "./canvas-kit";
-import type { CardStrings, KomolCard } from "./compose";
-import type { TemplateId } from "./template-list";
+import type { CardStrings, KomolCard, SupporterCard } from "./compose";
+import type { SupporterTemplateId, TemplateId } from "./template-list";
 
 const W = CARD_W, H = CARD_H;
 const GOLD = "#ffd02e";
@@ -437,14 +437,153 @@ const designs: Record<TemplateId, { draw: Draw; face?: keyof typeof faces }> = {
   paper: { draw: paper, face: "CardTiro" },
 };
 
-export async function drawKomolCard(ctx: Ctx, c: KomolCard, s: CardStrings): Promise<boolean> {
+const opt = (src: string | null) => (src ? loadImage(src).catch(() => null) : null);
+function cardFonts(): CardFonts {
   const base = readFonts();
-  const f: CardFonts = { ...base, headline: `CardAnek, ${base.display}`, serif: `CardTiro, ${base.body}` };
-  const opt = (src: string | null) => (src ? loadImage(src).catch(() => null) : null);
+  return { ...base, headline: `CardAnek, ${base.display}`, serif: `CardTiro, ${base.body}` };
+}
+
+export async function drawKomolCard(ctx: Ctx, c: KomolCard, s: CardStrings): Promise<boolean> {
+  const f = cardFonts();
   const { draw, face } = designs[c.template];
   const [cutout, avatar, picture] = await Promise.all([
     opt("/img/komol-cutout.webp"), opt("/img/komol-avatar.webp"), opt(c.template === "photo" ? c.photo : null),
-    loadFonts(base, c.text + s.candidateName), face && loadFace(face),
+    loadFonts(f, c.text + s.candidateName), face && loadFace(face),
   ]);
   return draw(ctx, c, s, { f, cutout, avatar, photo: picture });
+}
+
+// ---------- supporters' posts (কেন কমল?) ----------
+// Same colours and names as Komol's designs, one shared layout: the supporter's words with their own face and name right
+// below, and Komol only in the campaign band at the bottom — so nobody takes the quote for Komol's.
+
+type SupporterTheme = {
+  face?: keyof typeof faces;
+  quote: (f: CardFonts) => QuoteStyle;
+  align: "left" | "center";
+  paint: (ctx: Ctx) => void;
+  label: { bg: string; color: string };
+  /** "কেন কমল?" */ title: string;
+  text: string; lead: string; shadow?: string;
+  ring: string; name: string; meta: string;
+  band: { bg: string; name: string; text: string };
+  foot: { bg: string; date: string; url: string };
+  outline?: number;
+};
+const BAND = 1066, FOOT = 96;
+const bold = (family: "headline" | "display") => (f: CardFonts): QuoteStyle => ({ font: (n) => `700 ${n}px ${f[family]}`, max: 100, lineHeight: 1.35 });
+const full: Box = { x: 0, y: 0, w: W, h: H };
+
+const supporterThemes: Record<SupporterTemplateId, SupporterTheme> = {
+  news: {
+    face: "CardAnek", quote: bold("headline"), align: "center",
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#1c62bd"], [0.5, "#0f3577"], [1, NAVY]]);
+      rays(ctx, W / 2, 0, 18, "rgba(255,255,255,0.05)");
+      glow(ctx, W / 2, 60, 620, "120,190,255", 0.4);
+    },
+    label: { bg: RED, color: "#fff" }, title: GOLD, text: "#fff", lead: GOLD,
+    ring: GOLD, name: GOLD, meta: "#dfe8fb",
+    band: { bg: "#050f29", name: "#fff", text: "#dfe8fb" }, foot: { bg: GOLD, date: NAVY, url: NAVY },
+  },
+  emerald: {
+    quote: bold("display"), align: "left",
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#12934a"], [0.5, "#076231"], [1, "#033a1c"]], "diagonal");
+      rays(ctx, 820, 1100, 18, "rgba(255,255,255,0.045)");
+      halftone(ctx, W, 0, 360, "rgba(255,208,46,0.28)");
+    },
+    label: { bg: "#fff", color: GREEN }, title: GOLD, text: "#fff", lead: GOLD, shadow: "rgba(0,30,10,0.45)",
+    ring: GOLD, name: GOLD, meta: "#fff",
+    band: { bg: GOLD, name: GREEN_DARK, text: GREEN_DARK }, foot: { bg: GREEN_DARK, date: GOLD, url: "#fff" },
+  },
+  sun: {
+    face: "CardAnek", quote: bold("headline"), align: "left", outline: 9,
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#ffe23d"], [1, "#ffb800"]]);
+      rays(ctx, 820, 1100, 20, "rgba(255,255,255,0.28)");
+      halftone(ctx, 0, 0, 380, "rgba(213,18,30,0.16)");
+    },
+    label: { bg: RED, color: "#fff" }, title: "#c00d18", text: "#08351d", lead: "#c00d18",
+    ring: RED, name: "#c00d18", meta: "#08351d",
+    band: { bg: GREEN_DARK, name: GOLD, text: "#fff" }, foot: { bg: RED, date: "#fff", url: "#fff" },
+  },
+  flag: {
+    quote: bold("display"), align: "center",
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#0b8f4d"], [0.5, "#006a4e"], [1, "#004c38"]]);
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 30;
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(36, 160, W - 72, BAND - 160 - 34, 36); ctx.fill();
+      ctx.restore();
+    },
+    label: { bg: GOLD, color: GREEN_DARK }, title: "#fff", text: "#14291f", lead: "#006a4e",
+    ring: "#f42a41", name: "#c4162c", meta: "#37493f",
+    band: { bg: "#f42a41", name: "#fff", text: "#fff" }, foot: { bg: "#004c38", date: GOLD, url: "#fff" },
+  },
+  red: {
+    face: "CardAnek", quote: bold("headline"), align: "left",
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#e81c2a"], [0.55, "#b80d19"], [1, "#6d0410"]], "diagonal");
+      halftone(ctx, 0, 0, 400, "rgba(0,0,0,0.16)");
+      glow(ctx, 850, 1000, 420, "255,170,60", 0.4);
+    },
+    label: { bg: GOLD, color: "#7a0611" }, title: "#ffe04d", text: "#fff", lead: "#ffe04d", shadow: "rgba(60,0,5,0.5)",
+    ring: GOLD, name: "#ffe04d", meta: "#fff",
+    band: { bg: "#fff", name: "#b80d19", text: "#3b3b3b" }, foot: { bg: "#5a020c", date: GOLD, url: "#fff" },
+  },
+  paper: {
+    face: "CardTiro", quote: (f) => ({ font: (n) => `400 ${n}px ${f.serif}`, max: 92, lineHeight: 1.44 }), align: "center",
+    paint: (ctx) => {
+      gradient(ctx, full, [[0, "#fffaf0"], [1, "#f6e9cd"]]);
+      ctx.strokeStyle = GREEN; ctx.lineWidth = 6; ctx.strokeRect(30, 30, W - 60, BAND - 60);
+      ctx.strokeStyle = "#c9a227"; ctx.lineWidth = 2; ctx.strokeRect(44, 44, W - 88, BAND - 88);
+    },
+    label: { bg: GREEN, color: "#fff" }, title: "#8a6a10", text: "#1f2a22", lead: GREEN,
+    ring: GREEN, name: GREEN, meta: "#4c574f",
+    band: { bg: "#ead9ae", name: GREEN, text: "#1f2a22" }, foot: { bg: GREEN, date: GOLD, url: "#fff" },
+  },
+};
+
+export async function drawSupporterCard(ctx: Ctx, c: SupporterCard, s: CardStrings): Promise<boolean> {
+  const f = cardFonts(), t = supporterThemes[c.template];
+  const [cutout, picture] = await Promise.all([
+    opt("/img/komol-cutout.webp"), opt(c.photo), loadFonts(f, c.text + c.name + s.candidateName), t.face && loadFace(t.face),
+  ]);
+  t.paint(ctx);
+  label(ctx, s.supporterLabel, 72, 70, { family: f.display, ...t.label });
+  line(ctx, s.kenoTitle, W - 72, 103, { family: f.display, weight: 800, max: 50, min: 34, w: 400, color: t.title, align: "right" });
+
+  const q = t.quote(f), box: Box = { x: 84, y: 180, w: W - 168, h: 590 };
+  const fit = fitIn(ctx, c.text, box, q);
+  drawQuote(ctx, c.text, fit, box, q, { color: t.text, lead: t.lead, align: t.align, shadow: t.shadow });
+
+  // the supporter: whose words these are
+  const cx = 168, cy = 906, d = 168;
+  if (picture) circleImage(ctx, picture, cx, cy, d);
+  else {
+    ctx.fillStyle = t.ring; ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = t.ring === GOLD ? GREEN_DARK : "#fff";
+    ctx.font = `800 80px ${f.display}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(Array.from(c.name.trim())[0] ?? "?", cx, cy + 5);
+  }
+  ring(ctx, cx, cy, d + 8, t.ring, 6);
+  const tx = 280, tw = 470; // Komol's head starts further right
+  line(ctx, c.name, tx, c.meta ? 880 : 908, { family: f.display, weight: 800, max: 54, min: 32, w: tw, color: t.name });
+  if (c.meta) {
+    const size = fitLine(ctx, c.meta, 600, f.body, 32, 27, tw);
+    const metaFit = fitText(ctx, c.meta, { font: (n) => `600 ${n}px ${f.body}`, maxW: tw, maxH: 84, max: size, min: 27, lineHeight: 1.35 });
+    ctx.font = `600 ${metaFit.fontSize}px ${f.body}`;
+    ctx.fillStyle = t.meta; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    metaFit.lines.forEach((l, i) => ctx.fillText(l, tx, 936 + i * metaFit.lineHeight));
+  }
+
+  // campaign band, Komol standing in front of it
+  ctx.fillStyle = t.band.bg; ctx.fillRect(0, BAND, W, H - BAND);
+  komol(ctx, cutout, 885, H - FOOT, 440, { outline: t.outline });
+  const w = 610;
+  line(ctx, s.candidateName, 72, 1128, { family: f.display, weight: 800, max: 60, min: 36, w, color: t.band.name });
+  line(ctx, roleLine(s), 72, 1192, { family: f.body, weight: 600, max: 32, min: 21, w, color: t.band.text });
+  footer(ctx, s, f, { h: FOOT, ...t.foot });
+  return fit.truncated;
 }
