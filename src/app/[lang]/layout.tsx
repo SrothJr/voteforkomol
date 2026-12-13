@@ -7,6 +7,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
 import { TopBar } from "@/components/top-bar";
 import { BottomNav } from "@/components/bottom-nav";
+import { captureInstallEvent } from "@/features/install/install-prompt";
 import { SiteFooter } from "@/components/site-footer";
 
 const hind = localFont({
@@ -41,6 +42,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: t.meta.title, template: `%s · ${t.candidate.name}` },
     description: t.meta.description,
+    manifest: "/manifest.webmanifest", // a static file (free), not a route: browsers fetch it on every visit
+    appleWebApp: { title: t.candidate.short, capable: true, statusBarStyle: "default" },
     alternates: { languages: { bn: localePath("bn"), en: localePath("en") } },
     openGraph: { title: t.meta.title, description: t.meta.description, images: [{ url: "/img/og-komol.jpg", width: 1200, height: 630, alt: t.meta.title }], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
     twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/img/og-komol.jpg"] },
@@ -62,6 +65,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
     <html lang={lang} className={`${hind.variable} ${baloo.variable}`}>
       <head>
         <link rel="preload" href="/fonts/bn-digits.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <script dangerouslySetInnerHTML={{ __html: captureInstallEvent }} />
       </head>
       <body className="min-h-dvh antialiased">
         <TopBar lang={lang} t={t} />

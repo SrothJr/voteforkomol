@@ -3,6 +3,7 @@ import { MessagesSquare, Phone, ShieldCheck } from "lucide-react";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { phones } from "@/content/contact";
+import { InstallButton } from "@/features/install/install-button";
 import { SocialIcons } from "./contact-links";
 
 /** Same footer on every page: who, where, social links, phone numbers. */
@@ -24,6 +25,7 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
         className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
         <MessagesSquare className="size-5" aria-hidden /> {t.pages.contactUs}
       </Link>
+      <InstallButton variant="footer" t={t.install} shareLabels={t.share} homePath={localePath(lang)} />
       <Link href={localePath(lang, "/privacy")} className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-muted underline underline-offset-4">
         <ShieldCheck className="size-4" aria-hidden /> {t.privacy.link}
       </Link>

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/img/icon-192.png" width="96" height="96" alt="Vote for Komol logo" />
+<img src="public/img/app-192.png" width="96" height="96" alt="Vote for Komol logo" />
 
 # Vote for Komol
 

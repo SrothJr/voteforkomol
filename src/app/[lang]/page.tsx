@@ -9,6 +9,7 @@ import { ShareButton } from "@/components/share-button";
 import { priorityIcons } from "@/components/priority-icon";
 import { manifesto } from "@/content/manifesto";
 import { biography } from "@/content/biography";
+import { InstallButton } from "@/features/install/install-button";
 import { KomolFeed } from "@/features/komol-posts/komol-feed";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -71,6 +72,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               </Link>
             ))}
           </nav>
+          <InstallButton variant="card" t={t.install} shareLabels={t.share} homePath={localePath(lang)} />
         </div>
       </section>
 
