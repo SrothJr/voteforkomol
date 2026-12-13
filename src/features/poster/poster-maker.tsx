@@ -348,7 +348,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
       {/* Share sheet — same menu as the rest of the site, plus a caption picker */}
       <ShareSheet open={sheet} onClose={() => setSheet(false)} apps={["facebook", "whatsapp", "messenger", "more"]}
         labels={{ shareTo: t.shareTo, facebook: t.facebook, whatsapp: t.whatsapp, messenger: t.messenger, copyLink: t.moreApps, more: t.moreApps, cancel: t.cancel }}
-        onPick={(app) => shareTo(app === "copy" ? "more" : app)}>
+        onPick={(app) => shareTo(app === "copy" || app === "download" ? "more" : app)}>
         <div className="max-h-[42dvh] overflow-y-auto">
           <h2 className="mb-2 text-[16px] font-bold">{t.captionTitle}</h2>
           <div className="space-y-2" role="radiogroup" aria-label={t.captionTitle}>

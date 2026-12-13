@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Megaphone } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
-import { KomolCardPanel } from "@/features/photocard/komol-card-panel";
+import { KomolCardShare } from "@/features/photocard/komol-card-share";
 import { KomolPostCard } from "./komol-post-card";
 import { formatPostDate, imgUrl, type KomolPage, type KomolPost } from "./types";
 
@@ -46,7 +46,7 @@ export function KomolFeed({ t, card, lang, name, role }: {
       </div>
       {posts?.map((p) => (
         <KomolPostCard key={p.id} post={p} t={t} lang={lang} name={name} role={role}
-          footer={<KomolCardPanel t={card} lang={lang} candidate={{ name, role }} postId={p.id}
+          footer={<KomolCardShare t={card} lang={lang} candidate={{ name, role }} postId={p.id}
             text={p.body} speech={p.kind === "speech"} date={formatPostDate(p.createdAt, lang)} photo={p.photo ? imgUrl(p.photo.id) : null} />} />
       ))}
       {state === "error" && (

@@ -58,7 +58,7 @@ export function CardActions({ t, lang, candidate, card }: {
     setSheet(false);
     const m = made.current;
     if (!m) return;
-    const target = app === "copy" ? "more" : app;
+    const target = app === "copy" || app === "download" ? "more" : app;
     await shareImage({
       app: target, blob: m.blob, fileName: fileName(), labels: t, ui, link: link(),
       text: text(m.truncated), fallbackText: text(false),
