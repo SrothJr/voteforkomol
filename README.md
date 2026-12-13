@@ -35,6 +35,7 @@ Chairman candidate · 06 No. Rajganj Union Parishad · Begumganj, Noakhali
 
 | | Feature | What it does |
 |---|---|---|
+| ⭕ | **Profile picture frame** | Put a round campaign frame on your own photo, save it, and follow the steps to set it on Facebook. Made entirely on your phone. |
 | 🖼️ | **Supporter poster maker** | Pick a photo, crop it, choose one of six designs and add your name. The background is removed **on your phone**, so the photo never leaves the device. Download or share in one tap. |
 | ✂️ | **Smart crop** | Finds your face automatically (even small faces in wide photos) and frames it. Drag, pinch, zoom and rotate. |
 | 📣 | **কমলের বার্তা** | The candidate's own messages and speeches on the home page, Facebook-style, posted by the campaign team. |

@@ -10,21 +10,13 @@ import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
 import { CropDialog } from "./crop-dialog";
 import { ShareSheet } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
+import { loadImage } from "@/lib/load-image";
 import { canvasToBlob, nextFileName, saveBlob, shareImage, type ShareTarget } from "@/lib/share-image";
 
 type Status = "idle" | "processing" | "ready" | "error";
 type T = Dictionary["poster"];
 
 const layerCache = new Map<string, Promise<Layers>>();
-function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.decoding = "async";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
-}
 function loadLayers(id: string) {
   let p = layerCache.get(id);
   if (!p) {
