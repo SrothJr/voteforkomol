@@ -57,6 +57,7 @@ export async function shareImage(o: {
   /** caption/full text incl. link; "" = none */ text: string;
   /** used when there is no text but a link must be sent (WhatsApp, copy) */ fallbackText: string;
   link: string; labels: ShareImageLabels; ui: ShareUi; copiedNote?: string;
+  /** "More" on devices that can't share files: also save the image and show this message (default: copy the text only) */ savedAndCopied?: string;
 }) {
   const { app, text, labels, ui } = o;
   const label = app === "more" ? "" : labels[app];
@@ -77,6 +78,11 @@ export async function shareImage(o: {
 
   const linkText = text || o.fallbackText;
   if (app === "more") {
+    if (o.savedAndCopied) {
+      const didCopy = await copyText(linkText);
+      if (saveBlob(blob, o.fileName, ui) && didCopy && !copied) ui.toast(o.savedAndCopied, 4500);
+      return;
+    }
     if (await copyText(linkText)) { if (!copied) ui.toast(labels.linkCopied); }
     else saveBlob(blob, o.fileName, ui);
     return;

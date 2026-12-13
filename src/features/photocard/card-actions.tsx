@@ -4,47 +4,37 @@ import { useRef, useState } from "react";
 import { Download, Loader2, Share2 } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { localePath } from "@/i18n/config";
-import { site } from "@/lib/site";
 import { ShareSheet, type ShareApp } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
 import { canvasToBlob, copyText, nextFileName, saveBlob, shareImage } from "@/lib/share-image";
-import type { CardInput } from "./compose";
+import type { SupporterCard } from "./compose";
+import { cardStrings } from "./card-strings";
 
 type T = Dictionary["photocard"];
 type Made = { blob: Blob; truncated: boolean };
 
 /**
- * Footer row [শেয়ার] [ডাউনলোড] under a post: makes a 1080×1350 photocard on the phone and saves / shares it.
+ * Footer row [শেয়ার] [ডাউনলোড] under a supporter post (Komol's messages use KomolCardPanel): makes a 1080×1350 photocard on the phone and saves / shares it.
  * If the message didn't fit on the card, the full text is copied to the clipboard so it can be pasted into the post.
  */
 export function CardActions({ t, lang, candidate, card }: {
-  t: T; lang: "bn" | "en"; candidate: { name: string; role: string }; card: CardInput;
+  t: T; lang: "bn" | "en"; candidate: { name: string; role: string }; card: SupporterCard;
 }) {
   const { ui, toast, overlay } = useShareUi(t);
   const [busy, setBusy] = useState<"share" | "download" | null>(null);
   const [sheet, setSheet] = useState(false);
   const made = useRef<Made | null>(null);
 
-  const link = () => window.location.origin + localePath(lang, card.kind === "komol" ? "/" : "/keno-komol");
-  const fileName = () => card.kind === "komol"
-    ? nextFileName("komol-message", "cardCountKomol")
-    : nextFileName("keno-komol", "cardCountKeno");
+  const link = () => window.location.origin + localePath(lang, "/keno-komol");
+  const fileName = () => nextFileName("keno-komol", "cardCountKeno");
   /** Text that goes with the picture: the full message when it was cut on the card, else a short caption. */
-  const text = (truncated: boolean) => {
-    if (card.kind === "komol") {
-      return truncated ? `${card.text}\n\n— ${candidate.name}, ${candidate.role}\n${link()}` : `${t.komolCaption} ${link()}`;
-    }
-    return truncated ? `"${card.text}"\n— ${card.name}\n\n${t.supporterCaption} ${link()}` : `${t.supporterCaption} ${link()}`;
-  };
+  const text = (truncated: boolean) =>
+    truncated ? `"${card.text}"\n— ${card.name}\n\n${t.supporterCaption} ${link()}` : `${t.supporterCaption} ${link()}`;
 
   async function make(): Promise<Made> {
     if (made.current) return made.current;
     const { composeCard } = await import("./compose");
-    const { canvas, truncated } = await composeCard(card, {
-      candidateName: candidate.name, role: candidate.role, union: t.union, voteDate: t.voteDate,
-      url: (site.url as string).replace(/^https?:\/\//, ""),
-      supporterLabel: t.supporterLabel, komolLabel: t.komolLabel, speechLabel: t.speechLabel, kenoTitle: t.kenoTitle,
-    });
+    const { canvas, truncated } = await composeCard(card, cardStrings(t, candidate));
     made.current = { blob: await canvasToBlob(canvas, "image/jpeg", 0.9), truncated };
     return made.current;
   }

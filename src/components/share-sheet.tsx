@@ -43,7 +43,7 @@ export function ShareSheet({ open, onClose, apps, labels, onPick, children }: {
   };
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end bg-black/50" onClick={onClose} role="dialog" aria-modal="true" aria-label={labels.shareTo}>
-      <div className="mx-auto w-full max-w-xl rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="mx-auto max-h-[96dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl bg-card p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line" />
         {children}
         <h2 className={clsx("mb-3 text-center text-[17px] font-bold", children && "mt-4")}>{labels.shareTo}</h2>

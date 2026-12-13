@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Megaphone } from "lucide-react";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
-import { CardActions } from "@/features/photocard/card-actions";
+import { KomolCardPanel } from "@/features/photocard/komol-card-panel";
 import { KomolPostCard } from "./komol-post-card";
-import { formatPostDate, type KomolPage, type KomolPost } from "./types";
+import { formatPostDate, imgUrl, type KomolPage, type KomolPost } from "./types";
 
 const PAGE = 5; // few posts per request: fewer photos to load and fewer worker requests on the free plan
 
@@ -46,9 +46,8 @@ export function KomolFeed({ t, card, lang, name, role }: {
       </div>
       {posts?.map((p) => (
         <KomolPostCard key={p.id} post={p} t={t} lang={lang} name={name} role={role}
-          footer={<CardActions t={card} lang={lang} candidate={{ name, role }} card={{
-            kind: "komol", text: p.body, speech: p.kind === "speech", date: formatPostDate(p.createdAt, lang),
-          }} />} />
+          footer={<KomolCardPanel t={card} lang={lang} candidate={{ name, role }} postId={p.id}
+            text={p.body} speech={p.kind === "speech"} date={formatPostDate(p.createdAt, lang)} photo={p.photo ? imgUrl(p.photo.id) : null} />} />
       ))}
       {state === "error" && (
         <div className="rounded-2xl bg-card p-4 text-center shadow-sm">
