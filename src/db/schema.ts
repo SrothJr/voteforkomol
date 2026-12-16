@@ -94,6 +94,13 @@ export const rateLimits = sqliteTable("rate_limits", {
   expiresAt: integer("expires_at").notNull(),
 }, (t) => [index("rate_limits_expires_idx").on(t.expiresAt)]);
 
+/** Anonymous usage totals per Bangladesh day and event (e.g. "poster_save"): no person, device or IP. */
+export const usageDaily = sqliteTable("usage_daily", {
+  day: text("day").notNull(), // YYYY-MM-DD, Asia/Dhaka
+  event: text("event").notNull(),
+  count: integer("count").notNull(),
+}, (t) => [primaryKey({ columns: [t.day, t.event] })]);
+
 export type Staff = typeof staff.$inferSelect;
 export type SupporterPost = typeof supporterPosts.$inferSelect;
 export type KomolPost = typeof komolPosts.$inferSelect;

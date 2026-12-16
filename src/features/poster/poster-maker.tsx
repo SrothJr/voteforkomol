@@ -12,6 +12,7 @@ import { CropDialog } from "./crop-dialog";
 import { ShareSheet } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
 import { loadImage } from "@/lib/load-image";
+import { track } from "@/features/stats/track";
 import { canvasToBlob, nextFileName, saveBlob, shareImage, type ShareTarget } from "@/lib/share-image";
 
 type Status = "idle" | "processing" | "ready" | "error";
@@ -157,6 +158,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const siteLink = () => window.location.origin + (lang === "en" ? "/en/poster" : "/poster");
 
   async function download() {
+    track("poster_save");
     if (saveBlob(await exportBlob(), posterFileName(), ui)) showToast(t.saved);
   }
 
@@ -167,6 +169,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
 
   async function shareTo(app: ShareTarget) {
     setSheet(false);
+    track("poster_share");
     await shareImage({
       app, blob: blobRef.current ?? exportBlob(), fileName: posterFileName(), labels: t, ui, link: siteLink(),
       text: caption >= 0 ? `${t.captions[caption]} ${siteLink()}` : "",

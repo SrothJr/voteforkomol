@@ -6,6 +6,7 @@ import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { toBnDigits } from "@/lib/site";
 import { loadImage } from "@/lib/load-image";
+import { track } from "@/features/stats/track";
 import { canvasToBlob, inAppBrowser, nextFileName, saveBlob } from "@/lib/share-image";
 import { FacebookIcon } from "@/components/brand-icons";
 import { ShareSheet } from "@/components/share-sheet";
@@ -108,12 +109,14 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
   const fileName = () => nextFileName("komol-profile", "frameCount");
 
   async function download() {
+    track("frame_save");
     const blob = await canvasToBlob(canvasRef.current!);
     if (mustHold()) ui.manual(URL.createObjectURL(blob));
     else if (saveBlob(blob, fileName(), ui)) toast(t.saved);
   }
 
   async function toFacebook() {
+    track("frame_facebook");
     const blob = await canvasToBlob(canvasRef.current!);
     const hold = mustHold();
     if (!hold) saveBlob(blob, fileName(), ui);

@@ -5,7 +5,9 @@ declare global { interface Window { __installEvent?: InstallEvent | null } }
 /** Inline script for <head>: the event can fire before React has loaded, so keep it on window until the button needs it. */
 export const captureInstallEvent =
   "addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installEvent=e});" +
-  "addEventListener('appinstalled',function(){window.__installEvent=null});";
+  "addEventListener('appinstalled',function(){window.__installEvent=null;" +
+  // anonymous install counter (same as track("app_install"), inline because this runs before React)
+  "try{navigator.sendBeacon('/api/stats',new Blob(['{\"event\":\"app_install\"}'],{type:'application/json'}))}catch(_){}});";
 
 /** Wait a moment for the event (it may come late on slow phones). Short, because prompt() needs a recent tap. */
 export async function getInstallEvent(maxMs: number): Promise<InstallEvent | null> {

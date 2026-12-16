@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
+import { BarChart3, Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
 import clsx from "clsx";
 import { api, type StaffUser } from "./api";
 import { Card, type AdminT } from "./ui";
@@ -11,9 +11,10 @@ import { TeamTab } from "./team-tab";
 import { AccountTab } from "./account-tab";
 import { KomolTab } from "./komol-tab";
 import { PendingTab } from "./pending-tab";
+import { StatsTab } from "./stats-tab";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 
-type Tab = "pending" | "komol" | "team" | "account";
+type Tab = "pending" | "komol" | "stats" | "team" | "account";
 
 /** Staff panel: login screen, then tabs. Everything talks to /api/admin (session cookie). */
 export function AdminApp({ t, feed, keno, lang, candidate }: {
@@ -40,6 +41,7 @@ export function AdminApp({ t, feed, keno, lang, candidate }: {
   const tabs: { id: Tab; label: string; Icon: typeof Clock; show: boolean }[] = [
     { id: "pending", label: t.tabPending, Icon: Clock, show: true },
     { id: "komol", label: t.tabKomol, Icon: Megaphone, show: true },
+    { id: "stats", label: t.tabStats, Icon: BarChart3, show: true },
     { id: "team", label: t.tabTeam, Icon: Users, show: me.role === "admin" },
     { id: "account", label: t.tabAccount, Icon: UserCog, show: true },
   ];
@@ -80,6 +82,7 @@ export function AdminApp({ t, feed, keno, lang, candidate }: {
       {tab === "team" && me.role === "admin" && <TeamTab t={t} me={me} />}
       {tab === "account" && <AccountTab t={t} />}
       {tab === "komol" && <KomolTab t={t} feed={feed} lang={lang} name={candidate.name} role={candidate.role} />}
+      {tab === "stats" && <StatsTab t={t} lang={lang} />}
       {tab === "pending" && <PendingTab t={t} keno={keno} lang={lang} onCount={onCount} />}
     </div>
   );

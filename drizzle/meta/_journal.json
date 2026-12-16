@@ -22,6 +22,13 @@
       "when": 1797167585437,
       "tag": "0002_hearts",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797424952259,
+      "tag": "0003_usage_stats",
+      "breakpoints": true
     }
   ]
 }

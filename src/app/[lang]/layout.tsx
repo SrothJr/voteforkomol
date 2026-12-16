@@ -7,6 +7,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
 import { TopBar } from "@/components/top-bar";
 import { BottomNav } from "@/components/bottom-nav";
+import { WebAnalytics } from "@/components/web-analytics";
 import { captureInstallEvent } from "@/features/install/install-prompt";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -74,6 +75,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
           <SiteFooter lang={lang} t={t} />
         </main>
         <BottomNav lang={lang} t={t.nav} />
+        <WebAnalytics />
       </body>
     </html>
   );

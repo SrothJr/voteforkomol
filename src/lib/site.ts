@@ -10,6 +10,9 @@ export const site = {
   // কেন কমল? supporter wall on/off. Set false to pause it
   // (hides the bottom-nav tab, home links, the /keno-komol page and the public supporter-posts API).
   kenoKomolEnabled: true,
+  // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → add site → "token" in the snippet).
+  // Public value, safe to ship. Empty = off. Loaded only on the live hostname (see WebAnalytics).
+  webAnalyticsToken: "",
 };
 
 /** Real Turnstile key on the live site, test key on local dev/preview (localhost or a phone on the LAN). */

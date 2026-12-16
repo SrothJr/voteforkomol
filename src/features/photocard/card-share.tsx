@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { localePath } from "@/i18n/config";
 import { ShareSheet, type ShareApp } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
+import { track } from "@/features/stats/track";
 import { canvasToBlob, copyText, nextFileName, saveBlob, shareImage } from "@/lib/share-image";
 import { cardStrings } from "./card-strings";
 import type { CardInput, KomolCard, SupporterCard } from "./compose";
@@ -79,6 +80,7 @@ export function CardShare({ t, lang, candidate, postId, source }: {
 
   function download() {
     if (!ready) return;
+    track("card_save");
     if (ready.truncated) void copyText(caption(true));
     if (saveBlob(ready.blob, fileName(), ui)) toast(ready.truncated ? t.savedFullText : t.saved, ready.truncated ? 7000 : 2800);
   }
@@ -87,6 +89,7 @@ export function CardShare({ t, lang, candidate, postId, source }: {
     if (!ready) return;
     setMenu(null);
     if (app === "download") return download();
+    track("card_share");
     await shareImage({
       app: app === "copy" ? "more" : app, blob: ready.blob, fileName: fileName(), labels: t, ui, link: link(),
       text: caption(ready.truncated), fallbackText: caption(false),
