@@ -2,3 +2,6 @@
 IP_SALT=any-long-random-string
 # Cloudflare's always-pass Turnstile test secret; production uses `wrangler secret put TURNSTILE_SECRET`.
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# Optional: visitor numbers in the staff panel (Cloudflare Web Analytics). Production: `wrangler secret put` both.
+# CF_ACCOUNT_ID=your-cloudflare-account-id
+# CF_ANALYTICS_TOKEN=api-token-with-Account-Analytics-Read

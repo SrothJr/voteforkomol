@@ -7,6 +7,7 @@ import { statEvents } from "@/features/stats/events";
 import type { StatsReport } from "@/features/stats/server";
 import { formatNumber } from "@/lib/site";
 import { StatsByDay } from "./stats-by-day";
+import { VisitorsCard } from "./visitors-card";
 
 /** Anonymous usage counts (posters, frames, photocards, installs). Visitor numbers live in Cloudflare Web Analytics. */
 export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
@@ -26,6 +27,7 @@ export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
 
   return (
     <div className="space-y-3" data-testid="stats-tab">
+      <VisitorsCard t={t} lang={lang} />
       <Card title={t.statsTitle}>
         <p className="mb-3 text-[14px] text-muted">{t.statsNote}</p>
         <table className="w-full text-[15px]">
@@ -52,7 +54,6 @@ export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
 
       <StatsByDay t={t} lang={lang} daily={report.daily} />
 
-      <Card><p className="text-[15px]">{t.statsVisitors}</p></Card>
     </div>
   );
 }

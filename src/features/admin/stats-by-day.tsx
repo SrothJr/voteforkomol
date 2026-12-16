@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import clsx from "clsx";
 import { Card, type AdminT } from "./ui";
+import { DayBars } from "./day-bars";
 import { statGroups } from "@/features/stats/events";
 import type { StatsReport } from "@/features/stats/server";
 import { formatNumber, toBnDigits } from "@/lib/site";
@@ -17,35 +17,13 @@ export function StatsByDay({ t, lang, daily }: { t: AdminT; lang: "bn" | "en"; d
   const [sel, setSel] = useState(days.length - 1);
   const n = (v: number) => formatNumber(v, lang);
   const label = (day: string) => { const [, m, d] = day.split("-"); const s = `${Number(d)}/${Number(m)}`; return lang === "bn" ? toBnDigits(s) : s; };
-  const max = Math.max(1, ...days.map(dayTotal));
   const day = days[sel];
   const busy = days.filter((d) => dayTotal(d) > 0).reverse();
 
   return (
     <Card title={t.statsByDay}>
-      {/* chart */}
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 text-[12px] text-muted">
-          <span className="h-px flex-1 border-t border-dashed border-line" /> {n(max)}
-        </div>
-        <div className="flex h-36 items-end gap-[2px] pt-5 pr-6" role="group" aria-label={t.statsByDay}>
-          {days.map((d, i) => {
-            const v = dayTotal(d);
-            return (
-              <button key={d.day} type="button" onClick={() => setSel(i)} aria-pressed={i === sel}
-                aria-label={`${label(d.day)}: ${n(v)}`} data-testid="stats-bar"
-                className="group flex h-full min-w-0 flex-1 items-end rounded-t-[4px] focus-visible:outline-2 focus-visible:outline-brand">
-                <span className={clsx("block w-full rounded-t-[4px] transition-colors",
-                  v === 0 ? "h-[3px] rounded-[2px] bg-line" : i === sel ? "bg-brand-dark" : "bg-brand/55 group-active:bg-brand")}
-                  style={v ? { height: `${Math.max(4, (v / max) * 100)}%` } : undefined} />
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-1 flex justify-between pr-6 text-[12px] text-muted">
-          <span>{label(days[0].day)}</span><span>{t.statsToday}</span>
-        </div>
-      </div>
+      <DayBars values={days.map(dayTotal)} labels={days.map((d) => label(d.day))} selected={sel} onSelect={setSel}
+        maxLabel={n} firstLabel={label(days[0].day)} lastLabel={t.statsToday} title={t.statsByDay} testId="stats-bar" />
       <p className="mt-1 text-center text-[13px] text-muted">{t.statsTapHint}</p>
 
       {/* selected day */}
