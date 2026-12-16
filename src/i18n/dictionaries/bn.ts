@@ -338,6 +338,13 @@ const bn = {
     statsWeek: "৭ দিনে",
     statsAll: "মোট",
     statsByDay: "দিন অনুযায়ী (শেষ ৩০ দিন)",
+    statsTapHint: "যেকোনো দিনের দাগে চাপ দিন",
+    statsDayTotal: "মোট {n}টি",
+    statsNothing: "এই দিনে কিছু গোনা হয়নি।",
+    statsAllDays: "সব দিনের তালিকা",
+    statsDate: "তারিখ",
+    statsGroups: { poster: "পোস্টার", frame: "প্রোফাইল ফ্রেম", card: "ফটোকার্ড", app: "অ্যাপ" },
+    statsKinds: { save: "ডাউনলোড", share: "শেয়ার", facebook: "ফেসবুকে", install: "ইনস্টল" },
     statsVisitors: "ভিজিটর কতজন এসেছেন, কোন পাতা দেখেছেন, কোন দেশ/ফোন থেকে — এসব দেখুন Cloudflare ড্যাশবোর্ডে: Analytics & Logs → Web Analytics।",
     statsEvents: {
       poster_save: "পোস্টার ডাউনলোড",

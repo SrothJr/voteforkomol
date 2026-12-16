@@ -339,6 +339,13 @@ const en: Dictionary = {
     statsWeek: "7 days",
     statsAll: "Total",
     statsByDay: "By day (last 30 days)",
+    statsTapHint: "Tap any day's bar",
+    statsDayTotal: "{n} in total",
+    statsNothing: "Nothing was counted on this day.",
+    statsAllDays: "All days as a list",
+    statsDate: "Date",
+    statsGroups: { poster: "Poster", frame: "Profile frame", card: "Photocard", app: "App" },
+    statsKinds: { save: "download", share: "share", facebook: "to Facebook", install: "install" },
     statsVisitors: "How many visitors came, which pages they saw, from which country/phone — see the Cloudflare dashboard: Analytics & Logs → Web Analytics.",
     statsEvents: {
       poster_save: "Poster downloads",

@@ -5,7 +5,8 @@ import { api } from "./api";
 import { Card, ErrorNote, errorText, type AdminT } from "./ui";
 import { statEvents } from "@/features/stats/events";
 import type { StatsReport } from "@/features/stats/server";
-import { formatNumber, toBnDigits } from "@/lib/site";
+import { formatNumber } from "@/lib/site";
+import { StatsByDay } from "./stats-by-day";
 
 /** Anonymous usage counts (posters, frames, photocards, installs). Visitor numbers live in Cloudflare Web Analytics. */
 export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
@@ -21,12 +22,6 @@ export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
 
   const n = (v: number | undefined) => formatNumber(v ?? 0, lang);
   const sumDays = (e: string, days: number) => report.daily.slice(0, days).reduce((a, d) => a + (d.counts[e] ?? 0), 0);
-  const dayLabel = (day: string) => {
-    const [, m, d] = day.split("-");
-    const label = `${Number(d)}/${Number(m)}`;
-    return lang === "bn" ? toBnDigits(label) : label;
-  };
-  const busyDays = report.daily.filter((d) => Object.keys(d.counts).length > 0);
   const th = "px-1.5 py-1 text-right font-semibold whitespace-nowrap";
 
   return (
@@ -55,24 +50,7 @@ export function StatsTab({ t, lang }: { t: AdminT; lang: "bn" | "en" }) {
         </table>
       </Card>
 
-      {busyDays.length > 0 && (
-        <Card title={t.statsByDay}>
-          <ul className="divide-y divide-line/60">
-            {busyDays.map((d) => (
-              <li key={d.day} className="flex gap-3 py-2">
-                <span className="w-12 shrink-0 pt-0.5 font-bold">{dayLabel(d.day)}</span>
-                <span className="flex flex-wrap gap-1.5">
-                  {statEvents.filter((e) => d.counts[e]).map((e) => (
-                    <span key={e} className="rounded-lg bg-page px-2 py-0.5 text-[14px]">
-                      {t.statsEvents[e]} <b className="text-brand">{n(d.counts[e])}</b>
-                    </span>
-                  ))}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+      <StatsByDay t={t} lang={lang} daily={report.daily} />
 
       <Card><p className="text-[15px]">{t.statsVisitors}</p></Card>
     </div>
