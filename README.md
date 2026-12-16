@@ -43,6 +43,7 @@ Chairman candidate · 06 No. Rajganj Union Parishad · Begumganj, Noakhali
 | 🪪 | **Quote photocards** | Any message or supporter post becomes a 1080×1350 share card, drawn on the phone. Pick from seven designs (six for supporter posts), see the finished card, then share or download it. Long text is copied to the clipboard so it can be pasted into the post. |
 | ❤️ | **Hearts** | Visitors can give a post a heart without logging in. A random code in the browser keeps it to one per post; no names or raw IP addresses are stored. |
 | 🛡️ | **Staff panel (`/admin`)** | Per-person login for admins and moderators: approve, reject, edit, pin, write messages and manage the team. |
+| 📊 | **Usage stats** | The staff panel shows visits and page views (Cloudflare Web Analytics, no cookies) and how many posters, frames and photocards were made: plain daily totals, nothing about who made them. |
 | 📜 | **Manifesto (ইশতেহার)** | 12 priorities with icons, a three-phase plan and the candidate's pledge. Links open the right section directly. |
 | 👤 | **Biography (পরিচিতি)** | Key facts, a timeline and the candidate's story. |
 | ☎️ | **Contact** | Tap-to-call numbers and social links. |
@@ -118,7 +119,8 @@ src/
 │   ├── photocard/       # 1080×1350 quote cards: layout, compose, share/download buttons
 │   ├── komol-posts/     # কমলের বার্তা feed
 │   ├── supporters/      # কেন কমল? form, wall, pinned posts
-│   ├── admin/           # staff panel tabs
+│   ├── admin/           # staff panel tabs (incl. stats: visitors card, day charts)
+│   ├── stats/           # anonymous usage counter + Cloudflare Web Analytics query
 │   └── auth/            # passwords, sessions, guard
 ├── i18n/                # locale config + bn/en dictionaries (en is typed against bn)
 └── lib/                 # site config, share-image, rate limit, Turnstile, API helpers
@@ -180,12 +182,17 @@ npx wrangler d1 migrations apply voteforkomol --remote
 # Secrets (values never go into the repo)
 openssl rand -hex 32 | npx wrangler secret put IP_SALT
 npx wrangler secret put TURNSTILE_SECRET        # from a Turnstile widget for your hostname
+# Optional — visitor numbers in the staff panel (API token: Account → Account Analytics → Read)
+npx wrangler secret put CF_ACCOUNT_ID
+npx wrangler secret put CF_ANALYTICS_TOKEN
 
 npm run deploy
 node scripts/create-admin.mts you@example.com "Your Name" admin --remote
 ```
 
 Then set your own values in `src/lib/site.ts`: `url` (your workers.dev or custom domain) and `turnstileSiteKey` (the widget's public site key).
+For visitor stats, add your site in Cloudflare → Analytics & Logs → Web Analytics and put the snippet's token in
+`webAnalyticsToken` (empty = off; it only loads on the hostname in `url`).
 
 **Database changes:** edit `src/db/schema.ts` → `npx drizzle-kit generate --name <change>` → apply with
 `npx wrangler d1 migrations apply voteforkomol --local` (then `--remote` before deploying).
@@ -195,7 +202,7 @@ Then set your own values in `src/lib/site.ts`: `url` (your workers.dev or custom
 
 - 📷 **Photos for posters and photocards never leave the phone.** Face detection, background removal and drawing all happen in the browser.
 - 💬 **Supporter posts are moderated.** Nothing is public until approved. Photos of rejected posts are deleted, and no phone or NID numbers are asked for.
-- 🚫 **No visitor accounts, no tracking cookies, no analytics.** The only cookie is the staff login. IP addresses are kept only as salted hashes for spam limits. See the site's `/privacy` page.
+- 🚫 **No visitor accounts and no tracking cookies.** Visits are counted with cookieless Cloudflare Web Analytics; poster/frame/photocard use is counted as plain daily totals (only the event name is sent). The only cookie is the staff login. IP addresses are kept only as salted hashes for spam limits. See the site's `/privacy` page.
 - 🗂️ **No personal data in this repository.** Voter lists, database files, backups and secrets are git-ignored.
 
 ## 🗺️ Roadmap
@@ -209,6 +216,7 @@ Then set your own values in `src/lib/site.ts`: `url` (your workers.dev or custom
 - [x] কেন কমল? — moderated supporter wall with pinned posts
 - [x] Quote photocards for sharing
 - [x] Privacy page
+- [x] Usage stats and visitor numbers in the staff panel
 - [ ] Voter search → personal voter slip (PNG + print/PDF)
 - [ ] Election symbol once allotted
 
