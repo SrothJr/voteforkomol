@@ -12,7 +12,7 @@ export const site = {
   kenoKomolEnabled: true,
   // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → add site → "token" in the snippet).
   // Public value, safe to ship. Empty = off. Loaded only on the live hostname (see WebAnalytics).
-  webAnalyticsToken: "",
+  webAnalyticsToken: "2d5c2dc8e12b472da2098d809ce7d7f0",
 };
 
 /** Real Turnstile key on the live site, test key on local dev/preview (localhost or a phone on the LAN). */
