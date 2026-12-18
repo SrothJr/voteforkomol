@@ -14,7 +14,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/slip">) {
 export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
-  const t = (await getDictionary(lang)).slip;
+  const dict = await getDictionary(lang);
+  const t = dict.slip;
 
   return (
     <div className="space-y-3 p-3">
@@ -23,7 +24,7 @@ export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
         <h1 className="mt-3 font-display text-2xl font-extrabold">{t.title}</h1>
         <p className="mt-2 text-muted">{t.body}</p>
       </section>
-      <SlipSearch t={t} lang={lang} />
+      <SlipSearch t={t} p={dict.photocard} lang={lang} />
       <section className="rounded-2xl bg-card p-4 shadow-sm">
         <h2 className="mb-3 font-bold">{t.meanwhile}</h2>
         <a href="sms:105?body=PC%20" className="flex items-center gap-3 rounded-lg bg-brand-soft p-3 active:opacity-80">

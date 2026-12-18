@@ -7,13 +7,14 @@ import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { toBnDigits } from "@/lib/site";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { SEARCH_LIMITS, type SearchResponse, type VoterResult } from "./types";
+import { SlipPicture } from "./slip-picture";
 
 const input = "h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
 
 type T = Dictionary["slip"];
 
 /** Voter search (name + father's name, optional mother/ward/birth year/bari) → pick yourself → slip details. */
-export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
+export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; lang: "bn" | "en" }) {
   const [name, setName] = useState("");
   const [father, setFather] = useState("");
   // optional details to narrow down namesakes
@@ -72,8 +73,11 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
   if (picked) {
     return (
       <div ref={top as React.RefObject<HTMLDivElement>} className="scroll-mt-16 space-y-3">
-        <SlipDetails v={picked} t={t} n={n} />
-        <p className="rounded-xl bg-gold-soft p-3 text-center text-[15px] font-semibold text-[#6b5500]">{t.pictureSoon}</p>
+        <SlipPicture v={picked} t={t} p={p} lang={lang} />
+        <details className="rounded-2xl bg-card shadow-sm" data-testid="slip-text">
+          <summary className="cursor-pointer px-4 py-3 font-bold text-brand">{t.asText}</summary>
+          <div className="px-2 pb-2"><SlipDetails v={picked} t={t} n={n} /></div>
+        </details>
         <div className="grid grid-cols-2 gap-2">
           {found && found.results.length > 1 && (
             <button type="button" onClick={() => setPicked(null)} className="h-12 rounded-xl bg-chip font-bold active:bg-chip-hover">{t.backToList}</button>

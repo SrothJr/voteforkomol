@@ -3,6 +3,7 @@ export const statEvents = [
   "poster_save", "poster_share",
   "frame_save", "frame_facebook",
   "card_save", "card_share",
+  "slip_save", "slip_share",
   "app_install",
 ] as const;
 export type StatEvent = (typeof statEvents)[number];
@@ -12,6 +13,7 @@ export const statGroups = [
   { id: "poster", events: [["poster_save", "save"], ["poster_share", "share"]] },
   { id: "frame", events: [["frame_save", "save"], ["frame_facebook", "facebook"]] },
   { id: "card", events: [["card_save", "save"], ["card_share", "share"]] },
+  { id: "slip", events: [["slip_save", "save"], ["slip_share", "share"]] },
   { id: "app", events: [["app_install", "install"]] },
 ] as const satisfies readonly { id: string; events: readonly (readonly [StatEvent, string])[] }[];
 
