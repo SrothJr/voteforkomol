@@ -70,8 +70,9 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d")!;
+  const photo = pickPhoto();
   const [cutout, own] = await Promise.all([
-    loadImage("/img/komol-cutout-lg.webp").catch(() => loadImage("/img/komol-cutout.webp")).catch(() => null),
+    loadImage(photo.src).catch(() => loadImage("/img/komol-cutout.webp")).catch(() => null),
     loadSlipFonts(),
   ]);
   const siteFonts = readFonts();
@@ -80,7 +81,7 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   ctx.textBaseline = "middle";
   background(ctx);
   header(ctx, f);
-  komolPanel(ctx, f, cutout);
+  komolPanel(ctx, f, cutout, photo);
   details(ctx, f, v);
   footer(ctx, f);
   return canvas;
@@ -96,8 +97,21 @@ const PANEL = { x: M + COL_W + GAP, y: TOP, w: COL_W, h: BOTTOM - TOP };
 const PAD = 34; // inside the details card
 const INFO_X = CARD.x + PAD, INFO_W = CARD.w - 2 * PAD;
 const FOOT_Y = 1128;
-/** Horizontal position of Komol's face in the cut-out (0–1): his crossed arms make the picture wider on one side. */
-const FACE_AT = 0.56;
+
+// Komol's photo on the slip. To change it: add a cut-out (transparent WebP, ~1100 px tall, from design/cutouts/)
+// here and set SLIP_PHOTO. faceAt = horizontal position of his face in the picture (0–1), so the face is centred
+// on the panel even when crossed arms make one side wider. For comparing, `?komol=<id>` on the page overrides it.
+const PHOTOS = {
+  classic: { src: "/img/komol-cutout-lg.webp", faceAt: 0.56 }, // white panjabi (content/komol-photo.png)
+  shirt: { src: "/img/komol-shirt-lg.webp", faceAt: 0.52 }, // white shirt + cap (content/komol-shirt.png)
+} as const;
+type PhotoId = keyof typeof PHOTOS;
+const SLIP_PHOTO: PhotoId = "shirt";
+
+function pickPhoto() {
+  const asked = new URLSearchParams(location.search).get("komol");
+  return PHOTOS[asked && asked in PHOTOS ? (asked as PhotoId) : SLIP_PHOTO];
+}
 
 function background(ctx: Ctx) {
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
@@ -122,7 +136,7 @@ function header(ctx: Ctx, f: Fonts) {
   text(ctx, S.voteDay, right, 134, { family: f.body, weight: 500, max: 22, min: 18, w: 270, color: GOLD, align: "right" });
 }
 
-function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null) {
+function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null, photo: { faceAt: number }) {
   const p = PANEL;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, R); ctx.clip();
@@ -141,7 +155,7 @@ function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null) {
   // Komol, face centred on the panel, standing on its bottom edge (the panel crops his arms)
   if (cutout) {
     const h = p.h - 64, w = (cutout.width / cutout.height) * h;
-    ctx.drawImage(cutout, cx - w * FACE_AT, p.y + p.h - h, w, h);
+    ctx.drawImage(cutout, cx - w * photo.faceAt, p.y + p.h - h, w, h);
   }
 
   // name as a caption over a dark fade at the bottom of the photo
