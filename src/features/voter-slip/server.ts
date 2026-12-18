@@ -21,7 +21,7 @@ export const SearchInput = z.object({
 export type SearchFields = z.infer<typeof SearchInput>;
 
 export type SearchOutcome =
-  | { ok: true; results: VoterResult[]; more: boolean; relaxed: Relaxed[] }
+  | { ok: true; results: VoterResult[]; more: boolean; excluded: { count: number; by: Relaxed[] } }
   | { ok: false; error: "not_bangla" | "too_short" };
 
 const BANGLA_LETTER = /[\u0985-\u09B9\u09DC-\u09DF]/;
@@ -32,7 +32,7 @@ type Hard = { ward?: number; year?: number };
  * Candidates whose keys start with the typed keys (prefix range on the covering index). Ward and birth year
  * are applied in SQL so the SEARCH_LIMITS.scan cut-off never hides the right person behind namesakes.
  */
-async function candidates(db: Db, nk: string, fk: string, hard: Hard) {
+async function candidates(db: Db, nk: string, fk: string, hard: Hard, scan: number = SEARCH_LIMITS.scan) {
   const where: SQL[] = [
     gte(voters.nameKey, nk), lt(voters.nameKey, nk + "\uffff"),
     gte(voters.fatherKey, fk), lt(voters.fatherKey, fk + "\uffff"),
@@ -48,7 +48,7 @@ async function candidates(db: Db, nk: string, fk: string, hard: Hard) {
     .from(voters)
     .innerJoin(voterAreas, eq(voterAreas.code, voters.areaCode))
     .where(and(...where))
-    .limit(SEARCH_LIMITS.scan);
+    .limit(scan);
 }
 type Row = Awaited<ReturnType<typeof candidates>>[number];
 
@@ -90,10 +90,21 @@ function bariKey(bari: string): string {
   return nameKey(bari.split(/\s+/).filter((w) => !/^বা[ড়র][িী]র?$|^বাড়ি?র?$/.test(w.normalize("NFC"))).join(" "));
 }
 
+/** Smallest edit distance between the typed key and the start of a listed key (typed may be shorter: "তানভীর" ↔ "তানবীর আলম"). */
+function nameDistance(listed: string, typed: string): number {
+  const l = [...listed], n = [...typed].length;
+  let best = Infinity;
+  for (let len = Math.max(1, n - 1); len <= Math.min(l.length, n + 1); len++) best = Math.min(best, distance(l.slice(0, len).join(""), typed));
+  return best;
+}
+const allowedSlips = (key: string) => Math.max(1, Math.floor([...key].length / 4));
+
 /**
  * Name + father's name search, narrowed by optional mother, ward, birth year and bari name.
- * Spelling-tolerant (search-key.ts); exact key matches rank first. An optional detail that matches nobody is
- * dropped again (reported in `relaxed`) instead of returning nothing. Never logs or stores the input.
+ *  1. names starting with the typed keys (spelling-tolerant keys, search-key.ts), then the first word of the name only;
+ *  2. nobody → close spellings: same father, name 1–2 letters off (same first two letters; reads ≤ SEARCH_LIMITS.fuzzyScan rows);
+ * Optional details are strict: a person must match all of them. People who match only name + father are counted
+ * in `excluded` (not shown), so the page can say which detail ruled them out. Never logs or stores the input.
  */
 export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutcome> {
   if (!BANGLA_LETTER.test(f.name) || !BANGLA_LETTER.test(f.father)) return { ok: false, error: "not_bangla" };
@@ -101,31 +112,38 @@ export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutco
   const nk = nameKey(f.name), fk = nameKey(f.father);
   if ([...nk].length < SEARCH_LIMITS.minKey || [...fk].length < SEARCH_LIMITS.minKey) return { ok: false, error: "too_short" };
 
-  const relaxed: Relaxed[] = [];
   const hard: Hard = { ward: f.ward, year: f.year };
+  const mk = f.mother ? nameKey(f.mother) : "";
+  const bk = f.bari ? bariKey(f.bari) : "";
+  const useBari = [...bk].length >= SEARCH_LIMITS.minKey;
+  const soft = (r: Row) => (!mk || motherMatches(r.mother, mk)) && (!useBari || nameKey(r.address).includes(bk));
+
   let { rows, usedKey } = await byNames(db, f.name, nk, fk, hard);
-  if (rows.length === 0 && (hard.ward || hard.year)) {
-    ({ rows, usedKey } = await byNames(db, f.name, nk, fk, {}));
-    if (rows.length) {
-      if (hard.ward) relaxed.push("ward");
-      if (hard.year) relaxed.push("year");
+  rows = rows.filter(soft);
+  let fuzzy = false;
+  if (rows.length === 0 && [...nk].length >= 3) {
+    const near = await candidates(db, [...nk].slice(0, 2).join(""), fk, hard, SEARCH_LIMITS.fuzzyScan);
+    rows = near.filter((r) => nameDistance(r.nameKey, nk) <= allowedSlips(nk)).filter(soft);
+    usedKey = nk;
+    fuzzy = rows.length > 0;
+  }
+
+  // nobody: did the optional details rule people out? (count only — they are not shown)
+  const excluded = { count: 0, by: [] as Relaxed[] };
+  const hasDetails = !!(hard.ward || hard.year || mk || useBari);
+  if (rows.length === 0 && hasDetails) {
+    const plain = (await byNames(db, f.name, nk, fk, {})).rows;
+    excluded.count = plain.length;
+    if (plain.length) {
+      if (hard.ward && !plain.some((r) => r.ward === hard.ward)) excluded.by.push("ward");
+      if (hard.year && !plain.some((r) => r.dob.startsWith(`${hard.year}-`))) excluded.by.push("year");
+      if (mk && !plain.some((r) => motherMatches(r.mother, mk))) excluded.by.push("mother");
+      if (useBari && !plain.some((r) => nameKey(r.address).includes(bk))) excluded.by.push("bari");
     }
   }
 
-  // soft filters: keep only matching rows if any match, otherwise say that detail did not match
-  const mk = f.mother ? nameKey(f.mother) : "";
-  if (mk && rows.length) {
-    const m = rows.filter((r) => motherMatches(r.mother, mk));
-    if (m.length) rows = m; else relaxed.push("mother");
-  }
-  const bk = f.bari ? bariKey(f.bari) : "";
-  if ([...bk].length >= SEARCH_LIMITS.minKey && rows.length) {
-    const m = rows.filter((r) => nameKey(r.address).includes(bk));
-    if (m.length) rows = m; else relaxed.push("bari");
-  }
-
   const score = (r: Row) =>
-    (r.nameKey === usedKey ? 4 : 0) + (r.fatherKey === fk ? 2 : 0)
+    (r.nameKey === usedKey ? 4 : 0) + (r.fatherKey === fk ? 2 : 0) - (fuzzy ? nameDistance(r.nameKey, nk) : 0)
     - Math.abs(r.nameKey.length - usedKey.length) * 0.05 - Math.abs(r.fatherKey.length - fk.length) * 0.05;
   rows.sort((a, b) => score(b) - score(a));
 
@@ -134,5 +152,5 @@ export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutco
     dob: r.dob, address: r.address, gender: r.gender, serial: r.serial,
     area: { code: r.areaCode, name: r.areaName, ward: r.ward },
   }));
-  return { ok: true, results, more: rows.length > SEARCH_LIMITS.results, relaxed };
+  return { ok: true, results, more: rows.length > SEARCH_LIMITS.results, excluded };
 }

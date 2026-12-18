@@ -61,7 +61,7 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
       });
       const data = (await res.json().catch(() => ({}))) as Partial<SearchResponse> & { error?: string };
       if (!res.ok || !data.results) throw new Error(data.error ?? "generic");
-      setFound({ results: data.results, more: !!data.more, relaxed: data.relaxed ?? [] });
+      setFound({ results: data.results, more: !!data.more, excluded: data.excluded ?? { count: 0, by: [] } });
       if (data.more) setShowMore(true);
       if (data.results.length === 1) setPicked(data.results[0]);
     } catch (x) {
@@ -161,17 +161,28 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
           {found.results.length === 0 ? (
             <div className="rounded-2xl bg-card p-4 shadow-sm">
               <p className="font-bold">{t.noneTitle}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-muted">
-                {t.noneTips.map((tip) => <li key={tip}>{tip}</li>)}
-              </ul>
+              {found.excluded.count > 0 ? (
+                <div data-testid="slip-excluded">
+                  <p className="mt-2 text-[15px] leading-snug">
+                    {t.excluded
+                      .replace("{count}", n(found.excluded.count))
+                      .replace("{fields}", found.excluded.by.length ? found.excluded.by.map((r) => t.detailNames[r]).join(", ") : t.detailsTogether)}
+                  </p>
+                  <button type="button" onClick={() => {
+                    setMother(""); setWard(null); setYear(""); setBari(""); setFound(null);
+                    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }} className="mt-3 flex h-11 w-full items-center justify-center rounded-lg bg-brand-soft font-bold text-brand active:opacity-80">
+                    {t.clearDetails}
+                  </button>
+                </div>
+              ) : (
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px] text-muted">
+                  {t.noneTips.map((tip) => <li key={tip}>{tip}</li>)}
+                </ul>
+              )}
             </div>
           ) : (
             <>
-              {found.relaxed.length > 0 && (
-                <p className="rounded-xl bg-gold-soft p-3 text-[15px] font-semibold text-[#6b5500]" data-testid="slip-relaxed">
-                  {t.relaxed.replace("{fields}", found.relaxed.map((r) => t.relaxedNames[r]).join(", "))}
-                </p>
-              )}
               <p className="px-1 font-semibold text-muted">{t.pickYou}</p>
               {found.results.map((v) => (
                 <button key={v.voterNo} type="button" onClick={() => setPicked(v)}

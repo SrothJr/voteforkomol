@@ -26,5 +26,5 @@ export async function POST(req: Request) {
 
   const out = await searchVoters(db, parsed.data);
   if (!out.ok) return fail(out.error, 400);
-  return json({ results: out.results, more: out.more, relaxed: out.relaxed });
+  return json({ results: out.results, more: out.more, excluded: out.excluded });
 }

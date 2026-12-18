@@ -3,7 +3,7 @@
 // spellings the same way. No dependencies: runs in Node scripts and in the Worker.
 //
 // The key is a consonant skeleton: titles (মোঃ, মোছাঃ, মৃত …) dropped, vowel signs dropped, letters that
-// people swap folded together (স/শ/ষ/ছ, ন/ণ, জ/য/ঝ, ড়/ঢ়/র …), conjuncts flattened, doubles collapsed,
+// people swap folded together (স/শ/ষ/ছ, ন/ণ, জ/য/ঝ, ড়/ঢ়/র, ভ/ব and other aspirated/plain pairs …), conjuncts flattened, doubles collapsed,
 // spaces removed. "মোঃ আহম্মদ উল্যাহ্" and "আহমদ উল্লা" both become "অহমদল".
 // Changing this file changes stored keys: re-run the importer afterwards.
 
@@ -21,6 +21,8 @@ const FOLD: Record<string, string> = {
   "য": "জ", "ঝ": "জ",
   "ঢ": "ড",
   "ৎ": "ত",
+  // aspirated = plain: typists mix them up (তানভীর/তানবীর, খুরশিদ/কুরশিদ)
+  "খ": "ক", "ঘ": "গ", "ঠ": "ট", "থ": "ত", "ধ": "দ", "ভ": "ব",
   "ঙ": "ং",
   "ঋ": "র",
 };

@@ -4,6 +4,7 @@ export const SEARCH_LIMITS = {
   input: 60, // characters per field
   minKey: 2, // letters in the search key (after spelling folding), per field
   scan: 40, // candidate rows read per query (D1 budget)
+  fuzzyScan: 300, // rows read by the close-spelling retry (only when nothing else matched)
   results: 5, // shown to the visitor
 } as const;
 
@@ -21,7 +22,8 @@ export type VoterResult = {
   area: { code: string; name: string; ward: number };
 };
 
-/** Optional details that matched nobody and were ignored (results come from name + father's name only). */
+/** Optional details that ruled out everybody who matched by name + father's name. */
 export type Relaxed = "mother" | "ward" | "year" | "bari";
 
-export type SearchResponse = { results: VoterResult[]; more: boolean; relaxed: Relaxed[] };
+/** excluded: nobody matched all details, but `count` people match name + father's name (not shown); `by` = details none of them has. */
+export type SearchResponse = { results: VoterResult[]; more: boolean; excluded: { count: number; by: Relaxed[] } };
