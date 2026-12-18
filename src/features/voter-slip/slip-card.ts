@@ -1,8 +1,8 @@
 "use client";
 
 // The shareable voter slip picture (1080×1350, 4:5 — the tallest picture Facebook/Instagram show uncropped in the
-// feed; fine on WhatsApp). Drawn on the phone: the voter's data never leaves it. Left: the voter's details
-// (the main content), right: Komol, large, on a green panel. Always in Bangla, like the voter list itself.
+// feed; fine on WhatsApp). Drawn on the phone: the voter's data never leaves it. Two equal columns: the voter's
+// details on a white card (the main content) and Komol, large, face centred on a green panel. Always in Bangla, like the voter list itself.
 // No ctx.filter (old Safari). Look/feel shared with the photocards (canvas-kit).
 
 import { CARD_H, CARD_W, clipLine, fitLine, loadFonts, loadImage, readFonts, type Ctx, type Fonts } from "@/features/photocard/canvas-kit";
@@ -12,7 +12,6 @@ import type { VoterResult } from "./types";
 
 const W = CARD_W, H = CARD_H;
 const GOLD = "#ffd02e";
-const GOLD_DEEP = "#e8a900";
 const GREEN = "#0a7a35";
 const GREEN_DARK = "#063a1f";
 const INK = "#10241a";
@@ -23,7 +22,7 @@ const S = {
   title: "ভোটার স্লিপ",
   election: "৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচন",
   place: "বেগমগঞ্জ, নোয়াখালী",
-  voteLabel: "ভোট",
+  voteDateLabel: "ভোটের তারিখ",
   voteDate: "২১ জানুয়ারি ২০২৭",
   voteDay: "বৃহস্পতিবার",
   serial: "ক্রমিক নং",
@@ -40,8 +39,8 @@ const S = {
   centre: "ভোটকেন্দ্র",
   candidate: "ফয়সল ইনাম কমল",
   role: "চেয়ারম্যান পদপ্রার্থী",
-  slogan1: "কমল ভাইকে চেয়ারম্যান",
-  slogan2: "হিসেবে দেখতে চাই",
+  sloganLead: "কমল ভাইকে",
+  sloganRest: " চেয়ারম্যান হিসেবে দেখতে চাই",
   source: "ভোটার তালিকা: বাংলাদেশ নির্বাচন কমিশন",
 };
 
@@ -70,155 +69,126 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
 
 // ---------- parts ----------
 
-const PANEL = { x: 566, y: 222, w: W - 566, h: 870 }; // Komol's green panel (bleeds off the right edge)
-const INFO_X = 56, INFO_W = 470; // left column
-const FOOT_Y = 1112;
+// Two equal columns between the header and the footer, same margins and corners: details left, Komol right.
+const M = 40, GAP = 24, COL_W = (W - 2 * M - GAP) / 2; // 488
+const TOP = 206, BOTTOM = 1104, R = 30;
+const CARD = { x: M, y: TOP, w: COL_W, h: BOTTOM - TOP };
+const PANEL = { x: M + COL_W + GAP, y: TOP, w: COL_W, h: BOTTOM - TOP };
+const PAD = 34; // inside the details card
+const INFO_X = CARD.x + PAD, INFO_W = CARD.w - 2 * PAD;
+const FOOT_Y = 1128;
+/** Horizontal position of Komol's face in the cut-out (0–1): his crossed arms make the picture wider on one side. */
+const FACE_AT = 0.56;
 
 function background(ctx: Ctx) {
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
-  // faint diagonal lines, like security print
-  ctx.save();
-  ctx.strokeStyle = "rgba(10,122,53,0.05)"; ctx.lineWidth = 2;
-  for (let x = -H; x < W; x += 26) { ctx.beginPath(); ctx.moveTo(x, 200); ctx.lineTo(x + H, H + 200); ctx.stroke(); }
-  ctx.restore();
 }
 
 function header(ctx: Ctx, f: Fonts) {
-  const h = 192;
-  const g = ctx.createLinearGradient(0, 0, W, h);
-  g.addColorStop(0, GREEN_DARK); g.addColorStop(1, GREEN);
+  const h = 176;
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, 0, W, h);
+  // soft light from the left, so the band isn't flat
+  const g = ctx.createRadialGradient(160, 0, 0, 160, 0, 700);
+  g.addColorStop(0, "rgba(18,161,74,0.55)"); g.addColorStop(1, "rgba(18,161,74,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, h);
-  ctx.fillStyle = GOLD; ctx.fillRect(0, h, W, 8);
 
-  text(ctx, S.title, INFO_X, 72, { family: f.display, weight: 800, max: 78, min: 56, w: 560, color: GOLD });
-  text(ctx, S.election, INFO_X, 138, { family: f.body, weight: 600, max: 33, min: 24, w: 600, color: "#ffffff" });
-  text(ctx, S.place, INFO_X, 174, { family: f.body, weight: 500, max: 25, min: 20, w: 600, color: "rgba(255,255,255,0.75)" });
+  text(ctx, S.title, M, 70, { family: f.display, weight: 800, max: 74, min: 54, w: 560, color: GOLD });
+  text(ctx, `${S.election} · ${S.place}`, M, 136, { family: f.body, weight: 500, max: 28, min: 20, w: 640, color: "rgba(255,255,255,0.86)" });
 
-  // vote date card
-  const bw = 330, bh = 150, bx = W - bw - 40, by = 22;
-  ctx.fillStyle = GOLD;
-  ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 26); ctx.fill();
-  ctx.fillStyle = GREEN_DARK;
-  ctx.beginPath(); ctx.roundRect(bx + 18, by + 16, 96, 40, 20); ctx.fill();
-  text(ctx, S.voteLabel, bx + 66, by + 37, { family: f.display, weight: 800, max: 26, min: 20, w: 80, color: GOLD, align: "center" });
-  text(ctx, S.voteDay, bx + bw - 22, by + 37, { family: f.body, weight: 600, max: 24, min: 18, w: 180, color: GREEN_DARK, align: "right" });
-  text(ctx, S.voteDate, bx + bw / 2, by + 104, { family: f.display, weight: 800, max: 46, min: 32, w: bw - 36, color: GREEN_DARK, align: "center" });
+  // vote date: plain text with a thin gold rule, right-aligned
+  const right = W - M, ruleX = right - 300;
+  ctx.fillStyle = GOLD; ctx.fillRect(ruleX, 44, 4, 92);
+  text(ctx, S.voteDateLabel, right, 58, { family: f.body, weight: 600, max: 24, min: 18, w: 270, color: "rgba(255,255,255,0.7)", align: "right" });
+  text(ctx, S.voteDate, right, 100, { family: f.display, weight: 800, max: 42, min: 30, w: 270, color: "#ffffff", align: "right" });
+  text(ctx, S.voteDay, right, 134, { family: f.body, weight: 500, max: 22, min: 18, w: 270, color: GOLD, align: "right" });
 }
 
 function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null) {
   const p = PANEL;
   ctx.save();
-  ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w + 40, p.h, [56, 0, 0, 56]); ctx.clip();
-  const g = ctx.createLinearGradient(p.x, p.y, p.x + p.w, p.y + p.h);
-  g.addColorStop(0, "#12a14a"); g.addColorStop(0.55, GREEN); g.addColorStop(1, GREEN_DARK);
-  ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w + 40, p.h);
-  // light behind his head + rays
-  const cx = p.x + p.w / 2 + 8, cy = p.y + 250;
-  ctx.globalAlpha = 0.09; ctx.fillStyle = "#ffffff";
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2, s = Math.PI / 36;
-    ctx.beginPath(); ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(a - s) * 1200, cy + Math.sin(a - s) * 1200);
-    ctx.lineTo(cx + Math.cos(a + s) * 1200, cy + Math.sin(a + s) * 1200);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  const r = ctx.createRadialGradient(cx, cy, 0, cx, cy, 380);
-  r.addColorStop(0, "rgba(255,240,170,0.55)"); r.addColorStop(1, "rgba(255,240,170,0)");
-  ctx.fillStyle = r; ctx.fillRect(p.x, p.y, p.w + 40, p.h);
-  // gold dots in the corner
-  ctx.fillStyle = "rgba(255,208,46,0.35)";
-  for (let y = p.y + 30, row = 0; y < p.y + 260; y += 28, row++) {
-    for (let x = W - 30 - (row % 2) * 14; x > W - 230; x -= 28) {
-      const d = 9 * (1 - Math.hypot(W - x, y - p.y) / 300);
-      if (d > 1) { ctx.beginPath(); ctx.arc(x, y, d / 2 + 1, 0, Math.PI * 2); ctx.fill(); }
-    }
-  }
-  ctx.restore();
+  ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, R); ctx.clip();
+  const g = ctx.createLinearGradient(p.x, p.y, p.x, p.y + p.h);
+  g.addColorStop(0, "#139a48"); g.addColorStop(1, GREEN_DARK);
+  ctx.fillStyle = g; ctx.fillRect(p.x, p.y, p.w, p.h);
+  // soft light behind his head
+  const cx = p.x + p.w / 2, cy = p.y + 250;
+  const r = ctx.createRadialGradient(cx, cy, 0, cx, cy, 340);
+  r.addColorStop(0, "rgba(255,236,160,0.5)"); r.addColorStop(1, "rgba(255,236,160,0)");
+  ctx.fillStyle = r; ctx.fillRect(p.x, p.y, p.w, p.h);
+  // one large faint ring: a quiet modern accent
+  ctx.strokeStyle = "rgba(255,208,46,0.22)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy + 10, 230, 0, Math.PI * 2); ctx.stroke();
 
-  // Komol, standing on the panel's bottom edge; his left arm runs off the card's right edge
+  // Komol, face centred on the panel, standing on its bottom edge (the panel crops his arms)
   if (cutout) {
-    const h = 850, w = (cutout.width / cutout.height) * h;
-    const x = p.x - 6, y = p.y + p.h - h;
-    ctx.save();
-    ctx.beginPath(); ctx.roundRect(p.x, p.y - 120, p.w + 40, p.h + 120, [56, 0, 0, 56]); ctx.clip(); // head may rise above the panel
-    ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8;
-    ctx.drawImage(cutout, x, y, w, h);
-    ctx.restore();
+    const h = p.h - 64, w = (cutout.width / cutout.height) * h;
+    ctx.drawImage(cutout, cx - w * FACE_AT, p.y + p.h - h, w, h);
   }
 
-  // name plate at the bottom of the panel, over his folded arms
-  const nw = 440, nh = 118, nx = p.x + (p.w - nw) / 2 + 4, ny = p.y + p.h - nh - 26;
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-  const pg = ctx.createLinearGradient(nx, ny, nx, ny + nh);
-  pg.addColorStop(0, GOLD); pg.addColorStop(1, GOLD_DEEP);
-  ctx.fillStyle = pg;
-  ctx.beginPath(); ctx.roundRect(nx, ny, nw, nh, 22); ctx.fill();
+  // name as a caption over a dark fade at the bottom of the photo
+  const fadeH = 230;
+  const fade = ctx.createLinearGradient(0, p.y + p.h - fadeH, 0, p.y + p.h);
+  fade.addColorStop(0, "rgba(6,58,31,0)"); fade.addColorStop(0.55, "rgba(6,58,31,0.82)"); fade.addColorStop(1, "rgba(6,58,31,0.96)");
+  ctx.fillStyle = fade; ctx.fillRect(p.x, p.y + p.h - fadeH, p.w, fadeH);
   ctx.restore();
-  text(ctx, S.candidate, nx + nw / 2, ny + 46, { family: f.display, weight: 800, max: 46, min: 32, w: nw - 40, color: GREEN_DARK, align: "center" });
-  text(ctx, S.role, nx + nw / 2, ny + 92, { family: f.body, weight: 700, max: 27, min: 20, w: nw - 40, color: GREEN_DARK, align: "center" });
+  text(ctx, S.candidate, cx, p.y + p.h - 112, { family: f.display, weight: 800, max: 50, min: 34, w: p.w - 60, color: "#ffffff", align: "center" });
+  ctx.fillStyle = GOLD; ctx.fillRect(cx - 30, p.y + p.h - 74, 60, 4);
+  text(ctx, S.role, cx, p.y + p.h - 40, { family: f.body, weight: 600, max: 28, min: 20, w: p.w - 60, color: GOLD, align: "center" });
 }
 
 type Field = { label: string; value: string; size: number; min: number; weight: number; maxLines: number; family: "display" | "body"; color?: string };
 
 function details(ctx: Ctx, f: Fonts, v: SlipInput) {
-  // serial number badge
-  const top = 236;
-  ctx.fillStyle = GREEN_DARK;
-  ctx.beginPath(); ctx.roundRect(INFO_X, top, 300, 48, [16, 16, 0, 0]); ctx.fill();
-  text(ctx, `${S.serial} (${v.gender === "male" ? S.male : S.female})`, INFO_X + 22, top + 25, { family: f.body, weight: 700, max: 27, min: 20, w: 260, color: GOLD });
-  const bg = ctx.createLinearGradient(INFO_X, top + 48, INFO_X + 420, top + 48);
-  bg.addColorStop(0, GOLD); bg.addColorStop(1, GOLD_DEEP);
-  ctx.fillStyle = bg;
-  ctx.beginPath(); ctx.moveTo(INFO_X, top + 48); ctx.lineTo(INFO_X + 420, top + 48); ctx.lineTo(INFO_X + 390, top + 150);
-  ctx.lineTo(INFO_X, top + 150); ctx.closePath(); ctx.fill();
-  text(ctx, toBnDigits(v.serial), INFO_X + 24, top + 102, { family: f.display, weight: 800, max: 92, min: 60, w: 340, color: GREEN_DARK });
+  const c = CARD;
+  ctx.save();
+  ctx.shadowColor = "rgba(6,58,31,0.12)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath(); ctx.roundRect(c.x, c.y, c.w, c.h, R); ctx.fill();
+  ctx.restore();
+
+  // serial number: the first thing a polling agent asks for
+  let y = c.y + PAD + 4;
+  text(ctx, S.serial, INFO_X, y + 14, { family: f.body, weight: 600, max: 25, min: 20, w: 200, color: LABEL });
+  const gender = v.gender === "male" ? S.male : S.female;
+  ctx.font = `700 24px ${f.body}`;
+  const pw = ctx.measureText(gender).width + 32;
+  ctx.fillStyle = GOLD;
+  ctx.beginPath(); ctx.roundRect(INFO_X + INFO_W - pw, y, pw, 38, 19); ctx.fill();
+  text(ctx, gender, INFO_X + INFO_W - pw / 2, y + 20, { family: f.body, weight: 700, max: 24, min: 18, w: pw - 16, color: GREEN_DARK, align: "center" });
+  text(ctx, toBnDigits(v.serial), INFO_X, y + 86, { family: f.display, weight: 800, max: 96, min: 64, w: INFO_W, color: GREEN });
+  y += 140;
+  ctx.fillStyle = "#e6ece8"; ctx.fillRect(INFO_X, y, INFO_W, 2);
 
   const [y4, m2, d2] = v.dob.split("-");
   const fields: Field[] = [
-    { label: S.name, value: v.name, size: 54, min: 34, weight: 800, maxLines: 2, family: "display", color: GREEN_DARK },
-    { label: S.father, value: v.father, size: 38, min: 26, weight: 600, maxLines: 2, family: "body" },
-    { label: S.mother, value: v.mother, size: 38, min: 26, weight: 600, maxLines: 2, family: "body" },
-    { label: S.dob, value: toBnDigits(`${d2}/${m2}/${y4}`), size: 38, min: 28, weight: 700, maxLines: 1, family: "body" },
-    { label: S.voterNo, value: groupVoterNo(v.voterNo), size: 44, min: 30, weight: 800, maxLines: 1, family: "display", color: GREEN_DARK },
-    { label: S.wardArea, value: `${S.ward} ${toBnDigits(v.area.ward)} • ${v.area.name}`, size: 36, min: 26, weight: 600, maxLines: 2, family: "body" },
-    ...(v.centre ? [{ label: S.centre, value: v.centre, size: 34, min: 24, weight: 700, maxLines: 2, family: "body", color: GREEN_DARK } as Field] : []),
-    { label: S.address, value: v.address, size: 30, min: 24, weight: 500, maxLines: 3, family: "body" },
+    { label: S.name, value: v.name, size: 52, min: 34, weight: 800, maxLines: 2, family: "display", color: GREEN_DARK },
+    { label: S.father, value: v.father, size: 36, min: 26, weight: 600, maxLines: 2, family: "body" },
+    { label: S.mother, value: v.mother, size: 36, min: 26, weight: 600, maxLines: 2, family: "body" },
+    { label: S.dob, value: toBnDigits(`${d2}/${m2}/${y4}`), size: 36, min: 28, weight: 700, maxLines: 1, family: "body" },
+    { label: S.voterNo, value: groupVoterNo(v.voterNo), size: 42, min: 30, weight: 800, maxLines: 1, family: "display", color: GREEN_DARK },
+    { label: S.wardArea, value: `${S.ward} ${toBnDigits(v.area.ward)} • ${v.area.name}`, size: 34, min: 26, weight: 600, maxLines: 2, family: "body" },
+    ...(v.centre ? [{ label: S.centre, value: v.centre, size: 32, min: 24, weight: 700, maxLines: 2, family: "body", color: GREEN_DARK } as Field] : []),
+    { label: S.address, value: v.address, size: 28, min: 22, weight: 500, maxLines: 3, family: "body" },
   ];
 
-  // white card behind the details: they are the point of the picture
-  const cardTop = top + 168, cardBottom = FOOT_Y - 20;
-  ctx.save();
-  ctx.shadowColor = "rgba(6,58,31,0.16)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6;
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath(); ctx.roundRect(INFO_X - 20, cardTop, INFO_W + 34, cardBottom - cardTop, 26); ctx.fill();
-  ctx.restore();
-
-  // lay out once to measure, then spread the free space between the fields
-  const startY = cardTop + 20, endY = cardBottom - 18, labelH = 34;
+  // lay out, shrink while the card is too short, then spread the free space between the fields
+  const startY = y + 26, endY = c.y + c.h - PAD + 6, labelH = 32;
   const laid = fields.map((fd) => {
     const family = fd.family === "display" ? f.display : f.body;
-    const lines = fitWrapped(ctx, fd.value, family, fd.weight, fd.size, fd.min, INFO_W, fd.maxLines);
-    return { ...fd, family, ...lines };
+    return { ...fd, family, ...fitWrapped(ctx, fd.value, family, fd.weight, fd.size, fd.min, INFO_W, fd.maxLines) };
   });
-  // shrink the biggest texts a little while the column does not fit
-  const total = () => laid.reduce((s, l) => s + labelH + l.lines.length * l.lineH, 0) + 10 * (laid.length - 1);
+  const total = () => laid.reduce((s, l) => s + labelH + l.lines.length * l.lineH, 0) + 8 * (laid.length - 1);
   for (let guard = 0; total() > endY - startY && guard < 12; guard++) {
     for (const l of laid) {
       if (l.fontSize <= l.min) continue;
-      const r = fitWrapped(ctx, l.value, l.family, l.weight, l.fontSize - 2, l.min, INFO_W, l.maxLines);
-      Object.assign(l, r);
+      Object.assign(l, fitWrapped(ctx, l.value, l.family, l.weight, l.fontSize - 2, l.min, INFO_W, l.maxLines));
     }
   }
   const used = laid.reduce((s, l) => s + labelH + l.lines.length * l.lineH, 0);
-  const gap = Math.max(8, Math.min(30, (endY - startY - used) / Math.max(1, laid.length - 1)));
-  let y = startY;
+  const gap = Math.max(8, Math.min(26, (endY - startY - used) / Math.max(1, laid.length - 1)));
+  y = startY;
   for (const l of laid) {
-    // label with a small gold mark
-    ctx.fillStyle = GOLD_DEEP;
-    ctx.beginPath(); ctx.roundRect(INFO_X, y + 7, 8, 22, 4); ctx.fill();
-    text(ctx, l.label, INFO_X + 20, y + 18, { family: f.body, weight: 600, max: 25, min: 20, w: INFO_W - 20, color: LABEL });
+    text(ctx, l.label, INFO_X, y + 14, { family: f.body, weight: 600, max: 23, min: 18, w: INFO_W, color: LABEL });
     y += labelH;
     ctx.font = `${l.weight} ${l.fontSize}px ${l.family}`;
     ctx.fillStyle = l.color ?? INK; ctx.textAlign = "left";
@@ -243,18 +213,25 @@ function fitWrapped(ctx: Ctx, value: string, family: string, weight: number, max
 }
 
 function footer(ctx: Ctx, f: Fonts) {
-  const y = FOOT_Y, h = 168;
-  const g = ctx.createLinearGradient(0, y, W, y + h);
-  g.addColorStop(0, GREEN_DARK); g.addColorStop(0.6, GREEN); g.addColorStop(1, GREEN_DARK);
-  ctx.fillStyle = g; ctx.fillRect(0, y, W, h);
-  ctx.fillStyle = GOLD; ctx.fillRect(0, y, W, 6);
-  text(ctx, S.slogan1, W / 2, y + 62, { family: f.display, weight: 800, max: 70, min: 48, w: W - 100, color: GOLD, align: "center" });
-  text(ctx, S.slogan2, W / 2, y + 128, { family: f.display, weight: 700, max: 46, min: 32, w: W - 100, color: "#ffffff", align: "center" });
-  // bottom strip: source + site
-  ctx.fillStyle = "#041f11"; ctx.fillRect(0, y + h, W, H - y - h);
-  const mid = y + h + (H - y - h) / 2;
-  text(ctx, S.source, 40, mid, { family: f.body, weight: 600, max: 25, min: 18, w: 560, color: "rgba(255,255,255,0.82)" });
-  text(ctx, site.url.replace(/^https?:\/\//, ""), W - 40, mid, { family: f.body, weight: 600, max: 25, min: 18, w: 420, color: GOLD, align: "right" });
+  const y = FOOT_Y;
+  ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, y, W, H - y);
+  // one calm line: name in gold, the rest in white
+  const lead = S.sloganLead, rest = S.sloganRest;
+  let size = 46;
+  for (; size > 30; size -= 1) {
+    ctx.font = `700 ${size}px ${f.display}`;
+    if (ctx.measureText(lead + rest).width <= W - 2 * M) break;
+  }
+  ctx.font = `700 ${size}px ${f.display}`;
+  const lw = ctx.measureText(lead).width, tw = ctx.measureText(lead + rest).width;
+  const x0 = (W - tw) / 2, ly = y + 80;
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = GOLD; ctx.fillText(lead, x0, ly);
+  ctx.fillStyle = "#ffffff"; ctx.fillText(rest, x0 + lw, ly);
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, y + 148, W - 2 * M, 2);
+  const by = y + 186;
+  text(ctx, S.source, M, by, { family: f.body, weight: 500, max: 23, min: 18, w: 560, color: "rgba(255,255,255,0.7)" });
+  text(ctx, site.url.replace(/^https?:\/\//, ""), W - M, by, { family: f.body, weight: 600, max: 23, min: 18, w: 420, color: GOLD, align: "right" });
 }
 
 /** One line, shrunk (then cut) to fit `w`. `x` = left edge / centre / right edge by `align`. */
