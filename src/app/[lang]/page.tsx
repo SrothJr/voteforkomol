@@ -151,9 +151,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Link href={localePath(lang, "/slip")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
               <span className="flex size-14 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><IdCard className="size-7" aria-hidden /></span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 font-bold">{h.slipTitle}
-                  <span className="rounded-full bg-chip px-2 py-0.5 text-xs font-semibold text-muted">{h.soon}</span>
-                </span>
+                <span className="block font-bold">{h.slipTitle}</span>
                 <span className="block text-[15px] leading-snug text-muted">{h.slipDesc}</span>
               </span>
               <ChevronRight className="size-5 text-muted" aria-hidden />
