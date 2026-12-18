@@ -8,6 +8,7 @@ import { toBnDigits } from "@/lib/site";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { SEARCH_LIMITS, type SearchResponse, type VoterResult } from "./types";
 import { SlipPicture } from "./slip-picture";
+import { nameKey } from "./search-key";
 
 const input = "font-voter h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
 
@@ -42,6 +43,10 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
     e.preventDefault();
     setError(""); setFound(null); setPicked(null);
     if (!name.trim()) return setError(err("invalid"));
+    // same rule as the server (search key ≥ 2 letters), but says which field is too short
+    const short = (v: string) => [...nameKey(v)].length < SEARCH_LIMITS.minKey;
+    if (short(name)) return setError(err("too_short"));
+    if (father.trim() && short(father)) return setError(err("father_short"));
     const y = year.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
     if (y && (!/^\d{4}$/.test(y) || +y < 1900 || +y > 2015)) return setError(err("year"));
     setBusy(true);
