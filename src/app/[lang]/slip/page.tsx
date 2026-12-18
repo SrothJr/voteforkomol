@@ -19,10 +19,12 @@ export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
 
   return (
     <div className="space-y-3 p-3">
-      <section className="rounded-2xl bg-card p-5 text-center shadow-sm">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><IdCard className="size-8" aria-hidden /></span>
-        <h1 className="mt-3 font-display text-2xl font-extrabold">{t.title}</h1>
-        <p className="mt-2 text-muted">{t.body}</p>
+      <section className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[#8a6d00]"><IdCard className="size-6" aria-hidden /></span>
+        <div className="min-w-0">
+          <h1 className="font-display text-xl leading-tight font-extrabold">{t.title}</h1>
+          <p className="text-[14px] leading-snug text-muted">{t.body}</p>
+        </div>
       </section>
       <SlipSearch t={t} p={dict.photocard} lang={lang} />
       <section className="rounded-2xl bg-card p-4 shadow-sm">
