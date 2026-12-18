@@ -75,6 +75,9 @@ def parse_file(path, report):
     for no, glyphs in pages(path):
         ls = lines(glyphs)
         text = " | ".join(t for _, _, t in ls)
+        # A box never continues on the next page: without this the next page's header line
+        # (জেলা: … ভোটার এলাকার নাম: …) was glued onto the address of each page's last voter.
+        field = None
         if no == 1 or not ls:
             continue  # cover (same data as the page-3 header) / blank page
         if no == 3:  # header cells of one row arrive joined without spaces
@@ -108,6 +111,11 @@ def parse_file(path, report):
                 continue
             if rec is None:
                 continue  # page header
+            if re.match(rf"^[{BN}]+\.(\s|$)", t):
+                # empty box of a removed voter: "২২৩৭." or "২২৬. মাইগ্রেট হয়েছে" / "… কর্তন করা হয়েছে"
+                # (several in a row arrive as one line); not part of the previous voter's address
+                field = None
+                continue
             f = FIELD.match(t)
             if f:
                 field = f.group(1)
