@@ -9,14 +9,15 @@ import { TurnstileWidget } from "@/components/turnstile-widget";
 import { SEARCH_LIMITS, type SearchResponse, type VoterResult } from "./types";
 import { SlipPicture } from "./slip-picture";
 
-const input = "h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
+const input = "font-voter h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
 
 type T = Dictionary["slip"];
 
-/** Voter search (name + father's name, optional mother/ward/birth year/bari) → pick yourself → slip details. */
+/** Voter search (name; father's name, gender, mother, ward, birth year, bari optional) → pick yourself → slip picture. */
 export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; lang: "bn" | "en" }) {
   const [name, setName] = useState("");
   const [father, setFather] = useState("");
+  const [gender, setGender] = useState<"male" | "female" | null>(null);
   // optional details to narrow down namesakes
   const [showMore, setShowMore] = useState(false);
   const [mother, setMother] = useState("");
@@ -40,7 +41,7 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(""); setFound(null); setPicked(null);
-    if (!name.trim() || !father.trim()) return setError(err("invalid"));
+    if (!name.trim()) return setError(err("invalid"));
     const y = year.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
     if (y && (!/^\d{4}$/.test(y) || +y < 1900 || +y > 2015)) return setError(err("year"));
     setBusy(true);
@@ -53,7 +54,7 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: name.trim(), father: father.trim(), token: token.current,
+          name: name.trim(), father: father.trim() || undefined, gender: gender ?? undefined, token: token.current,
           mother: mother.trim() || undefined, ward: ward ?? undefined, year: y || undefined, bari: bari.trim() || undefined,
         }),
       });
@@ -104,10 +105,28 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
             placeholder={t.namePlaceholder} name="name" autoComplete="off" required />
         </label>
         <label className="block">
-          <span className="mb-1 block font-semibold">{t.fatherLabel}</span>
+          <span className="mb-1 flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{t.fatherLabel}</span>
+            <span className="text-[14px] text-muted">{t.fatherHint}</span>
+          </span>
           <input className={input} value={father} onChange={(e) => setFather(e.target.value)} maxLength={SEARCH_LIMITS.input}
-            placeholder={t.fatherPlaceholder} name="father" autoComplete="off" required />
+            placeholder={t.fatherPlaceholder} name="father" autoComplete="off" />
         </label>
+        <div role="group" aria-label={t.genderLabel}>
+          <span className="mb-1 flex items-baseline justify-between gap-2">
+            <span className="font-semibold">{t.genderLabel}</span>
+            <span className="text-[14px] text-muted">{t.optional}</span>
+          </span>
+          {/* segmented toggle: tap again to clear (= everyone) */}
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-chip p-1">
+            {(["male", "female"] as const).map((g) => (
+              <button key={g} type="button" aria-pressed={gender === g} onClick={() => setGender(gender === g ? null : g)} data-testid={`slip-gender-${g}`}
+                className={clsx("h-10 rounded-lg text-[16px] font-bold transition-colors", gender === g ? "bg-card text-brand shadow-sm" : "text-muted active:bg-chip-hover")}>
+                {g === "male" ? t.male : t.female}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="rounded-xl border border-line">
           <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} data-testid="slip-more-toggle"
             className="flex w-full items-center gap-2 px-3 py-3 text-left font-bold text-brand">
@@ -170,7 +189,7 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
                       .replace("{fields}", found.excluded.by.length ? found.excluded.by.map((r) => t.detailNames[r]).join(", ") : t.detailsTogether)}
                   </p>
                   <button type="button" onClick={() => {
-                    setMother(""); setWard(null); setYear(""); setBari(""); setFound(null);
+                    setMother(""); setWard(null); setYear(""); setBari(""); setGender(null); setFound(null);
                     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }} className="mt-3 flex h-11 w-full items-center justify-center rounded-lg bg-brand-soft font-bold text-brand active:opacity-80">
                     {t.clearDetails}
@@ -188,7 +207,7 @@ export function SlipSearch({ t, p, lang }: { t: T; p: Dictionary["photocard"]; l
               {found.results.map((v) => (
                 <button key={v.voterNo} type="button" onClick={() => setPicked(v)}
                   className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm active:bg-page">
-                  <span className="min-w-0 flex-1">
+                  <span className="min-w-0 flex-1 font-voter">
                     <span className="block text-[18px] font-bold">{v.name}</span>
                     <span className="block text-[15px] leading-snug text-muted">{t.father}: {v.father} · {t.mother}: {v.mother}</span>
                     <span className="block text-[15px] leading-snug text-muted">
@@ -236,7 +255,7 @@ function SlipDetails({ v, t, n }: { v: VoterResult; t: T; n: (v: string | number
         {rows.map(([k, val]) => (
           <div key={k} className="grid grid-cols-[7.5rem_1fr] gap-2 py-2">
             <dt className="text-[15px] text-white/75">{k}</dt>
-            <dd className="font-semibold leading-snug">{val}</dd>
+            <dd className="font-voter font-semibold leading-snug">{val}</dd>
           </div>
         ))}
       </dl>

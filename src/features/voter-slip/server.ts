@@ -11,8 +11,9 @@ const toAscii = (v: unknown) => (typeof v === "string" ? v.trim().replace(/[০-
 
 export const SearchInput = z.object({
   name: z.string().trim().min(1).max(SEARCH_LIMITS.input),
-  father: z.string().trim().min(1).max(SEARCH_LIMITS.input),
-  // optional, to narrow down
+  // optional, to narrow down (father's name helps most)
+  father: optionalText,
+  gender: z.enum(["male", "female"]).optional().or(z.literal("").transform(() => undefined)),
   mother: optionalText,
   ward: z.preprocess((v) => (v === "" || v === null ? undefined : toAscii(v)), z.coerce.number().int().min(1).max(9).optional()),
   year: z.preprocess((v) => (v === "" || v === null ? undefined : toAscii(v)), z.coerce.number().int().min(1900).max(2015).optional()),
@@ -24,17 +25,16 @@ export type SearchOutcome =
   | { ok: true; results: VoterResult[]; more: boolean; excluded: { count: number; by: Relaxed[] } }
   | { ok: false; error: "too_short" };
 
-type Hard = { ward?: number; year?: number };
+type Hard = { ward?: number; year?: number; gender?: "male" | "female" };
 
 /**
  * Candidates whose keys start with the typed keys (prefix range on the covering index). Ward and birth year
  * are applied in SQL so the SEARCH_LIMITS.scan cut-off never hides the right person behind namesakes.
  */
 async function candidates(db: Db, nk: string, fk: string, hard: Hard, scan: number = SEARCH_LIMITS.scan) {
-  const where: SQL[] = [
-    gte(voters.nameKey, nk), lt(voters.nameKey, nk + "\uffff"),
-    gte(voters.fatherKey, fk), lt(voters.fatherKey, fk + "\uffff"),
-  ];
+  const where: SQL[] = [gte(voters.nameKey, nk), lt(voters.nameKey, nk + "\uffff")];
+  if (fk) where.push(gte(voters.fatherKey, fk), lt(voters.fatherKey, fk + "\uffff"));
+  if (hard.gender) where.push(eq(voters.gender, hard.gender));
   if (hard.ward) where.push(eq(voterAreas.ward, hard.ward));
   if (hard.year) where.push(gte(voters.dob, `${hard.year}-01-01`), lt(voters.dob, `${hard.year + 1}-01-01`));
   return db.select({
@@ -99,17 +99,17 @@ function nameDistance(listed: string, typed: string): number {
 const allowedSlips = (key: string) => Math.max(1, Math.floor([...key].length / 4));
 
 /**
- * Name + father's name search, narrowed by optional mother, ward, birth year and bari name.
+ * Name search (father's name optional but recommended), narrowed by optional gender, mother, ward, birth year and bari name.
  *  1. names starting with the typed keys (spelling-tolerant keys, search-key.ts), then the first word of the name only;
  *  2. nobody → close spellings: same father, name 1–2 letters off (same first two letters; reads ≤ SEARCH_LIMITS.fuzzyScan rows);
  * Optional details are strict: a person must match all of them. People who match only name + father are counted
  * in `excluded` (not shown), so the page can say which detail ruled them out. Never logs or stores the input.
  */
 export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutcome> {
-  const nk = nameKey(f.name), fk = nameKey(f.father);
-  if ([...nk].length < SEARCH_LIMITS.minKey || [...fk].length < SEARCH_LIMITS.minKey) return { ok: false, error: "too_short" };
+  const nk = nameKey(f.name), fk = f.father ? nameKey(f.father) : "";
+  if ([...nk].length < SEARCH_LIMITS.minKey || (f.father && [...fk].length < SEARCH_LIMITS.minKey)) return { ok: false, error: "too_short" };
 
-  const hard: Hard = { ward: f.ward, year: f.year };
+  const hard: Hard = { ward: f.ward, year: f.year, gender: f.gender };
   const mk = f.mother ? nameKey(f.mother) : "";
   const bk = f.bari ? bariKey(f.bari) : "";
   const useBari = [...bk].length >= SEARCH_LIMITS.minKey;
@@ -118,7 +118,7 @@ export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutco
   let { rows, usedKey } = await byNames(db, f.name, nk, fk, hard);
   rows = rows.filter(soft);
   let fuzzy = false;
-  if (rows.length === 0 && [...nk].length >= 3) {
+  if (rows.length === 0 && fk && [...nk].length >= 3) { // without a father's name, near spellings would be too many
     const near = await candidates(db, [...nk].slice(0, 2).join(""), fk, hard, SEARCH_LIMITS.fuzzyScan);
     rows = near.filter((r) => nameDistance(r.nameKey, nk) <= allowedSlips(nk)).filter(soft);
     usedKey = nk;
@@ -127,21 +127,22 @@ export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutco
 
   // nobody: did the optional details rule people out? (count only — they are not shown)
   const excluded = { count: 0, by: [] as Relaxed[] };
-  const hasDetails = !!(hard.ward || hard.year || mk || useBari);
+  const hasDetails = !!(hard.ward || hard.year || hard.gender || mk || useBari);
   if (rows.length === 0 && hasDetails) {
     const plain = (await byNames(db, f.name, nk, fk, {})).rows;
     excluded.count = plain.length;
     if (plain.length) {
       if (hard.ward && !plain.some((r) => r.ward === hard.ward)) excluded.by.push("ward");
       if (hard.year && !plain.some((r) => r.dob.startsWith(`${hard.year}-`))) excluded.by.push("year");
+      if (hard.gender && !plain.some((r) => r.gender === hard.gender)) excluded.by.push("gender");
       if (mk && !plain.some((r) => motherMatches(r.mother, mk))) excluded.by.push("mother");
       if (useBari && !plain.some((r) => nameKey(r.address).includes(bk))) excluded.by.push("bari");
     }
   }
 
   const score = (r: Row) =>
-    (r.nameKey === usedKey ? 4 : 0) + (r.fatherKey === fk ? 2 : 0) - (fuzzy ? nameDistance(r.nameKey, nk) : 0)
-    - Math.abs(r.nameKey.length - usedKey.length) * 0.05 - Math.abs(r.fatherKey.length - fk.length) * 0.05;
+    (r.nameKey === usedKey ? 4 : 0) + (fk && r.fatherKey === fk ? 2 : 0) - (fuzzy ? nameDistance(r.nameKey, nk) : 0)
+    - Math.abs(r.nameKey.length - usedKey.length) * 0.05 - (fk ? Math.abs(r.fatherKey.length - fk.length) * 0.05 : 0);
   rows.sort((a, b) => score(b) - score(a));
 
   const results: VoterResult[] = rows.slice(0, SEARCH_LIMITS.results).map((r) => ({

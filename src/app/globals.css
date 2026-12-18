@@ -11,6 +11,21 @@
 }
 
 /* Facebook-like neutrals (familiar to users) + campaign green/gold/red. Light theme only. */
+/* Voter names and details (slip page): Noto Sans Bengali — the familiar Android shapes, clear ু/ূ under ন/র/শ/হ
+   (Hind's tight নু/রু read badly). Downloaded only where `font-voter` is used. Same files as the slip picture. */
+@font-face {
+  font-family: "VoterNoto";
+  src: url("/fonts/noto-bengali-medium.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "VoterNoto";
+  src: url("/fonts/noto-bengali-bold.woff2") format("woff2");
+  font-weight: 700 900;
+  font-display: swap;
+}
+
 @theme {
   --color-page: #f0f2f5;
   --color-card: #ffffff;
@@ -29,6 +44,7 @@
 
   --font-sans: "BnDigits", var(--font-hind), "Noto Sans Bengali", system-ui, sans-serif;
   --font-display: var(--font-baloo), var(--font-hind), system-ui, sans-serif;
+  --font-voter: "VoterNoto", var(--font-hind), system-ui, sans-serif;
 }
 
 html {

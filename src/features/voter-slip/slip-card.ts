@@ -26,6 +26,7 @@ const S = {
   voteDate: "২১ জানুয়ারি ২০২৭",
   voteDay: "বৃহস্পতিবার",
   serial: "ক্রমিক নং",
+  areaNo: "ভোটার এলাকা নং",
   male: "পুরুষ",
   female: "মহিলা",
   name: "নাম",
@@ -49,15 +50,33 @@ export type SlipInput = VoterResult & { centre?: string | null };
 /** "750289629528" → "৭৫০২ ৮৯৬২ ৯৫২৮" (easier to read out and check). */
 export const groupVoterNo = (n: string) => toBnDigits(n.replace(/(\d{4})(?=\d)/g, "$1 "));
 
+// Fonts chosen for this picture: Noto Sans Bengali (the Android system Bangla font, so its letter shapes are the
+// familiar ones; full ু/ূ hooks and correct conjuncts — Hind's tight নু/রু read badly) for the voter's details, and
+// Anek Bangla (modern, crisp) for headings and big numbers. Both self-hosted, loaded only when a slip is made.
+const FACES: [family: string, url: string, weight: string][] = [
+  ["SlipNoto", "/fonts/noto-bengali-medium.woff2", "400 600"],
+  ["SlipNoto", "/fonts/noto-bengali-bold.woff2", "700 900"],
+  ["SlipAnek", "/fonts/anek-bangla.woff2", "100 800"],
+];
+let facesLoaded: Promise<boolean> | null = null;
+function loadSlipFonts(): Promise<boolean> {
+  facesLoaded ??= Promise.all(FACES.map(([family, url, weight]) =>
+    new FontFace(family, `url(${url}) format("woff2")`, { weight }).load().then((face) => { document.fonts.add(face); }),
+  )).then(() => true, () => { facesLoaded = null; return false; }); // site fonts this time, retry next slip
+  return facesLoaded;
+}
+
 export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  const f = readFonts();
-  const [cutout] = await Promise.all([
+  const [cutout, own] = await Promise.all([
     loadImage("/img/komol-cutout-lg.webp").catch(() => loadImage("/img/komol-cutout.webp")).catch(() => null),
-    loadFonts(f, Object.values(S).join("") + v.name + v.father + v.mother + v.address + v.area.name),
+    loadSlipFonts(),
   ]);
+  const siteFonts = readFonts();
+  const f: Fonts = own ? { display: `"SlipAnek", "SlipNoto", ${siteFonts.display}`, body: `"SlipNoto", ${siteFonts.body}` } : siteFonts;
+  if (!own) await loadFonts(f, Object.values(S).join("") + v.name + v.father + v.mother + v.address + v.area.name);
   ctx.textBaseline = "middle";
   background(ctx);
   header(ctx, f);
@@ -155,7 +174,10 @@ function details(ctx: Ctx, f: Fonts, v: SlipInput) {
   ctx.fillStyle = GOLD;
   ctx.beginPath(); ctx.roundRect(INFO_X + INFO_W - pw, y, pw, 38, 19); ctx.fill();
   text(ctx, gender, INFO_X + INFO_W - pw / 2, y + 20, { family: f.body, weight: 700, max: 24, min: 18, w: pw - 16, color: GREEN_DARK, align: "center" });
-  text(ctx, toBnDigits(v.serial), INFO_X, y + 86, { family: f.display, weight: 800, max: 96, min: 64, w: INFO_W, color: GREEN });
+  text(ctx, toBnDigits(v.serial), INFO_X, y + 86, { family: f.display, weight: 800, max: 96, min: 64, w: INFO_W - 170, color: GREEN });
+  // voter area number: which list book the officer opens; the serial number finds the voter in it
+  text(ctx, S.areaNo, INFO_X + INFO_W, y + 70, { family: f.body, weight: 500, max: 21, min: 17, w: 170, color: LABEL, align: "right" });
+  text(ctx, toBnDigits(v.area.code), INFO_X + INFO_W, y + 104, { family: f.display, weight: 700, max: 38, min: 28, w: 170, color: GREEN_DARK, align: "right" });
   y += 140;
   ctx.fillStyle = "#e6ece8"; ctx.fillRect(INFO_X, y, INFO_W, 2);
 

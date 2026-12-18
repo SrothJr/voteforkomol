@@ -5,9 +5,9 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { SearchInput, searchVoters } from "@/features/voter-slip/server";
 
 /**
- * Voter search: POST {name, father, mother?, ward?, year?, bari?, token} → up to 5 voters (SearchResponse).
+ * Voter search: POST {name, father?, gender?, mother?, ward?, year?, bari?, token} → up to 5 voters (SearchResponse).
  * Guards: same origin, Turnstile on every search (stops scripted walking of the list), per-IP limit,
- * both names required, no listing endpoint. The typed names are never logged or stored.
+ * a name required, at most 5 results, no listing endpoint. The typed names are never logged or stored.
  */
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail("bad_origin", 403);

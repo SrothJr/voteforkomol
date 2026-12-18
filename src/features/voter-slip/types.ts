@@ -23,7 +23,7 @@ export type VoterResult = {
 };
 
 /** Optional details that ruled out everybody who matched by name + father's name. */
-export type Relaxed = "mother" | "ward" | "year" | "bari";
+export type Relaxed = "mother" | "ward" | "year" | "bari" | "gender";
 
 /** excluded: nobody matched all details, but `count` people match name + father's name (not shown); `by` = details none of them has. */
 export type SearchResponse = { results: VoterResult[]; more: boolean; excluded: { count: number; by: Relaxed[] } };
