@@ -128,7 +128,7 @@ const en: Dictionary = {
     title: "Voter slip",
     body: "Your slip with voter number, serial number and address",
     formTitle: "Search by name",
-    formHint: "Write your name as on your National ID (NID).",
+    formHint: "Enter your details as on your National ID (NID).",
     nameLabel: "Your name",
     namePlaceholder: "e.g. মোঃ আবুল কালাম",
     fatherLabel: "Father's name",
