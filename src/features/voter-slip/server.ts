@@ -22,9 +22,7 @@ export type SearchFields = z.infer<typeof SearchInput>;
 
 export type SearchOutcome =
   | { ok: true; results: VoterResult[]; more: boolean; excluded: { count: number; by: Relaxed[] } }
-  | { ok: false; error: "not_bangla" | "too_short" };
-
-const BANGLA_LETTER = /[\u0985-\u09B9\u09DC-\u09DF]/;
+  | { ok: false; error: "too_short" };
 
 type Hard = { ward?: number; year?: number };
 
@@ -85,9 +83,10 @@ function motherMatches(listed: string, typedKey: string): boolean {
   return distance(k, typedKey) <= Math.max(1, Math.floor([...typedKey].length / 4));
 }
 
-/** "তৈতয়া বাড়ী" → key of "তৈতয়া" (the word বাড়ি itself is in almost every address). */
+/** "তৈতয়া বাড়ী" / "Toitoya Bari" → key of the name only (the word বাড়ি itself is in almost every address). */
 function bariKey(bari: string): string {
-  return nameKey(bari.split(/\s+/).filter((w) => !/^বা[ড়র][িী]র?$|^বাড়ি?র?$/.test(w.normalize("NFC"))).join(" "));
+  const isBariWord = (w: string) => /^বা[ড়র][িী]র?$|^বাড়ি?র?$/.test(w.normalize("NFC")) || /^ba[rd]+[iy]e?r?$/i.test(w);
+  return nameKey(bari.split(/\s+/).filter((w) => !isBariWord(w)).join(" "));
 }
 
 /** Smallest edit distance between the typed key and the start of a listed key (typed may be shorter: "তানভীর" ↔ "তানবীর আলম"). */
@@ -107,8 +106,6 @@ const allowedSlips = (key: string) => Math.max(1, Math.floor([...key].length / 4
  * in `excluded` (not shown), so the page can say which detail ruled them out. Never logs or stores the input.
  */
 export async function searchVoters(db: Db, f: SearchFields): Promise<SearchOutcome> {
-  if (!BANGLA_LETTER.test(f.name) || !BANGLA_LETTER.test(f.father)) return { ok: false, error: "not_bangla" };
-  if ((f.mother && !BANGLA_LETTER.test(f.mother)) || (f.bari && !BANGLA_LETTER.test(f.bari))) return { ok: false, error: "not_bangla" };
   const nk = nameKey(f.name), fk = nameKey(f.father);
   if ([...nk].length < SEARCH_LIMITS.minKey || [...fk].length < SEARCH_LIMITS.minKey) return { ok: false, error: "too_short" };
 

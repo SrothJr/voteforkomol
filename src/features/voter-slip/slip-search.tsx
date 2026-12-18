@@ -11,7 +11,6 @@ import { SEARCH_LIMITS, type SearchResponse, type VoterResult } from "./types";
 const input = "h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
 
 type T = Dictionary["slip"];
-const BANGLA = /[\u0985-\u09B9\u09DC-\u09DF]/;
 
 /** Voter search (name + father's name, optional mother/ward/birth year/bari) → pick yourself → slip details. */
 export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
@@ -41,8 +40,6 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
     e.preventDefault();
     setError(""); setFound(null); setPicked(null);
     if (!name.trim() || !father.trim()) return setError(err("invalid"));
-    if (!BANGLA.test(name) || !BANGLA.test(father)) return setError(err("not_bangla")); // the API checks this too
-    if ((mother.trim() && !BANGLA.test(mother)) || (bari.trim() && !BANGLA.test(bari))) return setError(err("not_bangla"));
     const y = year.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
     if (y && (!/^\d{4}$/.test(y) || +y < 1900 || +y > 2015)) return setError(err("year"));
     setBusy(true);

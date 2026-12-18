@@ -128,7 +128,7 @@ const en: Dictionary = {
     title: "Voter slip",
     body: "Search with your name and your father's name to get your voter slip with voter number, serial number and address.",
     formTitle: "Find your details",
-    formHint: "Type in Bangla, as written in the voter list. Small spelling differences are fine.",
+    formHint: "Type in Bangla or English letters (e.g. Abul Kalam). Small spelling differences are fine.",
     nameLabel: "Your name",
     namePlaceholder: "e.g. মোঃ আবুল কালাম",
     fatherLabel: "Father's name",
@@ -178,8 +178,7 @@ const en: Dictionary = {
     searchAgain: "Search again",
     errors: {
       invalid: "Type both your name and your father's name.",
-      not_bangla: "Please type the names in Bangla.",
-      too_short: "Please type a bit more of the name.",
+      too_short: "Please type a bit more of the name (Bangla or English letters).",
       year: "Type the birth year with 4 digits, e.g. 1985.",
       captcha: "The security check hasn't finished. Wait a few seconds and tap again.",
       rate_limited: "Too many searches. Please try again a little later.",
