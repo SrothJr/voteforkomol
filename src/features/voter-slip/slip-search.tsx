@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, RotateCcw, Search } from "lucide-react";
+import { ChevronDown, ChevronRight, RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import clsx from "clsx";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
 import { toBnDigits } from "@/lib/site";
 import { TurnstileWidget } from "@/components/turnstile-widget";
@@ -12,10 +13,17 @@ const input = "h-12 w-full rounded-xl border border-line bg-page px-3 text-[17px
 type T = Dictionary["slip"];
 const BANGLA = /[\u0985-\u09B9\u09DC-\u09DF]/;
 
-/** Voter search (name + father's name) → pick yourself → slip details. */
+/** Voter search (name + father's name, optional mother/ward/birth year/bari) → pick yourself → slip details. */
 export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [name, setName] = useState("");
   const [father, setFather] = useState("");
+  // optional details to narrow down namesakes
+  const [showMore, setShowMore] = useState(false);
+  const [mother, setMother] = useState("");
+  const [ward, setWard] = useState<number | null>(null);
+  const [year, setYear] = useState("");
+  const [bari, setBari] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
   const token = useRef<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const [armed, setArmed] = useState(false); // load the spam check only once the visitor starts typing
@@ -34,6 +42,9 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
     setError(""); setFound(null); setPicked(null);
     if (!name.trim() || !father.trim()) return setError(err("invalid"));
     if (!BANGLA.test(name) || !BANGLA.test(father)) return setError(err("not_bangla")); // the API checks this too
+    if ((mother.trim() && !BANGLA.test(mother)) || (bari.trim() && !BANGLA.test(bari))) return setError(err("not_bangla"));
+    const y = year.trim().replace(/[০-৯]/g, (d) => String("০১২৩৪৫৬৭৮৯".indexOf(d)));
+    if (y && (!/^\d{4}$/.test(y) || +y < 1900 || +y > 2015)) return setError(err("year"));
     setBusy(true);
     setArmed(true);
     // the background spam check can take a while on a slow phone
@@ -43,11 +54,15 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
       const res = await fetch("/api/voters/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), father: father.trim(), token: token.current }),
+        body: JSON.stringify({
+          name: name.trim(), father: father.trim(), token: token.current,
+          mother: mother.trim() || undefined, ward: ward ?? undefined, year: y || undefined, bari: bari.trim() || undefined,
+        }),
       });
       const data = (await res.json().catch(() => ({}))) as Partial<SearchResponse> & { error?: string };
       if (!res.ok || !data.results) throw new Error(data.error ?? "generic");
-      setFound({ results: data.results, more: !!data.more });
+      setFound({ results: data.results, more: !!data.more, relaxed: data.relaxed ?? [] });
+      if (data.more) setShowMore(true);
       if (data.results.length === 1) setPicked(data.results[0]);
     } catch (x) {
       setError(err(x instanceof Error ? x.message : "network"));
@@ -77,7 +92,7 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={submit} onFocus={() => setArmed(true)} className="space-y-4 rounded-2xl bg-card p-4 shadow-sm" aria-label={t.formTitle} data-testid="slip-form">
+      <form ref={formRef} onSubmit={submit} onFocus={() => setArmed(true)} className="space-y-4 rounded-2xl bg-card p-4 shadow-sm" aria-label={t.formTitle} data-testid="slip-form">
         <div>
           <h2 className="text-[19px] font-bold">{t.formTitle}</h2>
           <p className="mt-1 text-[15px] leading-snug text-muted">{t.formHint}</p>
@@ -92,6 +107,47 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
           <input className={input} value={father} onChange={(e) => setFather(e.target.value)} maxLength={SEARCH_LIMITS.input}
             placeholder={t.fatherPlaceholder} name="father" autoComplete="off" required />
         </label>
+        <div className="rounded-xl border border-line">
+          <button type="button" onClick={() => setShowMore((v) => !v)} aria-expanded={showMore} data-testid="slip-more-toggle"
+            className="flex w-full items-center gap-2 px-3 py-3 text-left font-bold text-brand">
+            <SlidersHorizontal className="size-5 shrink-0" aria-hidden />
+            <span className="flex-1">{t.moreToggle}</span>
+            <ChevronDown className={clsx("size-5 shrink-0 transition-transform", showMore && "rotate-180")} aria-hidden />
+          </button>
+          {showMore && (
+            <div className="space-y-4 border-t border-line p-3">
+              <p className="text-[15px] leading-snug text-muted">{t.moreHint}</p>
+              <label className="block">
+                <span className="mb-1 block font-semibold">{t.motherLabel}</span>
+                <input className={input} value={mother} onChange={(e) => setMother(e.target.value)} maxLength={SEARCH_LIMITS.input}
+                  placeholder={t.motherPlaceholder} name="mother" autoComplete="off" />
+              </label>
+              <div>
+                <span className="mb-1 block font-semibold">{t.wardLabel}</span>
+                <div className="grid grid-cols-9 gap-1">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((w) => (
+                    <button key={w} type="button" onClick={() => setWard(ward === w ? null : w)} aria-pressed={ward === w} data-testid={`slip-ward-${w}`}
+                      className={clsx("h-11 rounded-lg text-[17px] font-bold", ward === w ? "bg-brand text-white" : "bg-chip active:bg-chip-hover")}>
+                      {n(w)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="mb-1 block font-semibold">{t.yearLabel}</span>
+                  <input className={input} value={year} onChange={(e) => setYear(e.target.value)} maxLength={4} inputMode="numeric"
+                    placeholder={t.yearPlaceholder} name="year" autoComplete="off" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block font-semibold">{t.bariLabel}</span>
+                  <input className={input} value={bari} onChange={(e) => setBari(e.target.value)} maxLength={SEARCH_LIMITS.input}
+                    placeholder={t.bariPlaceholder} name="bari" autoComplete="off" />
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
         {armed && <TurnstileWidget onToken={(v) => { token.current = v; }} lang={lang} resetKey={resetKey} />}
         {error && <p role="alert" data-testid="slip-error" className="rounded-lg bg-red-50 p-3 font-semibold text-red-700">{error}</p>}
         <button type="submit" disabled={busy}
@@ -111,6 +167,11 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
             </div>
           ) : (
             <>
+              {found.relaxed.length > 0 && (
+                <p className="rounded-xl bg-gold-soft p-3 text-[15px] font-semibold text-[#6b5500]" data-testid="slip-relaxed">
+                  {t.relaxed.replace("{fields}", found.relaxed.map((r) => t.relaxedNames[r]).join(", "))}
+                </p>
+              )}
               <p className="px-1 font-semibold text-muted">{t.pickYou}</p>
               {found.results.map((v) => (
                 <button key={v.voterNo} type="button" onClick={() => setPicked(v)}
@@ -125,7 +186,15 @@ export function SlipSearch({ t, lang }: { t: T; lang: "bn" | "en" }) {
                   <ChevronRight className="size-6 shrink-0 text-muted" aria-hidden />
                 </button>
               ))}
-              {found.more && <p className="rounded-xl bg-gold-soft p-3 text-[15px] font-semibold text-[#6b5500]">{t.more}</p>}
+              {found.more && (
+                <div className="rounded-xl bg-gold-soft p-3 text-[15px] font-semibold text-[#6b5500]">
+                  <p>{t.more}</p>
+                  <button type="button" onClick={() => { setShowMore(true); formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                    className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-card font-bold text-brand active:opacity-80">
+                    <SlidersHorizontal className="size-5" aria-hidden /> {t.narrowDown}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </section>

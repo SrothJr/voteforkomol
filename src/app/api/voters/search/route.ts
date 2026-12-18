@@ -5,7 +5,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { SearchInput, searchVoters } from "@/features/voter-slip/server";
 
 /**
- * Voter search: POST {name, father, token} → up to 5 voters (SearchResponse).
+ * Voter search: POST {name, father, mother?, ward?, year?, bari?, token} → up to 5 voters (SearchResponse).
  * Guards: same origin, Turnstile on every search (stops scripted walking of the list), per-IP limit,
  * both names required, no listing endpoint. The typed names are never logged or stored.
  */
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const rl = await rateLimit(db, "voter-search", await hashIp(ip), 40, 600);
   if (!rl.ok) return fail("rate_limited", 429, { "Retry-After": String(rl.retryAfter) });
 
-  const out = await searchVoters(db, parsed.data.name, parsed.data.father);
+  const out = await searchVoters(db, parsed.data);
   if (!out.ok) return fail(out.error, 400);
-  return json({ results: out.results, more: out.more });
+  return json({ results: out.results, more: out.more, relaxed: out.relaxed });
 }

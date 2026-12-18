@@ -21,4 +21,7 @@ export type VoterResult = {
   area: { code: string; name: string; ward: number };
 };
 
-export type SearchResponse = { results: VoterResult[]; more: boolean };
+/** Optional details that matched nobody and were ignored (results come from name + father's name only). */
+export type Relaxed = "mother" | "ward" | "year" | "bari";
+
+export type SearchResponse = { results: VoterResult[]; more: boolean; relaxed: Relaxed[] };
