@@ -101,6 +101,40 @@ export const usageDaily = sqliteTable("usage_daily", {
   count: integer("count").notNull(),
 }, (t) => [primaryKey({ columns: [t.day, t.event] })]);
 
+/**
+ * Voter areas (ভোটার এলাকা) of Rajganj union, from the headers of the EC voter list (চূড়ান্ত, 9/12/2026).
+ * Loaded by scripts/import-voters (never from the site). Polling centres get added when the list arrives.
+ */
+export const voterAreas = sqliteTable("voter_areas", {
+  code: text("code").primaryKey(), // "0289" (EC voter area number)
+  name: text("name").notNull(), // as printed, e.g. "দক্ষিণ কেশব পুর"
+  ward: integer("ward").notNull(), // 1–9
+  maleCount: integer("male_count").notNull(),
+  femaleCount: integer("female_count").notNull(),
+  postOffice: text("post_office"),
+  postCode: text("post_code"),
+});
+
+/**
+ * Voters from the EC "ছবি ছাড়া" voter list — personal data: only reachable through the rate-limited
+ * name + father's name search, never listed. voter_no is the rowid (no extra index → fewer D1 row writes).
+ * Text is exactly as printed in the list (including its spelling mistakes); *_key = nameKey() of it.
+ */
+export const voters = sqliteTable("voters", {
+  voterNo: integer("voter_no").primaryKey(), // 12 digits, e.g. 750289629528
+  areaCode: text("area_code").notNull().references(() => voterAreas.code),
+  gender: text("gender", { enum: ["male", "female"] }).notNull(),
+  serial: integer("serial").notNull(), // ক্রমিক নং within the area's male/female list
+  name: text("name").notNull(),
+  father: text("father").notNull(),
+  mother: text("mother").notNull(),
+  occupation: text("occupation").notNull(),
+  dob: text("dob").notNull(), // YYYY-MM-DD
+  address: text("address").notNull(),
+  nameKey: text("name_key").notNull(),
+  fatherKey: text("father_key").notNull(),
+}, (t) => [index("voters_search_idx").on(t.nameKey, t.fatherKey)]);
+
 export type Staff = typeof staff.$inferSelect;
 export type SupporterPost = typeof supporterPosts.$inferSelect;
 export type KomolPost = typeof komolPosts.$inferSelect;
