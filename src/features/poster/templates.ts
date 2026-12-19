@@ -52,11 +52,18 @@ const modern: PosterTemplate[] = [
       nameColor: "#f5d77e", roleColor: "#ffffff", font: "noto" },
   },
   {
-    id: "n5", width: 1080, height: 1350, // white card with photo window
-    slot: { cx: 330, eyeY: 500, faceW: 250, fadeFrom: 860, fadeTo: 900 },
-    glow: [{ color: white(0.9), blur: 4 }, { color: dark(0.4), blur: 34, dy: 14 }],
-    tag: { x: 110, y: 800, w: 410, h: 92, radius: 46, fill: "#ffffff", shadow: true,
-      nameColor: "#0b5a32", roleColor: "#d32f2f", font: "noto" },
+    id: "n5", width: 1080, height: 1350, // two photo windows side by side, supporter on the right
+    slot: { cx: 786, eyeY: 455, faceW: 245, fadeFrom: 905, fadeTo: 940 },
+    glow: [{ color: "rgba(0,30,12,0.35)", blur: 30, dy: 14 }],
+    tag: { x: 576, y: 828, w: 420, h: 88, radius: 14, fill: "#ffffff", leftBar: { color: "#c8162b", width: 12 }, shadow: true,
+      nameColor: "#0a5c33", roleColor: "#c8162b", font: "noto" },
+  },
+  {
+    id: "n3", width: 1080, height: 1350, // big headline on top, supporter front right
+    slot: { cx: 790, eyeY: 760, faceW: 265, fadeFrom: 1150, fadeTo: 1240 },
+    glow: [{ color: white(0.9), blur: 4 }, { color: dark(0.45), blur: 34, dy: 14 }],
+    tag: { x: 600, y: 1120, w: 420, h: 94, radius: 16, fill: "#ffffff", leftBar: { color: "#ffd34d", width: 12 }, shadow: true,
+      nameColor: "#0a5c33", roleColor: "#9a6b00", font: "noto" },
   },
   {
     id: "n2", width: 1080, height: 1350, // cream editorial, green arch
@@ -64,13 +71,6 @@ const modern: PosterTemplate[] = [
     glow: [{ color: white(0.95), blur: 4 }, { color: "rgba(0,30,10,0.45)", blur: 32, dy: 12 }],
     tag: { x: 70, y: 900, w: 420, h: 92, radius: 14, fill: "#fffaf0", leftBar: { color: "#c8162b", width: 12 }, shadow: true,
       nameColor: "#0b4d2a", roleColor: "#8a5a1a", font: "noto" },
-  },
-  {
-    id: "n3", width: 1080, height: 1350, // bold green/red blocks, date sticker
-    slot: { cx: 300, eyeY: 520, faceW: 258, fadeFrom: 830, fadeTo: 930 },
-    glow: [{ color: "#fff", blur: 5 }, { color: white(0.6), blur: 22 }, { color: dark(0.4), blur: 32, dy: 14 }],
-    tag: { x: 46, y: 770, w: 420, h: 94, rotate: -3, radius: 47, fill: "#ffffff", border: { color: "#ffd60a", width: 5 }, shadow: true,
-      nameColor: "#0a6b35", roleColor: "#c3141f", font: "noto" },
   },
   {
     id: "n6", width: 1080, height: 1350, // sunrise over the fields
