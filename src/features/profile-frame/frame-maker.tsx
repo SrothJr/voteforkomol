@@ -14,7 +14,7 @@ import { useShareUi } from "@/components/share-image-ui";
 import { installGuide } from "@/features/install/install-prompt";
 import { MovePad } from "@/features/poster/move-pad";
 import { loadSource } from "@/features/poster/vision";
-import { clampView, drawFrame, frameAsset, frameIds, makeBackdrop, SIZE, startView, type FrameId, type View } from "./frames";
+import { clampView, defaultFrame, drawFrame, frameAsset, frameRows, holeOf, makeBackdrop, SIZE, startView, type FrameId, type View } from "./frames";
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 function cachedImage(src: string) {
@@ -41,7 +41,7 @@ type Photo = { src: HTMLCanvasElement; backdrop: HTMLCanvasElement };
 export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictionary["poster"]; lang: "bn" | "en" }) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [view, setView] = useState<View>({ zoom: 1, dx: 0, dy: 0 });
-  const [frame, setFrame] = useState<FrameId>(frameIds[0]);
+  const [frame, setFrame] = useState<FrameId>(defaultFrame);
   const [busy, setBusy] = useState(false);
   /** Finished picture in the "put it on Facebook" sheet. hold = it must be saved with a long press. */
   const [result, setResult] = useState<{ url: string; hold: boolean; inApp: boolean } | null>(null);
@@ -52,7 +52,7 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
   useEffect(() => {
     let cancelled = false;
     Promise.all([cachedImage(frameAsset(frame)), cachedImage("/img/silhouette.svg")]).then(([img, sil]) => {
-      if (!cancelled && canvasRef.current) drawFrame(canvasRef.current, img, photo && { ...photo, view }, sil);
+      if (!cancelled && canvasRef.current) drawFrame(canvasRef.current, img, photo && { ...photo, view, hole: holeOf(frame) }, sil);
     }).catch((err) => { console.error(err); });
     return () => { cancelled = true; };
   }, [frame, photo, view]);
@@ -65,7 +65,7 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
     try {
       const src = await loadSource(file, 2400);
       setPhoto({ src, backdrop: makeBackdrop(src) });
-      setView(startView(src));
+      setView(startView(src, holeOf(frame)));
     } catch (err) {
       console.error(err);
       alert(p.error);
@@ -74,7 +74,15 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
     }
   }
 
-  const change = (fn: (v: View) => View) => { if (photo) setView((v) => clampView(photo.src, fn(v))); };
+  const change = (fn: (v: View) => View) => { if (photo) setView((v) => clampView(photo.src, fn(v), holeOf(frame))); };
+  /** Set 1 shows the photo in a smaller hole: keep the same part of the face in view when switching sets. */
+  function pickFrame(id: FrameId) {
+    if (photo && holeOf(id) !== holeOf(frame)) {
+      const k = holeOf(id) / holeOf(frame);
+      setView((v) => clampView(photo.src, { ...v, dx: v.dx * k, dy: v.dy * k }, holeOf(id)));
+    }
+    setFrame(id);
+  }
 
   // --- drag & pinch on the preview ---
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -175,7 +183,7 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
             <div className="mt-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[16px] font-bold">{p.adjust}</h3>
-                <button type="button" onClick={() => setView(startView(photo.src))}
+                <button type="button" onClick={() => setView(startView(photo.src, holeOf(frame)))}
                   className="flex shrink-0 items-center gap-1 rounded-full bg-chip px-3 py-1.5 text-[14px] font-semibold active:bg-chip-hover">
                   <RotateCcw className="size-4" aria-hidden /> {p.reset}
                 </button>
@@ -192,14 +200,18 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
         {/* 2 — frame */}
         <section className="rounded-2xl bg-card p-4 shadow-sm">
           <h2 className="mb-3 flex items-center gap-2 text-[17px] font-bold">{step(2, !!photo)} {t.choose}</h2>
-          <div className="grid grid-cols-4 gap-3">
-            {frameIds.map((id, i) => (
-              <button key={id} type="button" onClick={() => setFrame(id)} aria-pressed={id === frame} aria-label={`${t.frameName} ${num(i + 1)}`}
-                className={clsx("relative aspect-square rounded-full transition", id === frame ? "ring-3 ring-brand ring-offset-2" : "ring-1 ring-line")}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={frameAsset(id, true)} alt="" width={90} height={90} className="block size-full rounded-full bg-chip object-cover" />
-                {id === frame && <CircleCheck className="absolute -top-1 -right-1 size-6 rounded-full bg-white text-brand" aria-hidden />}
-              </button>
+          <div className="space-y-3">
+            {frameRows.map((row, r) => (
+              <div key={r} className="grid grid-cols-4 gap-3">
+                {row.map((id, i) => (
+                  <button key={id} type="button" onClick={() => pickFrame(id)} aria-pressed={id === frame} aria-label={`${t.frameName} ${num(r * 4 + i + 1)}`}
+                    className={clsx("relative aspect-square rounded-full transition", id === frame ? "ring-3 ring-brand ring-offset-2" : "ring-1 ring-line")}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={frameAsset(id, true)} alt="" width={90} height={90} className="block size-full rounded-full bg-chip object-cover" />
+                    {id === frame && <CircleCheck className="absolute -top-1 -right-1 size-6 rounded-full bg-white text-brand" aria-hidden />}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
         </section>

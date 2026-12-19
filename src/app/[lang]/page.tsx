@@ -130,7 +130,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </li>
           <li>
             <Link href={localePath(lang, "/poster/frame")} prefetch={false} className="flex items-center gap-3 px-4 py-3 active:bg-page">
-              <Image src="/frames/f1-thumb.webp" alt="" width={56} height={56} className="size-14 rounded-full bg-chip object-cover" />
+              <Image src="/frames/f5-thumb.webp" alt="" width={56} height={56} className="size-14 rounded-full bg-chip object-cover" />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{h.frameTitle}</span>
                 <span className="block text-[15px] leading-snug text-muted">{h.frameDesc}</span>
