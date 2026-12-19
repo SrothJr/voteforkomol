@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Crop, Check, CircleCheck, Download, Hand, Loader2, RotateCcw, Share2, ShieldCheck, Sun, SunDim, TriangleAlert } from "lucide-react";
 import clsx from "clsx";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { templates, templateAsset, type PosterTemplate } from "./templates";
+import { templates, templateRows, templateAsset, type PosterTemplate } from "./templates";
 import { composePoster, defaultAdjust, type Adjust, type Fonts, type Layers } from "./compose";
 import { loadSource, preparePhoto, warmUp, type PreparedPhoto } from "./vision";
 import { MovePad } from "./move-pad";
@@ -48,6 +48,18 @@ function readFonts(): Fonts {
   };
 }
 
+/** Noto Sans Bengali for the name tag of the newer designs (self-hosted, same files as the voter slip). */
+let notoLoaded: Promise<string | undefined> | null = null;
+function loadNoto() {
+  notoLoaded ??= Promise.all([
+    ["/fonts/noto-bengali-medium.woff2", "400 600"],
+    ["/fonts/noto-bengali-bold.woff2", "700 900"],
+  ].map(([url, weight]) => new FontFace("PosterNoto", `url(${url}) format("woff2")`, { weight }).load()
+    .then((face) => { document.fonts.add(face); }),
+  )).then(() => "PosterNoto", () => { notoLoaded = null; return undefined; }); // site fonts this time, retry later
+  return notoLoaded;
+}
+
 export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
   const [status, setStatus] = useState<Status>("idle");
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
@@ -70,7 +82,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
 
   useEffect(() => {
     warmUp();
-    templates.forEach((x) => void loadLayers(x.id));
+    void loadLayers(templates[0].id); // others load when picked (12 designs × 2 layers is too much to fetch up front)
   }, []);
 
   // Redraw whenever anything changes.
@@ -78,6 +90,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
     let cancelled = false;
     (async () => {
       const fonts = (fontsRef.current ??= readFonts());
+      if (tpl.tag.font === "noto" && !fonts.noto) fonts.noto = await loadNoto();
       await Promise.all([
         document.fonts.load(`800 40px ${fonts.display}`),
         document.fonts.load(`700 26px ${fonts.body}`),
@@ -284,17 +297,25 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         {/* 2 — design */}
         <section className="rounded-2xl bg-card py-4 shadow-sm">
           <h2 className="mb-3 flex items-center gap-2 px-4 text-[17px] font-bold">{step(2, hasPhoto)} {t.chooseDesign}</h2>
-          <div className="flex snap-x gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-            {templates.map((x) => (
-              <button key={x.id} type="button" onClick={() => setTplId(x.id)} aria-pressed={x.id === tplId}
-                className={clsx("relative shrink-0 snap-start overflow-hidden rounded-xl transition",
-                  x.id === tplId ? "ring-3 ring-brand ring-offset-2" : "ring-1 ring-line")}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={templateAsset(x.id, "thumb")} alt="" width={76} height={95}
-                  className="block h-[95px] w-[76px] object-cover" loading="lazy" />
-                {x.id === tplId && <CircleCheck className="absolute top-1 right-1 size-5 rounded-full bg-white text-brand" aria-hidden />}
-              </button>
-            ))}
+          {/* two rows that scroll together: newer designs on top, each row best first */}
+          <div className="overflow-x-auto px-4 py-1.5 [scrollbar-width:none]">
+            <div className="flex w-max flex-col gap-2.5">
+              {templateRows.map((row, i) => (
+                <div key={i} className="flex gap-2.5">
+                  {row.map((x) => (
+                    <button key={x.id} type="button" onClick={() => setTplId(x.id)} onPointerDown={() => void loadLayers(x.id)}
+                      aria-pressed={x.id === tplId}
+                      className={clsx("relative shrink-0 overflow-hidden rounded-xl transition",
+                        x.id === tplId ? "ring-3 ring-brand ring-offset-2" : "ring-1 ring-line")}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={templateAsset(x.id, "thumb")} alt="" width={76} height={95}
+                        className="block h-[95px] w-[76px] object-cover" loading="lazy" />
+                      {x.id === tplId && <CircleCheck className="absolute top-1 right-1 size-5 rounded-full bg-white text-brand" aria-hidden />}
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 

@@ -7,7 +7,8 @@ export type Adjust = { dx: number; dy: number; zoom: number; bright: number };
 export const defaultAdjust: Adjust = { dx: 0, dy: 0, zoom: 1, bright: 1 };
 
 export type Layers = { below: HTMLImageElement; above: HTMLImageElement };
-export type Fonts = { display: string; body: string };
+/** display/body: site fonts (Baloo, Hind); noto: Noto Sans Bengali for tags with font "noto" (falls back to display/body). */
+export type Fonts = { display: string; body: string; noto?: string };
 
 /** Where the cutout goes on the poster, before user adjustments. */
 export function basePlacement(t: PosterTemplate, p: PreparedPhoto) {
@@ -76,13 +77,16 @@ function drawTag(ctx: CanvasRenderingContext2D, tag: TagSpec, name: string, role
   const cx = padL + (w - padL - padR) / 2, maxW = w - padL - padR;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  const noto = tag.font === "noto" && fonts.noto;
+  const nameFont = noto ? [700, fonts.noto!] as const : [800, fonts.display] as const;
+  const roleFont = noto ? [500, fonts.noto!] as const : [700, fonts.body] as const;
   if (name) {
-    fitFont(ctx, name, 800, fonts.display, tag.nameSize ?? 40, maxW);
+    fitFont(ctx, name, nameFont[0], nameFont[1], tag.nameSize ?? 40, maxW);
     ctx.fillStyle = tag.nameColor; ctx.fillText(name, cx, h * 0.39);
-    fitFont(ctx, role, 700, fonts.body, tag.roleSize ?? 26, maxW);
+    fitFont(ctx, role, roleFont[0], roleFont[1], tag.roleSize ?? 26, maxW);
     ctx.fillStyle = tag.roleColor; ctx.fillText(role, cx, h * 0.75);
   } else {
-    fitFont(ctx, role, 700, fonts.body, tag.roleSoloSize ?? 36, maxW);
+    fitFont(ctx, role, 700, roleFont[1], tag.roleSoloSize ?? 36, maxW);
     ctx.fillStyle = tag.roleColor; ctx.fillText(role, cx, h * 0.54);
   }
   ctx.restore();

@@ -19,6 +19,8 @@ export type TagSpec = {
   nameColor: string;
   roleColor: string;
   nameSize?: number; roleSize?: number; roleSoloSize?: number;
+  /** "noto": Noto Sans Bengali for the tag text (second set); default: Baloo + Hind like the first set. */
+  font?: "noto";
 };
 
 export type PosterTemplate = {
@@ -33,7 +35,53 @@ export type PosterTemplate = {
 const white = (a: number) => `rgba(255,255,255,${a})`;
 const dark = (a: number) => `rgba(0,0,0,${a})`;
 
-export const templates: PosterTemplate[] = [
+/** Second set (n1–n6, 2026-12): Noto Sans/Serif Bengali, Anek, Google Sans; ordered best first. */
+const modern: PosterTemplate[] = [
+  {
+    id: "n1", width: 1080, height: 1350, // emerald, shirt photo, gold halo
+    slot: { cx: 300, eyeY: 520, faceW: 262, fadeFrom: 860, fadeTo: 970 },
+    glow: [{ color: white(0.9), blur: 4 }, { color: dark(0.5), blur: 36, dy: 14 }],
+    tag: { x: 52, y: 858, w: 430, h: 96, radius: 18, fill: "#ffffff", leftBar: { color: "#f0c040", width: 12 }, shadow: true,
+      nameColor: "#0a4d2a", roleColor: "#8a6a10", font: "noto" },
+  },
+  {
+    id: "n4", width: 1080, height: 1350, // night, gold spotlight, shirt photo
+    slot: { cx: 300, eyeY: 555, faceW: 255, fadeFrom: 870, fadeTo: 990 },
+    glow: [{ color: "rgba(255,220,130,0.95)", blur: 4 }, { color: "rgba(255,200,90,0.35)", blur: 26 }],
+    tag: { x: 52, y: 890, w: 420, h: 94, radius: 12, fill: "rgba(6,24,16,0.88)", border: { color: "#e6c46e", width: 2 },
+      nameColor: "#f5d77e", roleColor: "#ffffff", font: "noto" },
+  },
+  {
+    id: "n5", width: 1080, height: 1350, // white card with photo window
+    slot: { cx: 330, eyeY: 500, faceW: 250, fadeFrom: 860, fadeTo: 900 },
+    glow: [{ color: white(0.9), blur: 4 }, { color: dark(0.4), blur: 34, dy: 14 }],
+    tag: { x: 110, y: 800, w: 410, h: 92, radius: 46, fill: "#ffffff", shadow: true,
+      nameColor: "#0b5a32", roleColor: "#d32f2f", font: "noto" },
+  },
+  {
+    id: "n2", width: 1080, height: 1350, // cream editorial, green arch
+    slot: { cx: 320, eyeY: 610, faceW: 252, fadeFrom: 930, fadeTo: 1010 },
+    glow: [{ color: white(0.95), blur: 4 }, { color: "rgba(0,30,10,0.45)", blur: 32, dy: 12 }],
+    tag: { x: 70, y: 900, w: 420, h: 92, radius: 14, fill: "#fffaf0", leftBar: { color: "#c8162b", width: 12 }, shadow: true,
+      nameColor: "#0b4d2a", roleColor: "#8a5a1a", font: "noto" },
+  },
+  {
+    id: "n3", width: 1080, height: 1350, // bold green/red blocks, date sticker
+    slot: { cx: 300, eyeY: 520, faceW: 258, fadeFrom: 830, fadeTo: 930 },
+    glow: [{ color: "#fff", blur: 5 }, { color: white(0.6), blur: 22 }, { color: dark(0.4), blur: 32, dy: 14 }],
+    tag: { x: 46, y: 770, w: 420, h: 94, rotate: -3, radius: 47, fill: "#ffffff", border: { color: "#ffd60a", width: 5 }, shadow: true,
+      nameColor: "#0a6b35", roleColor: "#c3141f", font: "noto" },
+  },
+  {
+    id: "n6", width: 1080, height: 1350, // sunrise over the fields
+    slot: { cx: 310, eyeY: 540, faceW: 255, fadeFrom: 860, fadeTo: 975 },
+    glow: [{ color: "rgba(255,240,200,0.95)", blur: 5 }, { color: "rgba(30,20,0,0.4)", blur: 34, dy: 14 }],
+    tag: { x: 56, y: 872, w: 420, h: 94, radius: 16, fill: ["#ffe48a", "#f6c343"], shadow: true,
+      nameColor: "#08431f", roleColor: "#8a2a00", font: "noto" },
+  },
+];
+
+const classic: PosterTemplate[] = [
   {
     id: "t1", width: 1080, height: 1350,
     slot: { cx: 289, eyeY: 328, faceW: 261, fadeFrom: 630, fadeTo: 777 },
@@ -78,5 +126,13 @@ export const templates: PosterTemplate[] = [
       nameColor: "#0a5a26", roleColor: "#c40d0d" },
   },
 ];
+
+/** Picker rows, each ordered best first: the new set on top, the first set below. */
+const classicOrder = ["t1", "t4", "t2", "t5", "t3", "t6"];
+export const templateRows: PosterTemplate[][] = [
+  modern,
+  classicOrder.map((id) => classic.find((t) => t.id === id)!),
+];
+export const templates: PosterTemplate[] = templateRows.flat();
 
 export const templateAsset = (id: string, layer: "below" | "above" | "thumb") => `/templates/${id}/${layer}.webp`;

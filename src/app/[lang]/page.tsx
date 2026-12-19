@@ -119,7 +119,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <ul className="divide-y divide-line">
           <li>
             <Link href={localePath(lang, "/poster")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
-              <Image src="/templates/t1/thumb.webp" alt="" width={56} height={70} className="h-[70px] w-14 rounded-md object-cover" />
+              <Image src="/templates/n1/thumb.webp" alt="" width={56} height={70} className="h-[70px] w-14 rounded-md object-cover" />
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{h.posterTitle}</span>
                 <span className="block text-[15px] leading-snug text-muted">{h.posterDesc}</span>
