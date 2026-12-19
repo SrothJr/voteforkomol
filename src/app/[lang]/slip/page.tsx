@@ -2,6 +2,7 @@ import { pageMeta } from "@/lib/page-meta";
 import Link from "@/components/link";
 import { IdCard, ImagePlus, MessageSquareText, Phone } from "lucide-react";
 import { SlipSearch } from "@/features/voter-slip/slip-search";
+import { SlipTabs } from "@/features/voter-slip/slip-tabs";
 import { site } from "@/lib/site";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -20,7 +21,9 @@ export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
   const t = dict.slip;
 
   // Paused (site.voterSlipOpen = false): the pre-launch "coming soon" page, no search form.
+  const tabs = <SlipTabs lang={lang} active="slip" t={t} />;
   if (!site.voterSlipOpen) return (
+    <>{tabs}
     <div className="space-y-3 p-3">
       <section className="rounded-2xl bg-card p-5 text-center shadow-sm">
         <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><IdCard className="size-8" aria-hidden /></span>
@@ -41,9 +44,11 @@ export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
         <ImagePlus className="size-5" aria-hidden /> {t.back}
       </Link>
     </div>
+    </>
   );
 
   return (
+    <>{tabs}
     <div className="space-y-3 p-3">
       <section className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-[#8a6d00]"><IdCard className="size-6" aria-hidden /></span>
@@ -63,5 +68,6 @@ export default async function SlipPage({ params }: PageProps<"/[lang]/slip">) {
         </a>
       </section>
     </div>
+    </>
   );
 }

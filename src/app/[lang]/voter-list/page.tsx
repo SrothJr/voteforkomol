@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { VoterListApp } from "@/features/voter-list/voter-list-app";
+import { SlipTabs } from "@/features/voter-slip/slip-tabs";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/voter-list">): Promise<Metadata> {
   const { lang } = await params;
@@ -15,5 +16,10 @@ export default async function VoterListPage({ params }: PageProps<"/[lang]/voter
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
   const t = await getDictionary(lang);
-  return <VoterListApp t={t.voterList} slip={t.slip} p={t.photocard} lang={lang} />;
+  return (
+    <>
+      <SlipTabs lang={lang} active="list" t={t.slip} />
+      <VoterListApp t={t.voterList} slip={t.slip} p={t.photocard} lang={lang} />
+    </>
+  );
 }

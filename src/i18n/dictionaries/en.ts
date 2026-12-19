@@ -128,6 +128,8 @@ const en: Dictionary = {
   },
   slip: {
     title: "Voter slip",
+    tabMine: "My slip",
+    tabList: "Voter list",
     body: "Your slip with voter number, serial number and address",
     closedBody: "As soon as we receive the Election Commission's updated voter list, you'll be able to search your name here and download your voter slip.",
     back: "Make a poster",
