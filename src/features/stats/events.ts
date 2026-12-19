@@ -5,6 +5,7 @@ export const statEvents = [
   "card_save", "card_share",
   "slip_save", "slip_share",
   "app_install",
+  "voters_unlock", "voters_visit",
 ] as const;
 export type StatEvent = (typeof statEvents)[number];
 
@@ -15,6 +16,7 @@ export const statGroups = [
   { id: "card", events: [["card_save", "save"], ["card_share", "share"]] },
   { id: "slip", events: [["slip_save", "save"], ["slip_share", "share"]] },
   { id: "app", events: [["app_install", "install"]] },
+  { id: "voters", events: [["voters_unlock", "unlock"], ["voters_visit", "visit"]] },
 ] as const satisfies readonly { id: string; events: readonly (readonly [StatEvent, string])[] }[];
 
 /** Today's date in Bangladesh (UTC+6, no DST) as YYYY-MM-DD. */

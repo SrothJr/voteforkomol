@@ -133,7 +133,25 @@ export const voters = sqliteTable("voters", {
   address: text("address").notNull(),
   nameKey: text("name_key").notNull(),
   fatherKey: text("father_key").notNull(),
-}, (t) => [index("voters_search_idx").on(t.nameKey, t.fatherKey)]);
+}, (t) => [
+  index("voters_search_idx").on(t.nameKey, t.fatherKey),
+  // voter list dashboard (/voter-list): one area's male or female list in EC order, read page by page
+  index("voters_area_idx").on(t.areaCode, t.gender, t.serial),
+]);
+
+/**
+ * Bari (homestead) names per voter area for the voter list dashboard, built offline by
+ * scripts/import-voters/baris.mts from the voters' addresses. Spellings that fold to the same key are one row;
+ * `spellings` = JSON array of the exact address parts, used to find the bari's voters.
+ */
+export const voterBaris = sqliteTable("voter_baris", {
+  areaCode: text("area_code").notNull().references(() => voterAreas.code),
+  bariKey: text("bari_key").notNull(),
+  label: text("label").notNull(), // the most common spelling
+  spellings: text("spellings").notNull(),
+  maleCount: integer("male_count").notNull(),
+  femaleCount: integer("female_count").notNull(),
+}, (t) => [primaryKey({ columns: [t.areaCode, t.bariKey] })]);
 
 export type Staff = typeof staff.$inferSelect;
 export type SupporterPost = typeof supporterPosts.$inferSelect;

@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
+import { BarChart3, ChevronRight, Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
+import Link from "@/components/link";
+import { localePath } from "@/i18n/config";
 import clsx from "clsx";
 import { api, type StaffUser } from "./api";
 import { Card, type AdminT } from "./ui";
@@ -58,6 +60,12 @@ export function AdminApp({ t, feed, keno, lang, candidate }: {
           <LogOut className="size-5" aria-hidden /> {t.logout}
         </button>
       </Card>
+
+      <Link href={localePath(lang, "/voter-list")} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm active:bg-page">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><Users className="size-5" aria-hidden /></span>
+        <span className="min-w-0 flex-1 font-bold">{t.voterListLink}</span>
+        <ChevronRight className="size-5 text-muted" aria-hidden />
+      </Link>
 
       <nav className="sticky top-14 z-20 -mx-3 bg-page/95 px-3 py-1 backdrop-blur">
         <div className="flex gap-1 rounded-2xl bg-card p-1 shadow-sm">

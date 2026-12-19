@@ -5,3 +5,5 @@ TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 # Optional: visitor numbers in the staff panel (Cloudflare Web Analytics). Production: `wrangler secret put` both.
 # CF_ACCOUNT_ID=your-cloudflare-account-id
 # CF_ANALYTICS_TOKEN=api-token-with-Account-Analytics-Read
+# Password of the /voter-list dashboard for campaign agents. Production: `wrangler secret put VOTER_LIST_PASSWORD`.
+VOTER_LIST_PASSWORD=choose-a-password

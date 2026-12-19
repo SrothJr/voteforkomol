@@ -5,11 +5,14 @@
 //   node scripts/import-voters/load.mts <folder with voters.csv> --remote   (production — only when the user asks)
 //
 // The generated SQL holds personal data: it is written next to the CSVs (git-ignored data/ folder) as voters.sql.
-// Production cost: ~40k rows + ~40k index entries ≈ 80k rows written (D1 free plan: 100k/day) → once per day at most.
+// Production cost: ~40k rows + 2 indexes (search, area list) ≈ 120k rows written — MORE than the D1 free plan's
+// 100k/day. A production reload needs a plan first (e.g. drop voters_area_idx, load, re-create it the next day).
+// It also empties voter_baris: run baris.mts afterwards.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { nameKey } from "../../src/features/voter-slip/search-key.ts";
+import { readCsv } from "./csv.mts";
 
 const args = process.argv.slice(2);
 const target = args.includes("--remote") ? "--remote" : args.includes("--local") ? "--local" : null;
@@ -17,29 +20,6 @@ const dir = args.find((a) => !a.startsWith("--"));
 if (!target || !dir) {
   console.error("usage: node scripts/import-voters/load.mts <folder with voters.csv> --local|--remote");
   process.exit(1);
-}
-
-/** RFC 4180 CSV (Python's csv module output). */
-function readCsv(file: string): Record<string, string>[] {
-  const text = fs.readFileSync(file, "utf8");
-  const rows: string[][] = [];
-  let row: string[] = [], field = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field); rows.push(row); row = []; field = "";
-    } else field += c;
-  }
-  if (field || row.length) { row.push(field); rows.push(row); }
-  const [head, ...body] = rows;
-  return body.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
 }
 
 const q = (s: string | number | null) => (s === null ? "NULL" : typeof s === "number" ? String(s) : `'${s.replace(/'/g, "''")}'`);
@@ -76,7 +56,7 @@ if (problems.length) {
   process.exit(1);
 }
 
-const sql: string[] = ["DELETE FROM voters;", "DELETE FROM voter_areas;"];
+const sql: string[] = ["DELETE FROM voter_baris;", "DELETE FROM voters;", "DELETE FROM voter_areas;"];
 sql.push("INSERT INTO voter_areas (code, name, ward, male_count, female_count, post_office, post_code) VALUES\n" +
   [...areas].map(([code, a]) => `(${[code, a.name, a.ward, a.male, a.female, a.po || null, a.pc || null].map(q).join(",")})`).join(",\n") + ";");
 const cols = "voter_no, area_code, gender, serial, name, father, mother, occupation, dob, address, name_key, father_key";
