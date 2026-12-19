@@ -279,7 +279,10 @@ function Totals({ t, n, totals, g, onPick }: {
   ];
   return (
     <section className="rounded-2xl bg-card p-3 shadow-sm" data-testid="totals">
-      <p className="mb-2 px-1 text-[14px] font-semibold text-muted">{t.total} · {t.show}</p>
+      <div className="mb-2 flex items-baseline justify-between gap-2 px-1">
+        <h2 className="font-bold">{t.total}</h2>
+        <span className="text-[13px] text-muted">{t.show}</span>
+      </div>
       <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t.show}>
         {boxes.map((b) => (
           <button key={b.label} type="button" role="radio" aria-checked={g === b.id} onClick={() => onPick(b.id)}
