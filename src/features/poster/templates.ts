@@ -135,4 +135,6 @@ export const templateRows: PosterTemplate[][] = [
 ];
 export const templates: PosterTemplate[] = templateRows.flat();
 
-export const templateAsset = (id: string, layer: "below" | "above" | "thumb") => `/templates/${id}/${layer}.webp`;
+/** Bump when any file in public/templates changes: browsers keep these files for 7 days (public/_headers). */
+const ASSET_VERSION = 2;
+export const templateAsset = (id: string, layer: "below" | "above" | "thumb") => `/templates/${id}/${layer}.webp?v=${ASSET_VERSION}`;
