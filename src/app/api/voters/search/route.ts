@@ -3,6 +3,7 @@ import { fail, json, readJson, sameOrigin } from "@/lib/api";
 import { clientIp, hashIp, rateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { SearchInput, searchVoters } from "@/features/voter-slip/server";
+import { site } from "@/lib/site";
 
 /**
  * Voter search: POST {name, father?, gender?, mother?, ward?, year?, bari?, token} → up to 5 voters (SearchResponse).
@@ -10,6 +11,7 @@ import { SearchInput, searchVoters } from "@/features/voter-slip/server";
  * a name required, at most 5 results, no listing endpoint. The typed names are never logged or stored.
  */
 export async function POST(req: Request) {
+  if (!site.voterSlipOpen) return fail("closed", 503);
   if (!sameOrigin(req)) return fail("bad_origin", 403);
   const body = (await readJson(req)) as Record<string, unknown> | null;
   const parsed = SearchInput.safeParse(body ?? {});

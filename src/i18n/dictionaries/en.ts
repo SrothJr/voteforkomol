@@ -29,6 +29,8 @@ const en: Dictionary = {
     frameDesc: "Komol Bhai's frame for your Facebook profile picture",
     slipTitle: "Voter slip",
     slipDesc: "Find your voter number with your and your father's name",
+    slipDescSoon: "Your voter number and polling centre",
+    soon: "Coming soon",
     shareTitle: "Tell your friends",
     shareDesc: "Share this site on Facebook or WhatsApp",
     aboutTitle: "About",
@@ -127,6 +129,8 @@ const en: Dictionary = {
   slip: {
     title: "Voter slip",
     body: "Your slip with voter number, serial number and address",
+    closedBody: "As soon as we receive the Election Commission's updated voter list, you'll be able to search your name here and download your voter slip.",
+    back: "Make a poster",
     formTitle: "Search by name",
     formHint: "Enter your details as on your National ID (NID).",
     nameLabel: "Your name",

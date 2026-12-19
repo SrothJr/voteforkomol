@@ -10,6 +10,9 @@ export const site = {
   // কেন কমল? supporter wall on/off. Set false to pause it
   // (hides the bottom-nav tab, home links, the /keno-komol page and the public supporter-posts API).
   kenoKomolEnabled: true,
+  // Voter slip search on/off. false = /slip shows the old "coming soon" page, the home link gets the "soon" badge,
+  // and POST /api/voters/search refuses (503). Voter data and code stay in place. Paused 2026-12-19, reopen after 4 Jan 2027.
+  voterSlipOpen: false,
   // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → add site → "token" in the snippet).
   // Public value, safe to ship. Empty = off. Loaded only on the live hostname (see WebAnalytics).
   webAnalyticsToken: "2d5c2dc8e12b472da2098d809ce7d7f0",
