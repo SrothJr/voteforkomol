@@ -35,9 +35,39 @@ function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: n
   ctx.closePath();
 }
 
-function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, family: string, size: number, maxW: number) {
+/** Draws one line of text at `size` on a scratch canvas (left-aligned) and finds where the ink really is.
+ *  iOS WebKit mis-measures Bangla shaping, so textAlign="center" / measureText() put Bangla off-centre there. */
+function inkLine(text: string, font: string, size: number, color: string) {
+  const pad = Math.ceil(size);
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(Math.max(text.length * size * 1.2, 40) + 2 * pad);
+  c.height = Math.ceil(size * 2.6);
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.font = font; g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillText(text, pad, c.height / 2);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let minX = -1, maxX = -1;
+  for (let x = 0; x < c.width && minX < 0; x++)
+    for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 3] > 8) { minX = x; break; }
+  for (let x = c.width - 1; x >= 0 && maxX < 0; x--)
+    for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 3] > 8) { maxX = x + 1; break; }
+  return minX < 0 ? null : { canvas: c, minX, maxX, width: maxX - minX };
+}
+
+/** Centre a line on (cx, cy) by its measured ink, shrinking the font until it fits maxW. */
+function drawCenteredLine(ctx: CanvasRenderingContext2D, text: string, weight: number, family: string,
+  size: number, maxW: number, color: string, cx: number, cy: number) {
   let s = size;
-  do { ctx.font = `${weight} ${s}px ${family}`; s -= 1; } while (ctx.measureText(text).width > maxW && s > 14);
+  let ink = inkLine(text, `${weight} ${s}px ${family}`, s, color);
+  for (let i = 0; ink && ink.width > maxW && s > 14 && i < 6; i++) {
+    s = Math.max(14, Math.floor(s * (maxW / ink.width)));
+    ink = inkLine(text, `${weight} ${s}px ${family}`, s, color);
+  }
+  if (!ink) { // nothing drawn (should not happen): fall back to the browser's own centring
+    ctx.font = `${weight} ${s}px ${family}`; ctx.fillStyle = color; ctx.fillText(text, cx, cy);
+    return;
+  }
+  ctx.drawImage(ink.canvas, cx - (ink.minX + ink.maxX) / 2, cy - ink.canvas.height / 2);
 }
 
 function drawTag(ctx: CanvasRenderingContext2D, tag: TagSpec, name: string, role: string, fonts: Fonts) {
@@ -81,13 +111,10 @@ function drawTag(ctx: CanvasRenderingContext2D, tag: TagSpec, name: string, role
   const nameFont = noto ? [700, fonts.noto!] as const : [800, fonts.display] as const;
   const roleFont = noto ? [500, fonts.noto!] as const : [700, fonts.body] as const;
   if (name) {
-    fitFont(ctx, name, nameFont[0], nameFont[1], tag.nameSize ?? 40, maxW);
-    ctx.fillStyle = tag.nameColor; ctx.fillText(name, cx, h * 0.39);
-    fitFont(ctx, role, roleFont[0], roleFont[1], tag.roleSize ?? 26, maxW);
-    ctx.fillStyle = tag.roleColor; ctx.fillText(role, cx, h * 0.75);
+    drawCenteredLine(ctx, name, nameFont[0], nameFont[1], tag.nameSize ?? 40, maxW, tag.nameColor, cx, h * 0.39);
+    drawCenteredLine(ctx, role, roleFont[0], roleFont[1], tag.roleSize ?? 26, maxW, tag.roleColor, cx, h * 0.75);
   } else {
-    fitFont(ctx, role, 700, roleFont[1], tag.roleSoloSize ?? 36, maxW);
-    ctx.fillStyle = tag.roleColor; ctx.fillText(role, cx, h * 0.54);
+    drawCenteredLine(ctx, role, 700, roleFont[1], tag.roleSoloSize ?? 36, maxW, tag.roleColor, cx, h * 0.54);
   }
   ctx.restore();
 }
