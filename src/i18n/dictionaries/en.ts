@@ -618,6 +618,8 @@ const en: Dictionary = {
   },
   footer: {
     line: "6 No. Rajganj Union Parishad Election 2027",
+    creditBy: "Website by",
+    creditAsk: "Want one like this?",
   },
 };
 

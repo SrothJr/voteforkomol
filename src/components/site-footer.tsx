@@ -6,6 +6,8 @@ import { phones } from "@/content/contact";
 import { InstallButton } from "@/features/install/install-button";
 import { SocialIcons } from "./contact-links";
 
+const DEV_URL = "https://srothjr.github.io/contact?utm_source=voteforkomol&utm_medium=footer";
+
 /** Same footer on every page: who, where, social links, phone numbers. */
 export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
   return (
@@ -30,6 +32,11 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
         <ShieldCheck className="size-4" aria-hidden /> {t.privacy.link}
       </Link>
       <p className="mt-3 border-t border-line pt-3 font-display text-[14px] font-semibold text-muted">{t.footer.line}</p>
+      {/* Developer credit: one quiet line, nofollow (credit links shouldn't pass ranking), new tab. */}
+      <a href={DEV_URL} target="_blank" rel="nofollow noopener"
+        className="mt-2 inline-block py-1 text-[12px] text-muted/80">
+        {t.footer.creditBy} <span className="font-semibold underline underline-offset-2">SrothJr</span> · {t.footer.creditAsk}
+      </a>
     </footer>
   );
 }
