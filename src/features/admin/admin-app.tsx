@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, ChevronRight, Clock, LogOut, Megaphone, UserCog, Users } from "lucide-react";
+import { BarChart3, ChevronRight, Clock, Globe, LogOut, Megaphone, UserCog, Users } from "lucide-react";
 import Link from "@/components/link";
 import { localePath } from "@/i18n/config";
 import clsx from "clsx";
@@ -64,6 +64,11 @@ export function AdminApp({ t, feed, keno, lang, candidate }: {
       <Link href={localePath(lang, "/voter-list")} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm active:bg-page">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><Users className="size-5" aria-hidden /></span>
         <span className="min-w-0 flex-1 font-bold">{t.voterListLink}</span>
+        <ChevronRight className="size-5 text-muted" aria-hidden />
+      </Link>
+      <Link href={localePath(lang, "/probashi-list")} className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 shadow-sm active:bg-page">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gold-soft text-[#8a6d00]"><Globe className="size-5" aria-hidden /></span>
+        <span className="min-w-0 flex-1 font-bold">{t.probashiLink}</span>
         <ChevronRight className="size-5 text-muted" aria-hidden />
       </Link>
 

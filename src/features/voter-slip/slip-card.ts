@@ -59,7 +59,7 @@ const FACES: [family: string, url: string, weight: string][] = [
   ["SlipAnek", "/fonts/anek-bangla.woff2", "100 800"],
 ];
 let facesLoaded: Promise<boolean> | null = null;
-function loadSlipFonts(): Promise<boolean> {
+export function loadSlipFonts(): Promise<boolean> {
   facesLoaded ??= Promise.all(FACES.map(([family, url, weight]) =>
     new FontFace(family, `url(${url}) format("woff2")`, { weight }).load().then((face) => { document.fonts.add(face); }),
   )).then(() => true, () => { facesLoaded = null; return false; }); // site fonts this time, retry next slip
@@ -271,7 +271,7 @@ function footer(ctx: Ctx, f: Fonts) {
 }
 
 /** One line, shrunk (then cut) to fit `w`. `x` = left edge / centre / right edge by `align`. */
-function text(ctx: Ctx, s: string, x: number, y: number, o: { family: string; weight: number; max: number; min: number; w: number; color: string; align?: "left" | "center" | "right" }) {
+export function text(ctx: Ctx, s: string, x: number, y: number, o: { family: string; weight: number; max: number; min: number; w: number; color: string; align?: "left" | "center" | "right" }) {
   fitLine(ctx, s, o.weight, o.family, o.max, o.min, o.w);
   const t = clipLine(ctx, s, o.w), tw = ctx.measureText(t).width;
   ctx.fillStyle = o.color; ctx.textAlign = "left"; ctx.textBaseline = "middle";

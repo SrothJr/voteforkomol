@@ -63,6 +63,25 @@ export const supporterPosts = sqliteTable("supporter_posts", {
   index("supporter_posts_status_pinned_idx").on(t.status, t.pinnedAt),
 ]);
 
+/**
+ * Signatures of Rajganj people living abroad (/probashi-form). Public only after staff approve;
+ * a refused or removed signature is deleted together with its photo.
+ */
+export const probashiSignatures = sqliteTable("probashi_signatures", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  country: text("country").notNull(), // ISO 3166-1 alpha-2, see features/probashi/countries.ts
+  ward: integer("ward").notNull(), // 1–9
+  bari: text("bari").notNull(),
+  message: text("message").notNull(), // 20–30 words
+  photoId: text("photo_id").references(() => images.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["pending", "approved"] }).notNull().default("pending"),
+  ipHash: text("ip_hash"), // salted hash, for abuse handling only
+  createdAt: createdAt(),
+  reviewedBy: integer("reviewed_by").references(() => staff.id, { onDelete: "set null" }),
+  reviewedAt: integer("reviewed_at"),
+}, (t) => [index("probashi_signatures_status_id_idx").on(t.status, t.id)]);
+
 /** Komol's own messages / speeches, posted by staff. */
 export const komolPosts = sqliteTable("komol_posts", {
   id: integer("id").primaryKey({ autoIncrement: true }),

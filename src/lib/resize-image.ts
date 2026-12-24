@@ -53,4 +53,5 @@ export async function resizeImage(file: Blob, maxSide: number, maxBytes: number)
 export const uploadLimits = {
   post: { maxSide: 1280, maxBytes: 650_000 },
   avatar: { maxSide: 400, maxBytes: 280_000 },
+  probashi: { maxSide: 600, maxBytes: 280_000 }, // sharper: also used in the pictures for social media
 } as const;

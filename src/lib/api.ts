@@ -28,7 +28,7 @@ export function tooLarge(req: Request, maxBytes: number): boolean {
 }
 
 /** Body limits per endpoint kind (photo caps in src/db/images.ts + text + multipart overhead). */
-export const bodyLimits = { json: 16_000, supporterPost: 340_000, komolPost: 760_000 } as const;
+export const bodyLimits = { json: 16_000, supporterPost: 340_000, probashi: 340_000, komolPost: 760_000 } as const;
 
 export async function readJson(req: Request): Promise<unknown> {
   if (tooLarge(req, bodyLimits.json)) return null;

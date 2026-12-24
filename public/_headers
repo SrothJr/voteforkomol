@@ -11,3 +11,5 @@
   Cache-Control: public, max-age=604800
 /fonts/*
   Cache-Control: public, max-age=2592000, immutable
+/flags/*
+  Cache-Control: public, max-age=2592000, immutable

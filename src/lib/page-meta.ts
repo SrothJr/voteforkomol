@@ -7,6 +7,7 @@ const defaultImage = "/img/og-komol.jpg";
 /** Pages with their own preview picture. Facebook/WhatsApp cache by address: rename the file when the picture changes. */
 const pageImages: Partial<Record<keyof Dictionary["previews"], Record<Locale, string>>> = {
   keno: { bn: "/img/og-keno-bn.jpg", en: "/img/og-keno-en.jpg" },
+  probashi: { bn: "/img/og-probashi-bn.jpg", en: "/img/og-probashi-en.jpg" },
 };
 
 /**
