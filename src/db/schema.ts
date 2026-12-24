@@ -73,7 +73,7 @@ export const probashiSignatures = sqliteTable("probashi_signatures", {
   country: text("country").notNull(), // ISO 3166-1 alpha-2, see features/probashi/countries.ts
   ward: integer("ward").notNull(), // 1–9
   bari: text("bari").notNull(),
-  message: text("message").notNull(), // 20–30 words
+  message: text("message").notNull(), // at most 30 words, so it fits in the list pictures
   photoId: text("photo_id").references(() => images.id, { onDelete: "set null" }),
   status: text("status", { enum: ["pending", "approved"] }).notNull().default("pending"),
   ipHash: text("ip_hash"), // salted hash, for abuse handling only

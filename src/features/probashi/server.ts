@@ -13,7 +13,7 @@ export const SignatureFields = z.object({
   country: z.string().refine(isCountry),
   ward: z.coerce.number().int().min(1).max(9),
   bari: line(L.bari),
-  message: line(L.message).refine((m) => { const n = countWords(m); return n >= L.minWords && n <= L.maxWords; }),
+  message: line(L.message).refine((m) => { const n = countWords(m); return n >= 1 && n <= L.maxWords; }),
 });
 
 export const SignatureQuery = z.object({

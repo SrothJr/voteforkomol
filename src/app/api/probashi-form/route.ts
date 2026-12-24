@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 }
 
 /**
- * New signature (no login). multipart: name, country, ward, bari, message (20–30 words), photo,
+ * New signature (no login). multipart: name, country, ward, bari, message (up to 30 words), photo,
  * cf-turnstile-response. Saved as "pending" — public only after staff approve it. Personal input is never logged.
  */
 export async function POST(req: Request) {

@@ -67,7 +67,7 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
     if (!country) return refuse("country");
     if (!ward) return refuse("ward");
     if (!bari.trim()) return refuse("bari");
-    if (words < L.minWords || words > L.maxWords) return refuse("message");
+    if (!words || words > L.maxWords) return refuse("message");
     setProblem(null);
     setBusy(true);
     try {
@@ -172,19 +172,18 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
   );
 }
 
-/** Fills up to 30 words; green once the comment is long enough. */
+/** Fills up to the word limit; red when over it. There is no minimum. */
 function WordMeter({ words, t, n }: { words: number; t: FormT; n: (v: number) => string }) {
-  const over = words > L.maxWords, ok = words >= L.minWords && !over;
+  const over = words > L.maxWords;
   return (
     <div className="mt-2">
-      <div className="relative h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden>
-        <div className={clsx("h-full rounded-full transition-[width]", over ? "bg-flag" : ok ? "bg-brand" : "bg-gold")} style={{ width: `${Math.min(100, (words / L.maxWords) * 100)}%` }} />
-        <span className="absolute inset-y-0 w-0.5 bg-card" style={{ left: `${(L.minWords / L.maxWords) * 100}%` }} />
+      <div className="h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden>
+        <div className={clsx("h-full rounded-full transition-[width]", over ? "bg-flag" : "bg-brand")} style={{ width: `${Math.min(100, (words / L.maxWords) * 100)}%` }} />
       </div>
       <p className="mt-1 flex justify-between text-[14px]" data-testid="words">
         <span className="text-muted">{t.wordsNow.replace("{n}", n(words))}</span>
-        <span className={clsx("font-semibold", over ? "text-[#b3261e]" : ok ? "text-brand" : "text-muted")}>
-          {over ? t.wordsOver.replace("{n}", n(words - L.maxWords)) : ok ? t.wordsOk : t.wordsMore.replace("{n}", n(L.minWords - words))}
+        <span className={clsx("font-semibold", over ? "text-[#b3261e]" : "text-muted")}>
+          {over ? t.wordsOver.replace("{n}", n(words - L.maxWords)) : t.wordsLeft.replace("{n}", n(L.maxWords - words))}
         </span>
       </p>
     </div>

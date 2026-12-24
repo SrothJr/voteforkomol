@@ -10,8 +10,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/probashi-f
   const { lang: raw } = await params;
   const lang = (isLocale(raw) ? raw : "bn") as Locale;
   const t = await getDictionary(lang);
-  // Spread by link only (not in the site's menus): keep names and photos out of search engines. Link previews still work.
-  return { ...pageMeta(lang, t, "probashi", "/probashi-form", t.probashi.title), robots: { index: false, follow: false } };
+  return pageMeta(lang, t, "probashi", "/probashi-form", t.probashi.title);
 }
 
 export default async function ProbashiFormPage({ params }: PageProps<"/[lang]/probashi-form">) {
