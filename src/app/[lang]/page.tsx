@@ -1,4 +1,5 @@
 import { templateAsset } from "@/features/poster/templates";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/link";
 import { CalendarDays, ChevronRight, IdCard, ImagePlus, MapPin, MessageSquareHeart, MessagesSquare, ScrollText, UserRound } from "lucide-react";
@@ -10,8 +11,21 @@ import { ShareButton } from "@/components/share-button";
 import { priorityIcons } from "@/components/priority-icon";
 import { manifesto } from "@/content/manifesto";
 import { biography } from "@/content/biography";
+import { CandidateJsonLd } from "@/features/seo/json-ld";
 import { InstallButton } from "@/features/install/install-button";
 import { KomolFeed } from "@/features/komol-posts/komol-feed";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang: raw } = await params;
+  const lang = (isLocale(raw) ? raw : "bn") as Locale;
+  const t = await getDictionary(lang);
+  // Search title only; the link preview keeps the layout's title and picture.
+  return {
+    title: { absolute: t.meta.searchTitle },
+    description: t.meta.searchDescription,
+    alternates: { canonical: localePath(lang), languages: { bn: localePath("bn"), en: localePath("en") } },
+  };
+}
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang: raw } = await params;
@@ -23,6 +37,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <div className="space-y-3 pb-4">
+      <CandidateJsonLd />
       {/* Profile header — the layout everyone knows from Facebook */}
       <section className="bg-card pb-4 shadow-sm sm:rounded-b-xl">
         <div className="relative h-36 overflow-hidden bg-gradient-to-br from-brand via-brand-dark to-[#04381a] sm:h-44">

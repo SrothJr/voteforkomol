@@ -43,6 +43,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     metadataBase: new URL(site.url),
     title: { default: t.meta.title, template: `%s · ${t.candidate.name}` },
     description: t.meta.description,
+    verification: {
+      google: site.googleVerification || undefined,
+      other: site.bingVerification ? { "msvalidate.01": site.bingVerification } : undefined,
+    },
     manifest: "/manifest.webmanifest", // a static file (free), not a route: browsers fetch it on every visit
     appleWebApp: { title: t.candidate.short, capable: true, statusBarStyle: "default" },
     alternates: { languages: { bn: localePath("bn"), en: localePath("en") } },

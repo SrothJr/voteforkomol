@@ -2,6 +2,8 @@ import type { Dictionary } from "./bn";
 
 const en: Dictionary = {
   meta: {
+    searchTitle: "Vote for Komol · Foysal Inam Komol, Rajganj Union Chairman Candidate",
+    searchDescription: "Foysal Inam Komol (Komol Bhai) is a chairman candidate for 6 No. Rajganj Union, Begumganj, Noakhali. Election: 21 January 2027. Read his biography, manifesto and 12 priorities.",
     title: "Foysal Inam Komol · Chairman Candidate",
     description: "Foysal Inam Komol, chairman candidate for 6 No. Rajganj Union, Begumganj, Noakhali. Make a supporter poster and get voting information.",
   },
@@ -309,7 +311,9 @@ const en: Dictionary = {
     cancel: "Cancel",
     copied: "Link copied",
   },
+  faq: { title: "Questions & answers", subtitle: "Common questions about Komol Bhai and the Rajganj Union election" },
   previews: {
+    faq: { title: "Who is Foysal Inam Komol? — Questions & answers", description: "Who Komol Bhai is, what he wants to do for Rajganj and when the election is — short answers." },
     probashi: { title: "With Komol Bhai, from abroad — add your signature", description: "From Rajganj and living abroad? Sign with your photo and name, and say why you want Komol Bhai as chairman." },
     keno: { title: "Why Komol? — Have your say", description: "Why do you want Komol Bhai as chairman? Write it down, and read what supporters across Rajganj say." },
     poster: { title: "Make your poster with Komol Bhai", description: "Add your photo and name — your poster is ready in a minute. Your photo stays on your phone." },

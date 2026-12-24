@@ -1,5 +1,5 @@
 import Link from "@/components/link";
-import { MessagesSquare, Phone, ShieldCheck } from "lucide-react";
+import { CircleHelp, MessagesSquare, Phone, ShieldCheck } from "lucide-react";
 import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { phones } from "@/content/contact";
@@ -28,9 +28,14 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
         <MessagesSquare className="size-5" aria-hidden /> {t.pages.contactUs}
       </Link>
       <InstallButton variant="footer" t={t.install} shareLabels={t.share} homePath={localePath(lang)} />
-      <Link href={localePath(lang, "/privacy")} className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-muted underline underline-offset-4">
-        <ShieldCheck className="size-4" aria-hidden /> {t.privacy.link}
-      </Link>
+      <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[14px] font-semibold text-muted">
+        <Link href={localePath(lang, "/faq")} className="inline-flex items-center gap-1 underline underline-offset-4">
+          <CircleHelp className="size-4" aria-hidden /> {t.faq.title}
+        </Link>
+        <Link href={localePath(lang, "/privacy")} className="inline-flex items-center gap-1 underline underline-offset-4">
+          <ShieldCheck className="size-4" aria-hidden /> {t.privacy.link}
+        </Link>
+      </div>
       <p className="mt-3 border-t border-line pt-3 font-display text-[14px] font-semibold text-muted">{t.footer.line}</p>
       {/* Developer credit: one quiet line, nofollow (credit links shouldn't pass ranking), new tab. */}
       <a href={DEV_URL} target="_blank" rel="nofollow noopener"

@@ -4,6 +4,7 @@ import Link from "@/components/link";
 import { Award, BookOpen, Flag, GraduationCap, HandHeart, HeartHandshake, ScrollText, UsersRound, type LucideIcon } from "lucide-react";
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { CandidateJsonLd } from "@/features/seo/json-ld";
 import { biography, type BioIcon } from "@/content/biography";
 
 const icons: Record<BioIcon, LucideIcon> = {
@@ -24,6 +25,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
 
   return (
     <div className="space-y-3 pb-2">
+      <CandidateJsonLd />
       {/* Portrait header */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand via-brand-dark to-[#04381a] px-4 pt-6 text-white shadow-sm sm:rounded-b-2xl">
         <div className="absolute -top-10 right-[-3rem] size-64 rounded-full bg-flag/90" aria-hidden />

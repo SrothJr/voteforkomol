@@ -1,0 +1,10 @@
+# Vote for Komol: search engines and AI assistants are welcome to read, index and quote this site.
+# Plain-text summary for AI assistants: https://voteforkomol.srjr.workers.dev/llms.txt
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+Disallow: /api/admin/
+Disallow: /api/voters/
+Disallow: /api/voter-list/
+
+Sitemap: https://voteforkomol.srjr.workers.dev/sitemap.xml
