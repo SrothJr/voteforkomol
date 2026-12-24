@@ -16,7 +16,7 @@ export async function GET(req: Request) {
 }
 
 /**
- * New signature (no login). multipart: name, country, ward, bari, message (20–30 words), photo, consent,
+ * New signature (no login). multipart: name, country, ward, bari, message (20–30 words), photo,
  * cf-turnstile-response. Saved as "pending" — public only after staff approve it. Personal input is never logged.
  */
 export async function POST(req: Request) {
@@ -30,7 +30,6 @@ export async function POST(req: Request) {
   });
   const photo = form.get("photo");
   if (!parsed.success || !(photo instanceof File) || !photo.size) return fail("invalid", 400);
-  if (str("consent") !== "1") return fail("consent", 400);
 
   const ip = clientIp(req);
   if (!(await verifyTurnstile(str("cf-turnstile-response") ?? null, ip))) return fail("captcha", 400);

@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, PenLine } from "lucide-react";
 import clsx from "clsx";
-import Link from "@/components/link";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { CropDialog } from "@/features/poster/crop-dialog";
 import { loadSource } from "@/features/poster/vision";
 import type { Dictionary } from "@/i18n/dictionaries/bn";
-import { localePath } from "@/i18n/config";
 import { encodeCanvas, uploadLimits } from "@/lib/resize-image";
 import { formatNumber } from "@/lib/site";
 import { CountryPicker } from "./country-picker";
@@ -16,7 +14,7 @@ import { PROBASHI_LIMITS as L, countWords } from "./types";
 
 export type FormT = Omit<Dictionary["probashi"], "staff">;
 export type CropT = Pick<Dictionary["poster"], "cropTitle" | "cropHint" | "cancel" | "smaller" | "bigger" | "rotate" | "cropDone">;
-type FieldName = "photo" | "name" | "country" | "ward" | "bari" | "message" | "consent";
+type FieldName = "photo" | "name" | "country" | "ward" | "bari" | "message";
 
 const inputClass = "h-13 w-full rounded-xl border bg-page px-3 text-[17px] outline-none focus:border-brand focus:bg-card";
 
@@ -27,7 +25,6 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
   const [ward, setWard] = useState<number | null>(null);
   const [bari, setBari] = useState("");
   const [message, setMessage] = useState("");
-  const [consent, setConsent] = useState(false);
   const [cropSrc, setCropSrc] = useState<HTMLCanvasElement | null>(null);
   const [problem, setProblem] = useState<{ field: FieldName | null; code: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -71,7 +68,6 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
     if (!ward) return refuse("ward");
     if (!bari.trim()) return refuse("bari");
     if (words < L.minWords || words > L.maxWords) return refuse("message");
-    if (!consent) return refuse("consent");
     setProblem(null);
     setBusy(true);
     try {
@@ -80,7 +76,7 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
       if (!token.current) throw new Error("captcha");
       const f = new FormData();
       f.set("name", name.trim()); f.set("country", country); f.set("ward", String(ward)); f.set("bari", bari.trim());
-      f.set("message", message.trim()); f.set("consent", "1");
+      f.set("message", message.trim());
       f.set("photo", photo.blob, photo.blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
       f.set("cf-turnstile-response", token.current);
       const res = await fetch("/api/probashi-form", { method: "POST", body: f }).catch(() => { throw new Error("network"); });
@@ -161,15 +157,6 @@ export function SignatureForm({ t, crop, lang, onSent }: { t: FormT; crop: CropT
         </label>
         <WordMeter words={words} t={t} n={n} />
         {note("message")}
-      </div>
-
-      <div data-field="consent">
-        <label className={clsx("flex items-start gap-3 rounded-xl border bg-gold-soft p-3 text-[15px] leading-snug", problem?.field === "consent" ? "border-flag" : "border-transparent")}>
-          <input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear("consent"); }} name="consent" className="mt-0.5 size-6 shrink-0 accent-[var(--color-brand)]" />
-          {t.consent}
-        </label>
-        {note("consent")}
-        <Link href={localePath(lang, "/privacy")} className="mt-2 inline-block px-1 text-[14px] font-semibold text-brand underline underline-offset-2">{t.privacyLink}</Link>
       </div>
 
       <TurnstileWidget onToken={(v) => { token.current = v; }} lang={lang} resetKey={resetKey} />
