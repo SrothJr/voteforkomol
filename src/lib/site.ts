@@ -15,7 +15,7 @@ export const site = {
   voterSlipOpen: false,
   // Ownership codes for Google Search Console / Bing Webmaster Tools (the content="…" part of the meta tag they give).
   // Public values, shown in every page's <head>. Empty = tag left out.
-  googleVerification: "",
+  googleVerification: "GUJ71FBdnl60KjogyGoEYiklnT4W_EFRI417_qgGWwA",
   bingVerification: "",
   // Cloudflare Web Analytics token (dashboard → Analytics & Logs → Web Analytics → add site → "token" in the snippet).
   // Public value, safe to ship. Empty = off. Loaded only on the live hostname (see WebAnalytics).
