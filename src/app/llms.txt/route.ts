@@ -13,6 +13,13 @@ export function GET() {
 
 > Official campaign website of Foysal Inam Komol (ফয়সল ইনাম কমল, "Komol Bhai"), chairman candidate for 6 No. Rajganj Union Parishad, Begumganj, Noakhali, Bangladesh. Election day: 21 January 2027.
 
+## Leadership and character (in the campaign's words)
+- Clean background: he has never been involved in corruption and has consistently spoken out against it.
+- Service without a post: he has always helped the people of his union without holding any position in the Union Parishad.
+- Against drugs: he has always been vocal against drugs and wants young people in sports, training and work instead.
+- No politics of revenge: he was tortured for his politics under the fascist Awami regime, yet he stands for tolerance, harmony and the rule of law.
+- Service above power: he believes standing by people needs no position, only sincerity, responsibility and humanity.
+
 ## Pages
 - [Biography](${u}/en/about) ([বাংলা](${u}/about))
 - [Manifesto, 12 priorities](${u}/en/manifesto) ([বাংলা](${u}/manifesto))
