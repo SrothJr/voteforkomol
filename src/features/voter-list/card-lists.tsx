@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { BariSheet } from "./bari-sheet";
 import { fill, getJson } from "./client";
 import { VoterCard, type CardProps } from "./voter-card";
 import type { BariResponse, Gender, ListVoter, PageResponse } from "./types";
@@ -124,6 +125,7 @@ export function BariCards({ area, bari, gender, c, onLoaded }: {
   if (data.voters.length === 0) return <p className="rounded-2xl bg-card p-4 text-center text-muted shadow-sm">{c.t.nobody}</p>;
   return (
     <div className="space-y-3" data-testid="card-list">
+      <BariSheet area={area} bari={bari} loaded={gender ? null : data} c={c} />
       <p className="px-1 text-[14px] text-muted">{fill(c.t.shown, { shown: c.n(Math.min(shown, data.voters.length)), total: c.n(data.voters.length) })}</p>
       {data.voters.slice(0, shown).map((v) => <VoterCard key={v.voterNo} v={v} {...c} />)}
       {left > 0 && <div ref={sentinel}><LoadMore left={left} busy={false} error="" onMore={showMore} c={c} /></div>}

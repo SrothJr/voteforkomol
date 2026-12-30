@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt, gte, lt, or, sql, type SQL } from "drizzle-orm"
 import type { Db } from "@/db/client";
 import { voterAreas, voterBaris, voters } from "@/db/schema";
 import { nameKey } from "@/features/voter-slip/search-key";
-import { bariKeyOf, bariPart } from "./bari";
+import { BARI_SPELLINGS, bariPart } from "./bari";
 import { LIST_LIMITS, type Gender, type ListArea, type ListBari, type ListVoter } from "./types";
 
 // D1 rows read per call ≈ rows returned: every query walks an index range (voters_area_idx, voters_search_idx,
@@ -42,14 +42,16 @@ export async function bariVoters(db: Db, area: string, key: string, gender?: Gen
   const [bari] = await db.select({ label: voterBaris.label, spellings: voterBaris.spellings, male: voterBaris.maleCount, female: voterBaris.femaleCount })
     .from(voterBaris).where(and(eq(voterBaris.areaCode, area), eq(voterBaris.bariKey, key))).limit(1);
   if (!bari) return null;
-  const spellings = (JSON.parse(bari.spellings) as string[]).slice(0, 60);
+  const spellings = (JSON.parse(bari.spellings) as string[]).slice(0, BARI_SPELLINGS);
   const where: SQL[] = [eq(voters.areaCode, area)];
   if (gender) where.push(eq(voters.gender, gender));
   where.push(or(...spellings.map((s) => sql`instr(${voters.address}, ${s}) > 0`))!);
   const rows = await db.select(voterCols).from(voters).where(and(...where))
     .orderBy(desc(voters.gender), asc(voters.serial)).limit(LIST_LIMITS.bari);
-  // instr also finds "খামার বাড়ী" inside "বড় খামার বাড়ী": keep only voters whose own bari has this key
-  const list = rows.filter((r) => { const p = bariPart(r.address); return !!p && bariKeyOf(p) === key; }).map(toVoter);
+  // instr also finds "খামার বাড়ী" inside "বড় খামার বাড়ী": keep only voters whose own bari part is one of
+  // this bari's spellings (joined spellings come from the reviewed list, see scripts/import-voters/baris.mts)
+  const own = new Set(spellings);
+  const list = rows.filter((r) => { const p = bariPart(r.address); return !!p && own.has(p); }).map(toVoter);
   return { label: bari.label, male: bari.male, female: bari.female, voters: list };
 }
 

@@ -234,7 +234,7 @@ function details(ctx: Ctx, f: Fonts, v: SlipInput) {
 }
 
 /** Largest size (≥ min) at which `value` wraps into ≤ maxLines; at min size the last line is cut with "…". */
-function fitWrapped(ctx: Ctx, value: string, family: string, weight: number, max: number, min: number, maxW: number, maxLines: number) {
+export function fitWrapped(ctx: Ctx, value: string, family: string, weight: number, max: number, min: number, maxW: number, maxLines: number) {
   for (let s = max; s >= min; s -= 2) {
     ctx.font = `${weight} ${s}px ${family}`;
     const lines = wrapText(ctx, value, maxW);
