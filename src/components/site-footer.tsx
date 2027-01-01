@@ -4,7 +4,7 @@ import { localePath, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { phones } from "@/content/contact";
 import { InstallButton } from "@/features/install/install-button";
-import { SymbolBanner } from "@/features/symbol/symbol-ui";
+import { SymbolSignoff } from "@/features/symbol/symbol-ui";
 import { SocialIcons } from "./contact-links";
 
 const DEV_URL = "https://srothjr.github.io/contact?utm_source=voteforkomol&utm_medium=footer";
@@ -16,7 +16,7 @@ export function SiteFooter({ lang, t }: { lang: Locale; t: Dictionary }) {
       <p className="font-display text-[20px] leading-tight font-extrabold">{t.candidate.name}</p>
       <p className="text-[15px] font-semibold text-brand">{t.candidate.role}</p>
       <p className="mb-4 text-[14px] text-muted">{t.candidate.area}</p>
-      <SymbolBanner lang={lang} className="mb-4" />
+      <SymbolSignoff lang={lang} className="mb-5" />
       <SocialIcons t={t.contact} />
       <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[15px]">
         {phones.map((p) => (

@@ -85,7 +85,7 @@ const modern: PosterTemplate[] = [
     id: "n6", width: 1080, height: 1350, // sunrise over the fields
     slot: { cx: 310, eyeY: 540, faceW: 255, fadeFrom: 860, fadeTo: 975 },
     glow: [{ color: "rgba(255,240,200,0.95)", blur: 5 }, { color: "rgba(30,20,0,0.4)", blur: 34, dy: 14 }],
-    symbol: { x: 866, y: 1074, w: 186, h: 158 },
+    symbol: { x: 62, y: 124, w: 244, h: 204, style: "open", ink: "#08431f" },
     tag: { x: 56, y: 872, w: 420, h: 94, radius: 16, fill: ["#ffe48a", "#f6c343"], shadow: true,
       nameColor: "#08431f", roleColor: "#8a2a00", font: "noto" },
   },

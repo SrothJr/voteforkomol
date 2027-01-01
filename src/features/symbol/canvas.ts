@@ -33,6 +33,7 @@ function contain(ctx: Ctx, img: HTMLImageElement, cx: number, cy: number, w: num
 export function drawSymbolPlate(ctx: Ctx, img: HTMLImageElement | null, o: PlateSpec & { family: string; weight?: number; caption?: string }) {
   if (!img || !symbol) return;
   const { w, h } = o, c = { ...plateColors, ...(o.edge && { edge: o.edge }), ...(o.strip && { strip: o.strip }), ...(o.ink && { ink: o.ink }) };
+  if (o.style === "open") return drawOpenSymbol(ctx, img, o);
   const r = h * 0.13, line = Math.max(3, h * 0.024), strip = h * STRIP;
   ctx.save();
   ctx.translate(o.x + w / 2, o.y + h / 2);
@@ -51,6 +52,21 @@ export function drawSymbolPlate(ctx: Ctx, img: HTMLImageElement | null, o: Plate
   const pad = h * 0.075;
   contain(ctx, img, w / 2, (h - strip) / 2, w - 2 * pad, h - strip - 2 * pad);
   drawCenteredLine(ctx, o.caption ?? `${symbol.bn} মার্কা`, o.weight ?? 800, o.family, Math.round(strip * 0.62), w - 2 * pad, c.ink, w / 2, h - strip / 2 + strip * 0.03);
+  ctx.restore();
+}
+
+/** No plate: a soft white light in the scene, the symbol on it, its name under it (for bright, calm backgrounds). */
+function drawOpenSymbol(ctx: Ctx, img: HTMLImageElement, o: PlateSpec & { family: string; weight?: number; caption?: string }) {
+  const { x, y, w, h } = o, cx = x + w / 2, strip = h * STRIP, cy = y + (h - strip) / 2, rx = w * 0.72, ry = h * 0.52;
+  ctx.save();
+  ctx.save();
+  ctx.translate(cx, y + h / 2); ctx.scale(rx, ry); // stays within the symbol's own height, so nothing around it is washed out
+  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  for (const [at, a] of [[0, 0.95], [0.4, 0.8], [0.7, 0.3], [1, 0]]) light.addColorStop(at, `rgba(255,252,240,${a})`);
+  ctx.fillStyle = light; ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  contain(ctx, img, cx, cy, w, h - strip);
+  drawCenteredLine(ctx, o.caption ?? `${symbol!.bn} মার্কা`, o.weight ?? 800, o.family, Math.round(strip * 0.7), w, o.ink ?? plateColors.strip, cx, y + h - strip * 0.42);
   ctx.restore();
 }
 

@@ -14,22 +14,51 @@ export function SymbolDisc({ className, label }: { className?: string; label?: s
   );
 }
 
-/** "মোটরসাইকেল মার্কায় ভোট দিন" with the symbol large beside it: the campaign's main message. */
+const markOf = (lang: "bn" | "en") => (symbol ? (lang === "bn" ? `${symbol.bn} মার্কা` : `${symbol.en} symbol`) : "");
+
+/** The campaign's main message on the home page: the symbol large on one calm surface, the sentence beside it. */
 export function SymbolBanner({ lang, date, className }: { lang: "bn" | "en"; date?: string; className?: string }) {
   if (!symbol) return null;
   const bn = lang === "bn";
   return (
     <div data-testid="symbol-banner"
-      className={clsx("flex items-stretch overflow-hidden rounded-2xl bg-gradient-to-br from-brand via-brand-dark to-[#04381a] text-left text-white shadow-sm ring-2 ring-gold", className)}>
-      <span className="flex w-[40%] max-w-44 shrink-0 items-center justify-center bg-white p-2.5">
-        <img src={symbol.artSmall} alt={bn ? `${symbol.bn} মার্কা` : `${symbol.en} symbol`} className="h-24 w-full object-contain" />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col justify-center px-3.5 py-3">
-        <span className="font-display text-[min(22px,4.7vw)] leading-tight font-extrabold whitespace-nowrap text-gold">{bn ? `${symbol.bn} মার্কায়` : symbol.en}</span>
-        <span className={clsx("font-display leading-tight font-extrabold whitespace-nowrap", bn ? "text-[min(36px,8.4vw)]" : "text-[min(26px,5.7vw)]")}>{bn ? "ভোট দিন" : "Vote for Komol"}</span>
-        {date && <span className="mt-0.5 text-[min(14px,3.3vw)] leading-snug font-semibold text-white/90">{date}</span>}
-      </span>
+      className={clsx("flex items-center rounded-3xl bg-brand-soft text-left text-brand-dark", className)}>
+      <div className="min-w-0 flex-1 py-5 pl-5">
+        <p className="font-display font-extrabold whitespace-nowrap">
+          <span className="block text-[min(20px,4.6vw)] leading-tight">{bn ? `${symbol.bn} মার্কায়` : markOf(lang)}</span>
+          <span className={clsx("block leading-[1.1]", bn ? "text-[min(44px,10.5vw)]" : "text-[min(26px,6vw)]")}>{bn ? "ভোট দিন" : "Vote for Komol"}</span>
+        </p>
+        {date && <p className={"mt-1 text-[min(14px,3.15vw)] font-semibold whitespace-nowrap text-ink/75"}>{date}</p>}
+      </div>
+      <img src={symbol.art} alt={markOf(lang)} className="my-3.5 mr-3 h-28 w-[42%] max-w-52 shrink-0 object-contain" />
     </div>
+  );
+}
+
+/** Footer: no box, the symbol stands on the page like the other centred lines. */
+export function SymbolSignoff({ lang, className }: { lang: "bn" | "en"; className?: string }) {
+  if (!symbol) return null;
+  return (
+    <div data-testid="symbol-signoff" className={className}>
+      <img src={symbol.art} alt="" loading="lazy" className="mx-auto h-28 w-44 object-contain" />
+      <p className="mt-3 font-display text-[min(23px,6vw)] leading-tight font-extrabold text-brand-dark">
+        {lang === "bn" ? `${symbol.bn} মার্কায় ভোট দিন` : `Vote ${symbol.en}`}
+      </p>
+    </div>
+  );
+}
+
+/** Top bar: the candidate's short name with the symbol's name under it, and its picture where the phone is wide enough. */
+export function SymbolWordmark({ lang, name }: { lang: "bn" | "en"; name: string }) {
+  if (!symbol) return <span className="truncate font-display text-[22px] max-[359px]:text-[19px] font-extrabold tracking-tight text-brand">{name}</span>;
+  return (
+    <>
+      <span className="min-w-0 font-display leading-none whitespace-nowrap">
+        <span className="block truncate text-[20px] leading-[1.1] font-extrabold tracking-tight text-brand">{name}</span>
+        <span className="block truncate text-[12px] leading-[1.25] font-semibold text-ink/75">{markOf(lang)}</span>
+      </span>
+      <img src={symbol.artSmall} alt="" className="h-8 w-10 shrink-0 object-contain max-[411px]:hidden" />
+    </>
   );
 }
 
@@ -37,14 +66,15 @@ export function SymbolBanner({ lang, date, className }: { lang: "bn" | "en"; dat
 export function PlateOverlay({ spec, width, height, thumbRatio }: { spec: PlateSpec; width: number; height: number; thumbRatio: number }) {
   if (!symbol) return null;
   // the picture covers the thumb: a wider one (square poster) is cut equally left and right
+  const open = spec.style === "open";
   const shownW = Math.min(width, height * thumbRatio), cut = (width - shownW) / 2;
   const x = Math.max(spec.x - cut, width * 0.02);
   return (
-    <span aria-hidden className="absolute flex flex-col overflow-hidden rounded-[3px] bg-white shadow-sm"
+    <span aria-hidden className={clsx("absolute flex flex-col", !open && "overflow-hidden rounded-[3px] bg-white shadow-sm")}
       style={{ left: `${(x / shownW) * 100}%`, top: `${(spec.y / height) * 100}%`, width: `${(spec.w / shownW) * 100}%`, height: `${(spec.h / height) * 100}%`,
-        outline: `1px solid ${spec.edge ?? plateColors.edge}`, rotate: `${spec.rotate ?? 0}deg` }}>
+        outline: open ? undefined : `1px solid ${spec.edge ?? plateColors.edge}`, rotate: `${spec.rotate ?? 0}deg` }}>
       <img src={symbol.artSmall} alt="" className="min-h-0 w-full flex-1 object-contain p-px" />
-      <span style={{ height: `${STRIP * 100}%`, background: spec.strip ?? plateColors.strip }} />
+      <span style={{ visibility: open ? "hidden" : undefined, height: `${STRIP * 100}%`, background: spec.strip ?? plateColors.strip }} />
     </span>
   );
 }
