@@ -13,7 +13,7 @@ import { manifesto } from "@/content/manifesto";
 import { biography } from "@/content/biography";
 import { CandidateJsonLd } from "@/features/seo/json-ld";
 import { InstallButton } from "@/features/install/install-button";
-import { SymbolBanner, SymbolDisc, PlateOverlay, DiscOverlay } from "@/features/symbol/symbol-ui";
+import { SymbolBanner, SymbolDisc, MedalOverlay, DiscOverlay } from "@/features/symbol/symbol-ui";
 import { symbol } from "@/features/symbol/symbols";
 import { symbolSpots } from "@/features/profile-frame/frames";
 import { KomolFeed } from "@/features/komol-posts/komol-feed";
@@ -143,7 +143,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <Link href={localePath(lang, "/poster")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
               <span className="relative block h-[70px] w-14 shrink-0 overflow-hidden rounded-md">
                 <Image src={templateAsset("n1", "thumb")} alt="" width={56} height={70} className="h-[70px] w-14 object-cover" />
-                <PlateOverlay spec={templates[0].symbol} width={1080} height={1350} thumbRatio={0.8} />
+                <MedalOverlay spec={templates[0].symbol} width={1080} height={1350} thumbRatio={0.8} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{h.posterTitle}</span>

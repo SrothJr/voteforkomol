@@ -23,7 +23,9 @@ export const symbol: ElectionSymbol | null = site.symbol && {
 };
 
 /** White plate with the symbol and its name in a coloured strip, in picture pixels. */
-export type PlateSpec = { x: number; y: number; w: number; h: number; rotate?: number; edge?: string; strip?: string; ink?: string; /** "open": no plate; the symbol stands in the picture on a soft light, its name under it. */ style?: "open" };
+export type PlateSpec = { x: number; y: number; w: number; h: number; rotate?: number; edge?: string; strip?: string; ink?: string; };
+/** The large round medal on Komol's chest (posters, slip): r = outer radius; the name ribbon crosses its lower edge. */
+export type MedalSpec = { cx: number; cy: number; r: number; edge?: string; strip?: string; ink?: string };
 export const plateColors = { edge: "#f0c040", strip: "#0a5c33", ink: "#ffffff" };
 /** Height of the name strip as a share of the plate. */
 export const STRIP = 0.25;

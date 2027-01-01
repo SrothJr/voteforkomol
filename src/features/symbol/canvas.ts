@@ -3,7 +3,7 @@
 // The election symbol on canvas pictures (posters, frames, photocards, slip). Always on white, like on the ballot paper.
 
 import { drawCenteredLine } from "@/lib/canvas-text";
-import { plateColors, STRIP, symbol, type PlateSpec } from "./symbols";
+import { plateColors, STRIP, symbol, type MedalSpec, type PlateSpec } from "./symbols";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -33,7 +33,6 @@ function contain(ctx: Ctx, img: HTMLImageElement, cx: number, cy: number, w: num
 export function drawSymbolPlate(ctx: Ctx, img: HTMLImageElement | null, o: PlateSpec & { family: string; weight?: number; caption?: string }) {
   if (!img || !symbol) return;
   const { w, h } = o, c = { ...plateColors, ...(o.edge && { edge: o.edge }), ...(o.strip && { strip: o.strip }), ...(o.ink && { ink: o.ink }) };
-  if (o.style === "open") return drawOpenSymbol(ctx, img, o);
   const r = h * 0.13, line = Math.max(3, h * 0.024), strip = h * STRIP;
   ctx.save();
   ctx.translate(o.x + w / 2, o.y + h / 2);
@@ -55,19 +54,27 @@ export function drawSymbolPlate(ctx: Ctx, img: HTMLImageElement | null, o: Plate
   ctx.restore();
 }
 
-/** No plate: a soft white light in the scene, the symbol on it, its name under it (for bright, calm backgrounds). */
-function drawOpenSymbol(ctx: Ctx, img: HTMLImageElement, o: PlateSpec & { family: string; weight?: number; caption?: string }) {
-  const { x, y, w, h } = o, cx = x + w / 2, strip = h * STRIP, cy = y + (h - strip) / 2, rx = w * 0.72, ry = h * 0.52;
+/** Large medal: the highlight of a picture. With `family` its name stands on a ribbon across the lower edge. */
+export function drawSymbolMedal(ctx: Ctx, img: HTMLImageElement | null, o: MedalSpec & { family?: string; weight?: number }) {
+  if (!img || !symbol) return;
+  const { cx, cy, r } = o, edge = o.edge ?? plateColors.edge, ring = r * 0.065;
+  const disc = (radius: number, fill: string) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill(); };
   ctx.save();
+  ctx.shadowColor = "rgba(0,20,8,0.45)"; ctx.shadowBlur = r * 0.28; ctx.shadowOffsetY = r * 0.07;
+  disc(r, edge);
+  ctx.restore();
+  disc(r - ring, "#fff");
+  const inner = r - ring, k = discFit(img.width / img.height) * inner * 1.07; // drawings have empty corners, so a little over the exact fit
+  // with a ribbon the picture moves up a little, into the free part of the circle
+  contain(ctx, img, cx, cy - (o.family ? r * 0.1 : 0), k * 2, k * (o.family ? 1.84 : 2));
+  if (!o.family) return;
+  const w = r * 1.9, h = r * 0.36, x = cx - w / 2, y = cy + r - h * 0.82;
   ctx.save();
-  ctx.translate(cx, y + h / 2); ctx.scale(rx, ry); // stays within the symbol's own height, so nothing around it is washed out
-  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-  for (const [at, a] of [[0, 0.95], [0.4, 0.8], [0.7, 0.3], [1, 0]]) light.addColorStop(at, `rgba(255,252,240,${a})`);
-  ctx.fillStyle = light; ctx.fillRect(-1, -1, 2, 2);
+  ctx.shadowColor = "rgba(0,20,8,0.35)"; ctx.shadowBlur = r * 0.1; ctx.shadowOffsetY = r * 0.03;
+  ctx.fillStyle = o.strip ?? plateColors.strip; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
   ctx.restore();
-  contain(ctx, img, cx, cy, w, h - strip);
-  drawCenteredLine(ctx, o.caption ?? `${symbol!.bn} মার্কা`, o.weight ?? 800, o.family, Math.round(strip * 0.7), w, o.ink ?? plateColors.strip, cx, y + h - strip * 0.42);
-  ctx.restore();
+  ctx.lineWidth = Math.max(2, ring * 0.4); ctx.strokeStyle = edge; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.stroke();
+  drawCenteredLine(ctx, `${symbol.bn} মার্কা`, o.weight ?? 800, o.family, Math.round(h * 0.66), w - h * 0.7, o.ink ?? plateColors.ink, cx, y + h / 2 + h * 0.03);
 }
 
 /** Round white badge, for the small places (profile picture frames). */

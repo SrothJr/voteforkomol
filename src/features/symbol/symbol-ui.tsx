@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { plateColors, STRIP, symbol, type PlateSpec } from "./symbols";
+import { plateColors, symbol, type MedalSpec } from "./symbols";
 
 // The election symbol in the pages. Everything here renders nothing while site.symbol is null.
 /* eslint-disable @next/next/no-img-element -- small static pictures, no resizing service */
@@ -62,19 +62,17 @@ export function SymbolWordmark({ lang, name }: { lang: "bn" | "en"; name: string
   );
 }
 
-/** The plate on a template's little preview picture (the pictures themselves are stored without a symbol). */
-export function PlateOverlay({ spec, width, height, thumbRatio }: { spec: PlateSpec; width: number; height: number; thumbRatio: number }) {
+/** The medal on a template's little preview picture (the pictures themselves are stored without a symbol). */
+export function MedalOverlay({ spec, width, height, thumbRatio }: { spec: MedalSpec; width: number; height: number; thumbRatio: number }) {
   if (!symbol) return null;
   // the picture covers the thumb: a wider one (square poster) is cut equally left and right
-  const open = spec.style === "open";
-  const shownW = Math.min(width, height * thumbRatio), cut = (width - shownW) / 2;
-  const x = Math.max(spec.x - cut, width * 0.02);
+  const shownW = Math.min(width, height * thumbRatio), cut = (width - shownW) / 2, { cx, cy, r } = spec;
+  const left = Math.max(cx - r - cut, width * 0.02);
   return (
-    <span aria-hidden className={clsx("absolute flex flex-col", !open && "overflow-hidden rounded-[3px] bg-white shadow-sm")}
-      style={{ left: `${(x / shownW) * 100}%`, top: `${(spec.y / height) * 100}%`, width: `${(spec.w / shownW) * 100}%`, height: `${(spec.h / height) * 100}%`,
-        outline: open ? undefined : `1px solid ${spec.edge ?? plateColors.edge}`, rotate: `${spec.rotate ?? 0}deg` }}>
-      <img src={symbol.artSmall} alt="" className="min-h-0 w-full flex-1 object-contain p-px" />
-      <span style={{ visibility: open ? "hidden" : undefined, height: `${STRIP * 100}%`, background: spec.strip ?? plateColors.strip }} />
+    <span aria-hidden className="absolute flex items-center justify-center rounded-full bg-white shadow-sm"
+      style={{ left: `${(left / shownW) * 100}%`, top: `${((cy - r) / height) * 100}%`, width: `${((r * 2) / shownW) * 100}%`, height: `${((r * 2) / height) * 100}%`,
+        outline: `1.5px solid ${spec.edge ?? plateColors.edge}`, outlineOffset: "-1px" }}>
+      <img src={symbol.artSmall} alt="" className="size-[76%] object-contain" />
     </span>
   );
 }

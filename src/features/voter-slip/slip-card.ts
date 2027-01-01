@@ -8,7 +8,7 @@
 import { CARD_H, CARD_W, clipLine, fitLine, loadFonts, loadImage, readFonts, type Ctx, type Fonts } from "@/features/photocard/canvas-kit";
 import { wrapText } from "@/features/photocard/layout";
 import { site, toBnDigits } from "@/lib/site";
-import { drawSymbolPlate, loadSymbolArt } from "@/features/symbol/canvas";
+import { drawSymbolMedal, loadSymbolArt } from "@/features/symbol/canvas";
 import { symbol } from "@/features/symbol/symbols";
 import type { VoterResult } from "./types";
 
@@ -44,6 +44,7 @@ const S = {
   role: "চেয়ারম্যান পদপ্রার্থী",
   sloganLead: "কমল ভাইকে",
   sloganRest: " চেয়ারম্যান হিসেবে দেখতে চাই",
+  voteLead: "২১ তারিখ সারাদিন, কমল ভাইকে",
   source: "ভোটার তালিকা: বাংলাদেশ নির্বাচন কমিশন",
 };
 
@@ -84,7 +85,7 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   ctx.textBaseline = "middle";
   background(ctx);
   header(ctx, f);
-  komolPanel(ctx, f, cutout, photo);
+  komolPanel(ctx, f, cutout, photo, art);
   details(ctx, f, v);
   footer(ctx, f, art);
   return canvas;
@@ -139,7 +140,7 @@ function header(ctx: Ctx, f: Fonts) {
   text(ctx, S.voteDay, right, 134, { family: f.body, weight: 500, max: 22, min: 18, w: 270, color: GOLD, align: "right" });
 }
 
-function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null, photo: { faceAt: number }) {
+function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null, photo: { faceAt: number }, art: HTMLImageElement | null) {
   const p = PANEL;
   ctx.save();
   ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, R); ctx.clip();
@@ -162,14 +163,16 @@ function komolPanel(ctx: Ctx, f: Fonts, cutout: HTMLImageElement | null, photo: 
   }
 
   // name as a caption over a dark fade at the bottom of the photo
-  const fadeH = 230;
+  const fadeH = 215;
   const fade = ctx.createLinearGradient(0, p.y + p.h - fadeH, 0, p.y + p.h);
   fade.addColorStop(0, "rgba(6,58,31,0)"); fade.addColorStop(0.55, "rgba(6,58,31,0.82)"); fade.addColorStop(1, "rgba(6,58,31,0.96)");
   ctx.fillStyle = fade; ctx.fillRect(p.x, p.y + p.h - fadeH, p.w, fadeH);
   ctx.restore();
-  text(ctx, S.candidate, cx, p.y + p.h - 112, { family: f.display, weight: 800, max: 50, min: 34, w: p.w - 60, color: "#ffffff", align: "center" });
-  ctx.fillStyle = GOLD; ctx.fillRect(cx - 30, p.y + p.h - 74, 60, 4);
-  text(ctx, S.role, cx, p.y + p.h - 40, { family: f.body, weight: 600, max: 28, min: 20, w: p.w - 60, color: GOLD, align: "center" });
+  const nx = p.x + 28, nw = p.w - 56;
+  text(ctx, S.role, nx, p.y + p.h - 100, { family: f.body, weight: 600, max: 27, min: 20, w: 240, color: GOLD });
+  text(ctx, S.candidate, nx, p.y + p.h - 48, { family: f.display, weight: 800, max: 50, min: 34, w: nw, color: "#ffffff" });
+  // the symbol, large on his left chest: the first thing the eye lands on
+  drawSymbolMedal(ctx, art, { cx: p.x + p.w - 144, cy: p.y + p.h - 250, r: 136, edge: GOLD });
 }
 
 type Field = { label: string; value: string; size: number; min: number; weight: number; maxLines: number; family: "display" | "body"; color?: string };
@@ -255,11 +258,9 @@ function footer(ctx: Ctx, f: Fonts, art: HTMLImageElement | null) {
   const y = FOOT_Y;
   ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, y, W, H - y);
   if (art && symbol) {
-    // the symbol to look for on the ballot paper, and the message beside it
-    drawSymbolPlate(ctx, art, { x: M, y: y - 8, w: 176, h: 148, family: f.display });
-    const x = M + 176 + 30, w = W - M - x;
-    text(ctx, S.sloganLead + S.sloganRest, x, y + 40, { family: f.body, weight: 600, max: 32, min: 24, w, color: "#ffffff" });
-    text(ctx, `${symbol.bn} মার্কায় ভোট দিন`, x, y + 102, { family: f.display, weight: 800, max: 62, min: 40, w, color: GOLD });
+    // one sentence over two lines; the symbol itself is on Komol's photo
+    text(ctx, S.voteLead, W / 2, y + 32, { family: f.body, weight: 600, max: 35, min: 26, w: W - 2 * M, color: "#ffffff", align: "center" });
+    text(ctx, `${symbol.bn} মার্কায় ভোট দিন`, W / 2, y + 110, { family: f.display, weight: 800, max: 74, min: 40, w: W - 2 * M, color: GOLD, align: "center" });
   } else slogan(ctx, f, y);
   ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, y + 158, W - 2 * M, 2);
   const by = y + 190;

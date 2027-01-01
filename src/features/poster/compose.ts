@@ -3,7 +3,7 @@
 import type { PosterTemplate, TagSpec } from "./templates";
 import type { PreparedPhoto } from "./vision";
 import { drawCenteredLine } from "@/lib/canvas-text";
-import { drawSymbolPlate } from "@/features/symbol/canvas";
+import { drawSymbolMedal } from "@/features/symbol/canvas";
 
 export type Adjust = { dx: number; dy: number; zoom: number; bright: number };
 export const defaultAdjust: Adjust = { dx: 0, dy: 0, zoom: 1, bright: 1 };
@@ -138,5 +138,5 @@ export function composePoster(
   ctx.drawImage(layers.above, 0, 0, t.width, t.height);
   drawTag(ctx, t.tag, name.trim(), role.trim(), fonts);
   const noto = t.tag.font === "noto" && fonts.noto;
-  drawSymbolPlate(ctx, symbolArt, { ...t.symbol, family: noto || fonts.display, weight: noto ? 700 : 800 });
+  drawSymbolMedal(ctx, symbolArt, { ...t.symbol, family: noto || fonts.display, weight: noto ? 700 : 800 });
 }
