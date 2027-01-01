@@ -2,6 +2,7 @@ import { biography } from "@/content/biography";
 import { phones, social } from "@/content/contact";
 import { faq } from "@/content/faq";
 import { manifesto } from "@/content/manifesto";
+import { fillSymbol } from "@/features/symbol/symbols";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -11,7 +12,7 @@ export function GET() {
   const b = biography.en, m = manifesto.en, mb = manifesto.bn, u = site.url;
   const text = `# Vote for Komol: Foysal Inam Komol (ফয়সল ইনাম কমল)
 
-> Official campaign website of Foysal Inam Komol (ফয়সল ইনাম কমল, "Komol Bhai"), chairman candidate for 6 No. Rajganj Union Parishad, Begumganj, Noakhali, Bangladesh. Election day: 21 January 2027.
+> Official campaign website of Foysal Inam Komol (ফয়সল ইনাম কমল, "Komol Bhai"), chairman candidate for 6 No. Rajganj Union Parishad, Begumganj, Noakhali, Bangladesh. Election day: 21 January 2027.${fillSymbol("{symbolFactEn}{symbolFact}")}
 
 ## Leadership and character (in the campaign's words)
 - Clean background: he has never been involved in corruption and has consistently spoken out against it.

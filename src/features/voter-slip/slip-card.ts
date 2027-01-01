@@ -8,6 +8,8 @@
 import { CARD_H, CARD_W, clipLine, fitLine, loadFonts, loadImage, readFonts, type Ctx, type Fonts } from "@/features/photocard/canvas-kit";
 import { wrapText } from "@/features/photocard/layout";
 import { site, toBnDigits } from "@/lib/site";
+import { drawSymbolPlate, loadSymbolArt } from "@/features/symbol/canvas";
+import { symbol } from "@/features/symbol/symbols";
 import type { VoterResult } from "./types";
 
 const W = CARD_W, H = CARD_H;
@@ -71,9 +73,10 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d")!;
   const photo = pickPhoto();
-  const [cutout, own] = await Promise.all([
+  const [cutout, own, art] = await Promise.all([
     loadImage(photo.src).catch(() => loadImage("/img/komol-cutout.webp")).catch(() => null),
     loadSlipFonts(),
+    loadSymbolArt(),
   ]);
   const siteFonts = readFonts();
   const f: Fonts = own ? { display: `"SlipAnek", "SlipNoto", ${siteFonts.display}`, body: `"SlipNoto", ${siteFonts.body}` } : siteFonts;
@@ -83,7 +86,7 @@ export async function drawSlip(v: SlipInput): Promise<HTMLCanvasElement> {
   header(ctx, f);
   komolPanel(ctx, f, cutout, photo);
   details(ctx, f, v);
-  footer(ctx, f);
+  footer(ctx, f, art);
   return canvas;
 }
 
@@ -248,9 +251,23 @@ export function fitWrapped(ctx: Ctx, value: string, family: string, weight: numb
   return { lines: kept, fontSize: min, lineH: Math.round(min * 1.32) };
 }
 
-function footer(ctx: Ctx, f: Fonts) {
+function footer(ctx: Ctx, f: Fonts, art: HTMLImageElement | null) {
   const y = FOOT_Y;
   ctx.fillStyle = GREEN_DARK; ctx.fillRect(0, y, W, H - y);
+  if (art && symbol) {
+    // the symbol to look for on the ballot paper, and the message beside it
+    drawSymbolPlate(ctx, art, { x: M, y: y - 8, w: 176, h: 148, family: f.display });
+    const x = M + 176 + 30, w = W - M - x;
+    text(ctx, S.sloganLead + S.sloganRest, x, y + 40, { family: f.body, weight: 600, max: 32, min: 24, w, color: "#ffffff" });
+    text(ctx, `${symbol.bn} মার্কায় ভোট দিন`, x, y + 102, { family: f.display, weight: 800, max: 62, min: 40, w, color: GOLD });
+  } else slogan(ctx, f, y);
+  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, y + 158, W - 2 * M, 2);
+  const by = y + 190;
+  text(ctx, S.source, M, by, { family: f.body, weight: 500, max: 23, min: 18, w: 560, color: "rgba(255,255,255,0.7)" });
+  text(ctx, site.url.replace(/^https?:\/\//, ""), W - M, by, { family: f.body, weight: 600, max: 23, min: 18, w: 420, color: GOLD, align: "right" });
+}
+
+function slogan(ctx: Ctx, f: Fonts, y: number) {
   // one calm line: name in gold, the rest in white
   const lead = S.sloganLead, rest = S.sloganRest;
   let size = 46;
@@ -264,10 +281,6 @@ function footer(ctx: Ctx, f: Fonts) {
   ctx.textAlign = "left"; ctx.textBaseline = "middle";
   ctx.fillStyle = GOLD; ctx.fillText(lead, x0, ly);
   ctx.fillStyle = "#ffffff"; ctx.fillText(rest, x0 + lw, ly);
-  ctx.fillStyle = "rgba(255,255,255,0.16)"; ctx.fillRect(M, y + 148, W - 2 * M, 2);
-  const by = y + 186;
-  text(ctx, S.source, M, by, { family: f.body, weight: 500, max: 23, min: 18, w: 560, color: "rgba(255,255,255,0.7)" });
-  text(ctx, site.url.replace(/^https?:\/\//, ""), W - M, by, { family: f.body, weight: 600, max: 23, min: 18, w: 420, color: GOLD, align: "right" });
 }
 
 /** One line, shrunk (then cut) to fit `w`. `x` = left edge / centre / right edge by `align`. */

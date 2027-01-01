@@ -1,4 +1,4 @@
-import { templateAsset } from "@/features/poster/templates";
+import { templateAsset, templates } from "@/features/poster/templates";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/link";
@@ -13,6 +13,9 @@ import { manifesto } from "@/content/manifesto";
 import { biography } from "@/content/biography";
 import { CandidateJsonLd } from "@/features/seo/json-ld";
 import { InstallButton } from "@/features/install/install-button";
+import { SymbolBanner, SymbolDisc, PlateOverlay, DiscOverlay } from "@/features/symbol/symbol-ui";
+import { symbol } from "@/features/symbol/symbols";
+import { symbolSpots } from "@/features/profile-frame/frames";
 import { KomolFeed } from "@/features/komol-posts/komol-feed";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -51,18 +54,21 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </div>
         </div>
         <div className="relative z-10 -mt-16 flex flex-col items-center px-4 text-center">
-          <Image
-            src="/img/komol-avatar.webp" alt={t.candidate.name} width={144} height={144} priority
-            className="size-36 rounded-full border-4 border-card bg-card object-cover shadow-md"
-          />
+          <div className="relative">
+            <Image
+              src="/img/komol-avatar.webp" alt={t.candidate.name} width={144} height={144} priority
+              className="size-36 rounded-full border-4 border-card bg-card object-cover shadow-md"
+            />
+            <SymbolDisc className="absolute -right-3 bottom-0 size-15 shadow-md ring-3 ring-gold" />
+          </div>
           <h1 className="mt-2 font-display text-[28px] leading-tight font-extrabold">{t.candidate.name}</h1>
           <p className="mt-0.5 text-[17px] font-semibold text-brand">{t.candidate.role}</p>
           <p className="flex items-center gap-1 text-[15px] text-muted">
             <MapPin className="size-4 shrink-0" aria-hidden /> {t.candidate.area}
           </p>
-          <p className="mt-2 flex items-center gap-1.5 rounded-full bg-gold-soft px-3.5 py-1 font-display text-[15px] font-bold text-[#3d2f00]">
+          {symbol ? <SymbolBanner lang={lang} date={h.electionDay} className="mt-3.5 w-full" /> : <p className="mt-2 flex items-center gap-1.5 rounded-full bg-gold-soft px-3.5 py-1 font-display text-[15px] font-bold text-[#3d2f00]">
             <CalendarDays className="size-4 shrink-0 text-[#8a6d00]" aria-hidden /> {h.electionDay}
-          </p>
+          </p>}
           <div className="mt-4 grid w-full grid-cols-[1fr_auto] gap-2">
             <Link href={localePath(lang, "/poster")}
               className="flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[17px] font-bold text-white shadow-sm active:bg-brand-dark">
@@ -135,7 +141,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <ul className="divide-y divide-line">
           <li>
             <Link href={localePath(lang, "/poster")} className="flex items-center gap-3 px-4 py-3 active:bg-page">
-              <Image src={templateAsset("n1", "thumb")} alt="" width={56} height={70} className="h-[70px] w-14 rounded-md object-cover" />
+              <span className="relative block h-[70px] w-14 shrink-0 overflow-hidden rounded-md">
+                <Image src={templateAsset("n1", "thumb")} alt="" width={56} height={70} className="h-[70px] w-14 object-cover" />
+                <PlateOverlay spec={templates[0].symbol} width={1080} height={1350} thumbRatio={0.8} />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{h.posterTitle}</span>
                 <span className="block text-[15px] leading-snug text-muted">{h.posterDesc}</span>
@@ -145,7 +154,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </li>
           <li>
             <Link href={localePath(lang, "/poster/frame")} prefetch={false} className="flex items-center gap-3 px-4 py-3 active:bg-page">
-              <Image src="/frames/f5-thumb.webp" alt="" width={56} height={56} className="size-14 rounded-full bg-chip object-cover" />
+              <span className="relative block size-14 shrink-0">
+                <Image src="/frames/f5-thumb.webp" alt="" width={56} height={56} className="size-14 rounded-full bg-chip object-cover" />
+                <DiscOverlay {...symbolSpots.f5} size={1080} />
+              </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-bold">{h.frameTitle}</span>
                 <span className="block text-[15px] leading-snug text-muted">{h.frameDesc}</span>

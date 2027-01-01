@@ -1,5 +1,11 @@
+/** Election symbols (মার্কা) the site has artwork for: see src/features/symbol/symbols.ts. */
+export type SymbolId = "motorcycle" | "table-clock" | "duck";
+
 /** Campaign facts used across the site. Change here, not in components. */
 export const site = {
+  // ▼▼ THE ELECTION SYMBOL. This one line changes it everywhere: pages, posters, frames, photocards, slip, link previews, FAQ.
+  // PLACEHOLDER until the returning officer allots it (after 4 Jan 2027). null = the site shows no symbol at all.
+  symbol: "motorcycle" as SymbolId | null,
   url: "https://voteforkomol.srjr.workers.dev", // Cloudflare workers.dev address; change when a custom domain is added
   electionDate: "2027-01-21T08:00:00+06:00", // polls open 8 AM Bangladesh time
   // Cloudflare Turnstile (spam check on public forms). Site keys are public, safe to ship.

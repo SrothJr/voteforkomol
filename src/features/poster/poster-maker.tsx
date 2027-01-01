@@ -12,6 +12,8 @@ import { CropDialog } from "./crop-dialog";
 import { ShareSheet } from "@/components/share-sheet";
 import { useShareUi } from "@/components/share-image-ui";
 import { loadImage } from "@/lib/load-image";
+import { loadSymbolArt } from "@/features/symbol/canvas";
+import { PlateOverlay } from "@/features/symbol/symbol-ui";
 import { track } from "@/features/stats/track";
 import { canvasToBlob, nextFileName, saveBlob, shareImage, type ShareTarget } from "@/lib/share-image";
 
@@ -95,10 +97,10 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
         document.fonts.load(`800 40px ${fonts.display}`),
         document.fonts.load(`700 26px ${fonts.body}`),
       ]).catch(() => {});
-      const [layers, sil] = await Promise.all([loadLayers(tpl.id), loadSilhouette()]);
+      const [layers, sil, symbolArt] = await Promise.all([loadLayers(tpl.id), loadSilhouette(), loadSymbolArt()]);
       if (cancelled || !canvasRef.current) return;
       const shownName = name || (photo ? "" : t.yourName);
-      composePoster(canvasRef.current, tpl, layers, photo ?? sil, photo ? adjust : defaultAdjust, shownName, role || t.defaultRole, fonts);
+      composePoster(canvasRef.current, tpl, layers, photo ?? sil, photo ? adjust : defaultAdjust, shownName, role || t.defaultRole, fonts, symbolArt);
     })();
     return () => { cancelled = true; };
   }, [tpl, photo, adjust, name, role, t]);
@@ -310,6 +312,7 @@ export function PosterMaker({ t, lang }: { t: T; lang: "bn" | "en" }) {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={templateAsset(x.id, "thumb")} alt="" width={76} height={95}
                         className="block h-[95px] w-[76px] object-cover" loading="lazy" />
+                      <PlateOverlay spec={x.symbol} width={x.width} height={x.height} thumbRatio={76 / 95} />
                       {x.id === tplId && <CircleCheck className="absolute top-1 right-1 size-5 rounded-full bg-white text-brand" aria-hidden />}
                     </button>
                   ))}

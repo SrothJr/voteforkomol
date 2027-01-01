@@ -6,6 +6,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { redirect } from "next/navigation";
 import { localePath } from "@/i18n/config";
 import { site } from "@/lib/site";
+import { SymbolDisc } from "@/features/symbol/symbol-ui";
 import { KenoKomolApp } from "@/features/supporters/keno-komol-app";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/keno-komol">): Promise<Metadata> {
@@ -28,6 +29,7 @@ export default async function KenoKomolPage({ params }: PageProps<"/[lang]/keno-
         <div className="flex items-center gap-3">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/15"><MessageSquareHeart className="size-7" aria-hidden /></span>
           <h1 className="font-display text-[30px] leading-tight font-extrabold">{t.keno.title}</h1>
+          <SymbolDisc className="ml-auto size-17 shrink-0 shadow-lg ring-3 ring-gold" />
         </div>
         <p className="mt-2 text-[16px] leading-snug text-white/90">{t.keno.subtitle}</p>
       </section>

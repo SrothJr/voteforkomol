@@ -5,6 +5,7 @@ import "../globals.css";
 import { isLocale, locales, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { site } from "@/lib/site";
+import { defaultImage } from "@/lib/page-meta";
 import { TopBar } from "@/components/top-bar";
 import { BottomNav } from "@/components/bottom-nav";
 import { WebAnalytics } from "@/components/web-analytics";
@@ -50,8 +51,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     manifest: "/manifest.webmanifest", // a static file (free), not a route: browsers fetch it on every visit
     appleWebApp: { title: t.candidate.short, capable: true, statusBarStyle: "default" },
     alternates: { languages: { bn: localePath("bn"), en: localePath("en") } },
-    openGraph: { title: t.meta.title, description: t.meta.description, images: [{ url: "/img/og-komol.jpg", width: 1200, height: 630, alt: t.meta.title }], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
-    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: ["/img/og-komol.jpg"] },
+    openGraph: { title: t.meta.title, description: t.meta.description, images: [{ url: defaultImage, width: 1200, height: 630, alt: t.meta.title }], locale: lang === "bn" ? "bn_BD" : "en_US", type: "website" },
+    twitter: { card: "summary_large_image", title: t.meta.title, description: t.meta.description, images: [defaultImage] },
   };
 }
 

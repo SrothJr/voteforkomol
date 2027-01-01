@@ -7,6 +7,6 @@ export function cardStrings(t: Dictionary["photocard"], candidate: { name: strin
   return {
     candidateName: candidate.name, role: candidate.role, union: t.union, voteDate: t.voteDate,
     url: site.url.replace(/^https?:\/\//, ""),
-    supporterLabel: t.supporterLabel, komolLabel: t.komolLabel, speechLabel: t.speechLabel, kenoTitle: t.kenoTitle,
+    supporterLabel: t.supporterLabel, komolLabel: t.komolLabel, speechLabel: t.speechLabel, kenoTitle: t.kenoTitle, symbolCaption: t.symbolCaption,
   };
 }

@@ -5,6 +5,7 @@ import { Award, BookOpen, Flag, GraduationCap, HandHeart, HeartHandshake, Scroll
 import { isLocale, localePath, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { CandidateJsonLd } from "@/features/seo/json-ld";
+import { SymbolDisc } from "@/features/symbol/symbol-ui";
 import { biography, type BioIcon } from "@/content/biography";
 
 const icons: Record<BioIcon, LucideIcon> = {
@@ -40,6 +41,7 @@ export default async function AboutPage({ params }: PageProps<"/[lang]/about">) 
           <Image src="/img/komol-cutout.webp" alt={t.candidate.name} width={150} height={210} priority
             className="h-[210px] w-auto object-contain object-bottom drop-shadow-[0_0_14px_rgba(255,255,255,.45)]" />
         </div>
+        <SymbolDisc className="absolute right-3 bottom-3 size-17 shadow-lg ring-3 ring-gold" />
       </section>
 
       {/* Quick facts */}

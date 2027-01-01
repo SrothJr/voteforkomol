@@ -2,6 +2,8 @@
 // this small list is what the page itself needs to show the choices.
 // The little pictures in public/img/photocard/ (<id>.webp, s-<id>.webp for supporters) are real cards, re-export them when a design changes.
 
+import { symbol } from "@/features/symbol/symbols";
+
 export const templateIds = ["photo", "news", "emerald", "sun", "flag", "red", "paper"] as const;
 export type TemplateId = (typeof templateIds)[number];
 
@@ -16,4 +18,5 @@ export const supporterTemplates = templateIds.filter((id): id is SupporterTempla
 export const defaultTemplate = (postId: number, ids: readonly TemplateId[]): TemplateId =>
   ids.includes("photo") ? "photo" : ids[postId % ids.length];
 
-export const thumbUrl = (id: TemplateId, kind: "komol" | "supporter") => `/img/photocard/${kind === "supporter" ? "s-" : ""}${id}.webp`;
+/** One set per election symbol (in a folder named after it), plus the plain set for "no symbol". */
+export const thumbUrl = (id: TemplateId, kind: "komol" | "supporter") => `/img/photocard/${symbol ? `${symbol.id}/` : ""}${kind === "supporter" ? "s-" : ""}${id}.webp`;

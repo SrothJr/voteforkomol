@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { localePath, type Locale } from "@/i18n/config";
+import { symbol } from "@/features/symbol/symbols";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
 const size = { width: 1200, height: 630 };
-const defaultImage = "/img/og-komol.jpg";
+/** Pictures with the election symbol live in a folder named after it; the plain ones are for "no symbol". */
+const og = (name: string) => (symbol ? `/img/og/${symbol.id}/${name}.jpg` : `/img/og-${name}.jpg`);
+export const defaultImage = og("komol");
 /** Pages with their own preview picture. Facebook/WhatsApp cache by address: rename the file when the picture changes. */
 const pageImages: Partial<Record<keyof Dictionary["previews"], Record<Locale, string>>> = {
-  keno: { bn: "/img/og-keno-bn.jpg", en: "/img/og-keno-en.jpg" },
-  probashi: { bn: "/img/og-probashi-bn.jpg", en: "/img/og-probashi-en.jpg" },
+  keno: { bn: og("keno-bn"), en: og("keno-en") },
+  probashi: { bn: og("probashi-bn"), en: og("probashi-en") },
 };
 
 /**

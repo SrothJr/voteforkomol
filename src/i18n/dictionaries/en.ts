@@ -3,8 +3,8 @@ import type { Dictionary } from "./bn";
 const en: Dictionary = {
   meta: {
     searchTitle: "Vote for Komol · Foysal Inam Komol, Rajganj Union Chairman Candidate",
-    searchDescription: "Foysal Inam Komol (Komol Bhai) is a chairman candidate for 6 No. Rajganj Union, Begumganj, Noakhali. Election: 21 January 2027. Read his biography, manifesto and 12 priorities.",
-    title: "Foysal Inam Komol · Chairman Candidate",
+    searchDescription: "Foysal Inam Komol (Komol Bhai) is a chairman candidate for 6 No. Rajganj Union, Begumganj, Noakhali. Election: 21 January 2027.{symbolFactEn} Read his biography, manifesto and 12 priorities.",
+    title: "Foysal Inam Komol · Chairman Candidate{symbolTitleEn}",
     description: "Foysal Inam Komol, chairman candidate for 6 No. Rajganj Union, Begumganj, Noakhali. Make a supporter poster and get voting information.",
   },
   candidate: {
@@ -85,8 +85,8 @@ const en: Dictionary = {
     captionTitle: "Pick a caption",
     noCaption: "No caption",
     captions: [
-      "আমি কমল ভাইয়ের সাথে আছি! ২১শে জানুয়ারি ২০২৭, ৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচনে চেয়ারম্যান পদে ফয়সল ইনাম কমল ভাইকে ভোট দিন।",
-      "I'm with Komol Bhai! On 21 January 2027, vote for Foysal Inam Komol for Chairman of 06 No. Rajganj Union Parishad.",
+      "আমি কমল ভাইয়ের সাথে আছি! ২১শে জানুয়ারি ২০২৭, ৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচনে চেয়ারম্যান পদে ফয়সল ইনাম কমল ভাইকে {symbolVote}ভোট দিন।",
+      "I'm with Komol Bhai! On 21 January 2027, vote for Foysal Inam Komol{symbolVoteEn} for Chairman of 06 No. Rajganj Union Parishad.",
       "Rajganj wants Komol Bhai as Chairman. Make your own poster too:",
     ],
     captionCopied: "Caption copied — long-press the text box in {app} and tap Paste",
@@ -98,7 +98,7 @@ const en: Dictionary = {
     reset: "Reset",
     download: "Download",
     shareBtn: "Share",
-    shareText: "I'm with Komol Bhai! Make your poster too:",
+    shareText: "I'm with Komol Bhai!{symbolFactEn} Make your poster too:",
     saved: "Poster saved!",
     longPress: "Press and hold the image, then tap \"Save image\".",
     noFace: "We couldn't find a face in this photo. Adjust it with the buttons below, or try another photo.",
@@ -331,7 +331,7 @@ const en: Dictionary = {
     manifesto: { title: "Election manifesto — Foysal Inam Komol", description: "Roads, education, health, jobs — Komol Bhai's 12 priorities for Rajganj." },
     about: { title: "About — Foysal Inam Komol", description: "A son of Rajganj: his grandfather was a UP member, his father a former chairman. His life and work." },
     contact: { title: "Contact — Komol Bhai's campaign team", description: "Reach Komol Bhai by phone, Facebook or YouTube." },
-    slip: { title: "Voter slip — find your polling centre", description: "An easy way to find your voter number and polling centre. 21 January 2027 — vote for Komol Bhai." },
+    slip: { title: "Voter slip — find your polling centre", description: "An easy way to find your voter number and polling centre. 21 January 2027 — vote for Komol Bhai{symbolVoteEn}." },
     privacy: { title: "Privacy — Komol Bhai's website", description: "What information this website keeps, and why — in plain words." },
   },
   privacy: {
@@ -376,8 +376,9 @@ const en: Dictionary = {
     speechLabel: "Komol's speech",
     kenoTitle: "Why Komol?",
     union: "6 No. Rajganj Union Parishad",
+    symbolCaption: "{symbolNameEn}",
     voteDate: "Vote: 21 January 2027",
-    komolCaption: "Foysal Inam Komol — Chairman Candidate, 6 No. Rajganj Union Parishad. Vote for Komol on 21 January 2027.",
+    komolCaption: "Foysal Inam Komol — Chairman Candidate, 6 No. Rajganj Union Parishad. Vote for Komol{symbolVoteEn} on 21 January 2027.",
     supporterCaption: "Why I want Komol Bhai — tell us yours:",
     shareTo: "Share to",
     facebook: "Facebook",

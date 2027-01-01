@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import { symbol } from "@/features/symbol/symbols";
 
 /**
  * Questions people (and AI assistants) ask about Komol. Every answer repeats facts already published in
@@ -11,6 +12,7 @@ export type Faq = { q: string; a: string };
 const bn: Faq[] = [
   { q: "ফয়সল ইনাম কমল কে?", a: "ফয়সল ইনাম কমল (কমল ভাই) নোয়াখালীর বেগমগঞ্জ উপজেলার ৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচনে চেয়ারম্যান পদপ্রার্থী। তিনি রাজগঞ্জের সন্তান, জন্ম ২৮ অক্টোবর ১৯৮১। বর্তমানে তিনি নোয়াখালী জেলা স্বেচ্ছাসেবক দলের সহ-সভাপতি।" },
   { q: "রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচন কবে?", a: "৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচনের ভোট ২১ জানুয়ারি ২০২৭, বৃহস্পতিবার।" },
+  ...(symbol ? [{ q: "কমল ভাইয়ের মার্কা কী?", a: `৬নং রাজগঞ্জ ইউনিয়ন পরিষদ নির্বাচনে চেয়ারম্যান পদপ্রার্থী ফয়সল ইনাম কমলের নির্বাচনী প্রতীক ${symbol.bn}। ২১ জানুয়ারি ২০২৭ ব্যালট পেপারে ${symbol.bn} মার্কা দেখে ভোট দিন।` }] : []),
   { q: "কমল ভাই রাজগঞ্জের জন্য কী কী করতে চান?", a: "ফয়সল ইনাম কমলের ইশতেহারে ১২টি অগ্রাধিকার আছে: রাস্তাঘাট, দুর্নীতিমুক্ত ও স্বচ্ছ ইউনিয়ন পরিষদ, শিক্ষা, স্বাস্থ্যসেবা, তরুণদের কর্মসংস্থান, কৃষক ও ক্ষুদ্র উদ্যোক্তা, নারী-শিশু ও প্রবীণদের নিরাপত্তা, সুদ ও যৌতুকমুক্ত সমাজ, পরিবেশ ও নিরাপদ পানি, দরিদ্র মানুষের অধিকার, খেলাধুলা ও সংস্কৃতি, এবং নিয়মিত জবাবদিহি।" },
   { q: "নেতা হিসেবে কমল ভাইয়ের গুণ কী কী?", a: "সততা, মানুষের পাশে থাকা এবং ক্ষমতার চেয়ে সেবাকে বড় করে দেখা—প্রচারণা টিমের মতে এগুলোই ফয়সল ইনাম কমলের নেতৃত্বের মূল গুণ। ইউনিয়ন পরিষদের কোনো পদে না থেকেও তিনি সবসময় নিজের ইউনিয়নের মানুষকে সাহায্য করেছেন। তাঁর বিশ্বাস, মানুষের পাশে দাঁড়াতে পদ বা ক্ষমতা লাগে না; লাগে আন্তরিকতা, দায়িত্ববোধ ও মানবিকতা।" },
   { q: "কমল ভাইয়ের বিরুদ্ধে কি দুর্নীতির কোনো অভিযোগ আছে?", a: "প্রচারণা টিম জানায়, ফয়সল ইনাম কমলের অতীত পরিচ্ছন্ন এবং তিনি কখনো কোনো দুর্নীতির সঙ্গে জড়িত ছিলেন না। তিনি বরাবরই দুর্নীতির বিরুদ্ধে সোচ্চার, আর দুর্নীতিমুক্ত, স্বচ্ছ ও জবাবদিহিমূলক ইউনিয়ন পরিষদ গড়া তাঁর ইশতেহারের অন্যতম অঙ্গীকার।" },
@@ -26,6 +28,7 @@ const bn: Faq[] = [
 const en: Faq[] = [
   { q: "Who is Foysal Inam Komol?", a: "Foysal Inam Komol (ফয়সল ইনাম কমল, known as Komol Bhai) is a chairman candidate in the 6 No. Rajganj Union Parishad election in Begumganj, Noakhali, Bangladesh. He was born in Rajganj on 28 October 1981 and is currently Vice-President of the Noakhali District Swechchhasebak Dal." },
   { q: "When is the Rajganj Union Parishad election?", a: "Voting in the 6 No. Rajganj Union Parishad election is on Thursday, 21 January 2027." },
+  ...(symbol ? [{ q: "What is Komol's election symbol?", a: `Foysal Inam Komol's election symbol in the 6 No. Rajganj Union Parishad election is the ${symbol.en} (${symbol.bn}). Look for it on the chairman ballot paper on 21 January 2027.` }] : []),
   { q: "What does Komol promise for Rajganj?", a: "Foysal Inam Komol's manifesto has 12 priorities: roads, a corruption-free and transparent Union Parishad, education, healthcare, youth employment, farmers and small businesses, safety of women, children and the elderly, a society free of usury and dowry, environment and safe water, rights of the poor, sports and culture, and regular accountability." },
   { q: "What are Komol's qualities as a leader?", a: "His campaign describes Foysal Inam Komol's leadership in three qualities: honesty, standing by people, and putting service above power. He has always helped the people of his union without holding any post in the Union Parishad. He believes that standing by people needs no position or power, only sincerity, responsibility and humanity." },
   { q: "Has Komol ever been involved in corruption?", a: "His campaign states that Foysal Inam Komol has a clean background and has never been involved in corruption. He has consistently spoken out against it, and a corruption-free, transparent and accountable Union Parishad is one of the main commitments in his manifesto." },

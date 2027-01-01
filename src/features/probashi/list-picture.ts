@@ -7,6 +7,7 @@ import { CARD_H, CARD_W as W, loadFonts, loadImage, readFonts, type Ctx, type Fo
 import { wrapText } from "@/features/photocard/layout";
 import { imgUrl } from "@/features/komol-posts/types";
 import { loadSlipFonts, text } from "@/features/voter-slip/slip-card";
+import { drawSymbolPlate, loadSymbolArt } from "@/features/symbol/canvas";
 import { site, toBnDigits } from "@/lib/site";
 import { countryName, flagUrl } from "./countries";
 import type { Signature } from "./types";
@@ -27,9 +28,10 @@ export async function drawListPicture(people: Signature[]): Promise<HTMLCanvasEl
   const H = Math.round(CARD_H - (PER_PICTURE - people.length) * (ROW_H + GAP));
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d")!;
-  const [own, komol, rows] = await Promise.all([
+  const [own, komol, symbolArt, rows] = await Promise.all([
     loadSlipFonts(),
     loadImage("/img/komol-shirt-lg.webp").catch(() => null),
+    loadSymbolArt(),
     Promise.all(people.map(async (p) => ({
       p,
       // A photo that fails to load must stop the export, not leave a gap in a picture that gets published.
@@ -42,13 +44,13 @@ export async function drawListPicture(people: Signature[]): Promise<HTMLCanvasEl
   if (!own) await loadFonts(f, Object.values(S).join("") + people.map((p) => p.name + p.message).join(""));
 
   ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
-  header(ctx, f, komol);
+  header(ctx, f, komol, symbolArt);
   rows.forEach((r, i) => person(ctx, f, r.p, r.photo, r.flag, HEAD + GAP + i * (ROW_H + GAP)));
   footer(ctx, f, H - FOOT);
   return canvas;
 }
 
-function header(ctx: Ctx, f: Fonts, komol: HTMLImageElement | null) {
+function header(ctx: Ctx, f: Fonts, komol: HTMLImageElement | null, symbolArt: HTMLImageElement | null) {
   const g = ctx.createLinearGradient(0, 0, W, HEAD);
   g.addColorStop(0, GREEN_DARK); g.addColorStop(1, GREEN);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, HEAD);
@@ -59,7 +61,8 @@ function header(ctx: Ctx, f: Fonts, komol: HTMLImageElement | null) {
     ctx.drawImage(komol, W - w - 24, 14, w, h);
     ctx.restore();
   }
-  const w = W - 2 * M - 270;
+  drawSymbolPlate(ctx, symbolArt, { x: W - 250 - 24 - 176, y: 32, w: 176, h: 150, family: f.display });
+  const w = W - 2 * M - (symbolArt ? 440 : 270);
   text(ctx, S.title, M, 88, { family: f.display, weight: 800, max: 62, min: 40, w, color: "#ffffff" });
   text(ctx, S.sub, M, 150, { family: f.body, weight: 600, max: 30, min: 22, w, color: GOLD });
 }

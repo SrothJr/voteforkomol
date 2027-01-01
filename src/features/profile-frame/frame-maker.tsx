@@ -14,7 +14,9 @@ import { useShareUi } from "@/components/share-image-ui";
 import { installGuide } from "@/features/install/install-prompt";
 import { MovePad } from "@/features/poster/move-pad";
 import { loadSource } from "@/features/poster/vision";
-import { clampView, defaultFrame, drawFrame, frameAsset, frameRows, holeOf, makeBackdrop, SIZE, startView, type FrameId, type View } from "./frames";
+import { loadSymbolArt } from "@/features/symbol/canvas";
+import { DiscOverlay } from "@/features/symbol/symbol-ui";
+import { clampView, defaultFrame, drawFrame, frameAsset, frameRows, holeOf, makeBackdrop, SIZE, startView, symbolSpots, type FrameId, type View } from "./frames";
 
 const images = new Map<string, Promise<HTMLImageElement>>();
 function cachedImage(src: string) {
@@ -51,8 +53,8 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([cachedImage(frameAsset(frame)), cachedImage("/img/silhouette.svg")]).then(([img, sil]) => {
-      if (!cancelled && canvasRef.current) drawFrame(canvasRef.current, img, photo && { ...photo, view, hole: holeOf(frame) }, sil);
+    Promise.all([cachedImage(frameAsset(frame)), cachedImage("/img/silhouette.svg"), loadSymbolArt()]).then(([img, sil, art]) => {
+      if (!cancelled && canvasRef.current) drawFrame(canvasRef.current, img, photo && { ...photo, view, hole: holeOf(frame) }, sil, { art, id: frame });
     }).catch((err) => { console.error(err); });
     return () => { cancelled = true; };
   }, [frame, photo, view]);
@@ -208,6 +210,7 @@ export function FrameMaker({ t, p, lang }: { t: Dictionary["frame"]; p: Dictiona
                     className={clsx("relative aspect-square rounded-full transition", id === frame ? "ring-3 ring-brand ring-offset-2" : "ring-1 ring-line")}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={frameAsset(id, true)} alt="" width={90} height={90} className="block size-full rounded-full bg-chip object-cover" />
+                    <DiscOverlay {...symbolSpots[id]} size={SIZE} />
                     {id === frame && <CircleCheck className="absolute -top-1 -right-1 size-6 rounded-full bg-white text-brand" aria-hidden />}
                   </button>
                 ))}

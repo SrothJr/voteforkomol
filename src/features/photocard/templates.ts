@@ -6,6 +6,8 @@
 
 import { fitText, type FitResult } from "./layout";
 import { CARD_H, CARD_W, circleImage, clipLine, fitLine, loadFonts, loadImage, readFonts, ring, type Ctx, type Fonts } from "./canvas-kit";
+import { drawSymbolPlate, loadSymbolArt } from "@/features/symbol/canvas";
+import type { PlateSpec } from "@/features/symbol/symbols";
 import type { CardStrings, KomolCard, SupporterCard } from "./compose";
 import type { SupporterTemplateId, TemplateId } from "./template-list";
 
@@ -17,7 +19,7 @@ const RED = "#d5121e";
 const NAVY = "#0b1f4b";
 
 type CardFonts = Fonts & { headline: string; serif: string };
-type Assets = { f: CardFonts; cutout: HTMLImageElement | null; avatar: HTMLImageElement | null; photo: HTMLImageElement | null };
+type Assets = { f: CardFonts; cutout: HTMLImageElement | null; avatar: HTMLImageElement | null; photo: HTMLImageElement | null; symbol: HTMLImageElement | null };
 type Box = { x: number; y: number; w: number; h: number };
 /** Draws the card; returns true when the message was cut with "…". */
 type Draw = (ctx: Ctx, c: KomolCard, s: CardStrings, a: Assets) => boolean;
@@ -243,10 +245,14 @@ function footer(ctx: Ctx, s: CardStrings, f: CardFonts, o: { h: number; bg?: str
   line(ctx, s.url, W - 60, mid, { family: f.body, weight: 600, max: 28, min: 20, w: 430, color: o.url, align: "right" });
 }
 
+const plate = (ctx: Ctx, img: HTMLImageElement | null, s: CardStrings, f: CardFonts, p: PlateSpec) =>
+  drawSymbolPlate(ctx, img, { ...p, family: f.display, caption: s.symbolCaption });
+
 // ---------- designs ----------
+// `symbol` = the election symbol's picture, null while there is none: the texts then use the full width.
 
 /** News style: big portrait fading into navy, centred two-colour headline. */
-const news: Draw = (ctx, c, s, { f, cutout }) => {
+const news: Draw = (ctx, c, s, { f, cutout, symbol }) => {
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.headline}`, max: 112, lineHeight: 1.34 };
   const L = pickLayout(ctx, c.text, q, [
     { box: { x: 70, y: 690, w: 940, h: 345 }, ph: 860, fade: 470 },
@@ -261,14 +267,15 @@ const news: Draw = (ctx, c, s, { f, cutout }) => {
   drawQuote(ctx, c.text, L.fit, L.box, q, { color: "#fff", lead: GOLD, align: "center" });
   ctx.fillStyle = RED; ctx.fillRect(W / 2 - 70, 1050, 140, 6);
   line(ctx, s.candidateName, W / 2, 1122, { family: f.display, weight: 800, max: 58, min: 38, w: 900, color: GOLD, align: "center" });
-  line(ctx, roleLine(s), W / 2, 1178, { family: f.body, weight: 600, max: 31, min: 22, w: 900, color: "#dfe8fb", align: "center" });
+  line(ctx, roleLine(s), W / 2, 1178, { family: f.body, weight: 600, max: 31, min: 20, w: symbol ? 560 : 900, color: "#dfe8fb", align: "center" });
   line(ctx, c.date, W / 2, 1223, { family: f.body, weight: 500, max: 26, min: 20, w: 600, color: "rgba(223,232,251,0.75)", align: "center" });
+  plate(ctx, symbol, s, f, { x: 850, y: 1068, w: 188, h: 164 });
   footer(ctx, s, f, { h: 96, bg: GOLD, date: NAVY, url: NAVY });
   return L.fit.truncated;
 };
 
 /** Campaign green with gold ribbon, Komol bottom-right. */
-const emerald: Draw = (ctx, c, s, { f, cutout }) => {
+const emerald: Draw = (ctx, c, s, { f, cutout, symbol }) => {
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.display}`, max: 112, lineHeight: 1.36 };
   const L = pickLayout(ctx, c.text, q, [
     { box: { x: 80, y: 260, w: 920, h: 390 }, ph: 640 },
@@ -287,6 +294,7 @@ const emerald: Draw = (ctx, c, s, { f, cutout }) => {
   const g = ctx.createLinearGradient(0, 0, W, 0);
   g.addColorStop(0, "#ffdf5e"); g.addColorStop(1, "#f2b100");
   wave(ctx, 1196, 26, g);
+  plate(ctx, symbol, s, f, { x: 800, y: 56, w: 210, h: 180 });
   const w = 490;
   line(ctx, s.candidateName, 80, 1010, { family: f.display, weight: 800, max: 66, min: 36, w, color: GOLD });
   line(ctx, s.role, 80, 1074, { family: f.body, weight: 600, max: 38, min: 26, w, color: "#fff" });
@@ -296,7 +304,7 @@ const emerald: Draw = (ctx, c, s, { f, cutout }) => {
 };
 
 /** Bright yellow, Komol as a white-edged sticker: the easiest to spot in a feed. */
-const sun: Draw = (ctx, c, s, { f, cutout }) => {
+const sun: Draw = (ctx, c, s, { f, cutout, symbol }) => {
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.headline}`, max: 112, lineHeight: 1.32 };
   const L = pickLayout(ctx, c.text, q, [
     { box: { x: 70, y: 190, w: 940, h: 430 }, ph: 640 },
@@ -309,6 +317,7 @@ const sun: Draw = (ctx, c, s, { f, cutout }) => {
   line(ctx, c.date, W - 70, 106, { family: f.body, weight: 600, max: 30, min: 20, w: 400, color: GREEN_DARK, align: "right" });
   drawQuote(ctx, c.text, L.fit, L.box, q, { color: "#08351d", lead: "#c00d18", align: "left" });
   komol(ctx, cutout, 290, H - 70, L.ph, { outline: 11 });
+  plate(ctx, symbol, s, f, L.ph > 500 ? { x: 758, y: 752, w: 262, h: 224, edge: RED } : { x: 840, y: 832, w: 180, h: 152, edge: RED });
   // name plate
   const x = 480, w = W - x;
   ctx.fillStyle = GREEN_DARK;
@@ -324,7 +333,7 @@ const sun: Draw = (ctx, c, s, { f, cutout }) => {
 };
 
 /** Flag colours: Komol in front of the red sun, message on a white panel. */
-const flag: Draw = (ctx, c, s, { f, cutout }) => {
+const flag: Draw = (ctx, c, s, { f, cutout, symbol }) => {
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.display}`, max: 112, lineHeight: 1.36 };
   const L = pickLayout(ctx, c.text, q, [
     { box: { x: 90, y: 780, w: 900, h: 400 }, top: 620 },
@@ -338,6 +347,7 @@ const flag: Draw = (ctx, c, s, { f, cutout }) => {
   komol(ctx, cutout, W / 2, L.top + (L.top > 500 ? 260 : 200), L.top + (L.top > 500 ? 225 : 170));
   label(ctx, kindLabel(c, s), 44, 44, { family: f.display, bg: GOLD, color: GREEN_DARK });
   line(ctx, c.date, W - 48, 78, { family: f.body, weight: 600, max: 28, min: 20, w: 330, color: "#fff", align: "right" });
+  plate(ctx, symbol, s, f, L.top > 500 ? { x: 822, y: 130, w: 210, h: 180 } : { x: 832, y: 122, w: 200, h: 172 });
   // white panel with the name plate on its top edge
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,0.3)"; ctx.shadowBlur = 30;
@@ -354,7 +364,7 @@ const flag: Draw = (ctx, c, s, { f, cutout }) => {
 };
 
 /** Rally red with slanted light, Komol bottom-left. */
-const red: Draw = (ctx, c, s, { f, cutout }) => {
+const red: Draw = (ctx, c, s, { f, cutout, symbol }) => {
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.headline}`, max: 112, lineHeight: 1.32 };
   const L = pickLayout(ctx, c.text, q, [
     { box: { x: 80, y: 220, w: 920, h: 420 }, ph: 650 },
@@ -367,8 +377,10 @@ const red: Draw = (ctx, c, s, { f, cutout }) => {
   }
   halftone(ctx, 0, 0, 400, "rgba(0,0,0,0.16)");
   glow(ctx, 790, 1010, 500, "255,170,60", 0.5);
-  label(ctx, kindLabel(c, s), 80, 84, { family: f.display, bg: GOLD, color: "#7a0611", size: 40 });
-  line(ctx, c.date, W - 80, 120, { family: f.body, weight: 600, max: 30, min: 20, w: 400, color: "#fff", align: "right" });
+  const lw = label(ctx, kindLabel(c, s), 80, 84, { family: f.display, bg: GOLD, color: "#7a0611", size: 40 });
+  // the symbol takes the corner, the date moves next to the label
+  line(ctx, c.date, symbol ? 80 + lw + 26 : W - 80, 120, { family: f.body, weight: 600, max: 30, min: 20, w: symbol ? 360 : 400, color: "#fff", align: symbol ? "left" : "right" });
+  plate(ctx, symbol, s, f, { x: 826, y: 40, w: 194, h: 166, strip: "#7a0611" });
   drawQuote(ctx, c.text, L.fit, L.box, q, { color: "#fff", lead: "#ffe04d", align: "left", shadow: "rgba(60,0,5,0.5)" });
   komol(ctx, cutout, 800, H - 70, L.ph);
   ctx.fillStyle = GOLD; ctx.fillRect(80, 944, 10, 190);
@@ -381,7 +393,7 @@ const red: Draw = (ctx, c, s, { f, cutout }) => {
 };
 
 /** Calm cream page with book-style letters, for longer or more personal messages. */
-const paper: Draw = (ctx, c, s, { f, avatar }) => {
+const paper: Draw = (ctx, c, s, { f, avatar, symbol }) => {
   const q: QuoteStyle = { font: (n) => `400 ${n}px ${f.serif}`, max: 112, lineHeight: 1.44 };
   const box = { x: 120, y: 300, w: 840, h: 560 };
   const fit = fitIn(ctx, c.text, box, q);
@@ -392,20 +404,21 @@ const paper: Draw = (ctx, c, s, { f, avatar }) => {
   quoteMark(ctx, W / 2 - 66, 100, 130, GREEN);
   line(ctx, `${kindLabel(c, s)} · ${c.date}`, W / 2, 252, { family: f.body, weight: 600, max: 32, min: 22, w: 800, color: "#8a6a10", align: "center" });
   drawQuote(ctx, c.text, fit, box, q, { color: "#1f2a22", lead: GREEN, align: "center" });
-  const cx = 250, cy = 1040, d = 230;
+  const cx = 250, cy = 1040, d = 230, w = symbol ? 380 : 560;
   ctx.fillStyle = "#c9a227"; ctx.fillRect(120, 890, W - 240, 2);
   if (avatar) circleImage(ctx, avatar, cx, cy, d);
   ring(ctx, cx, cy, d + 12, GREEN, 8);
-  line(ctx, s.candidateName, 410, 1000, { family: f.display, weight: 800, max: 66, min: 38, w: 560, color: GREEN });
-  line(ctx, s.role, 410, 1064, { family: f.body, weight: 600, max: 37, min: 26, w: 560, color: "#1f2a22" });
-  line(ctx, s.union, 410, 1114, { family: f.body, weight: 500, max: 32, min: 22, w: 560, color: "#4c574f" });
+  line(ctx, s.candidateName, 410, 1000, { family: f.display, weight: 800, max: 66, min: 36, w, color: GREEN });
+  line(ctx, s.role, 410, 1064, { family: f.body, weight: 600, max: 37, min: 24, w, color: "#1f2a22" });
+  line(ctx, s.union, 410, 1114, { family: f.body, weight: 500, max: 32, min: 20, w, color: "#4c574f" });
+  plate(ctx, symbol, s, f, { x: 806, y: 944, w: 190, h: 176, edge: "#c9a227", strip: GREEN });
   footer(ctx, s, f, { h: 110, bg: GREEN, date: GOLD, url: "#fff" });
   return fit.truncated;
 };
 
 /** The post's own picture on top, message below. */
 const photo: Draw = (ctx, c, s, a) => {
-  const { f } = a;
+  const { f, symbol } = a;
   if (!a.photo) return news(ctx, c, s, a); // picture failed to load
   const q: QuoteStyle = { font: (n) => `700 ${n}px ${f.headline}`, max: 112, lineHeight: 1.34 };
   const L = pickLayout(ctx, c.text, q, [
@@ -420,9 +433,12 @@ const photo: Draw = (ctx, c, s, a) => {
   const cx = 140, cy = 1150, d = 150;
   if (a.avatar) circleImage(ctx, a.avatar, cx, cy, d);
   ring(ctx, cx, cy, d + 8, GOLD, 6);
-  line(ctx, s.candidateName, 245, 1116, { family: f.display, weight: 800, max: 54, min: 34, w: 500, color: GOLD });
-  line(ctx, roleLine(s), 245, 1176, { family: f.body, weight: 600, max: 31, min: 21, w: 770, color: "#fff" });
-  line(ctx, c.date, W - 60, 1116, { family: f.body, weight: 500, max: 27, min: 18, w: 250, color: "rgba(255,255,255,0.85)", align: "right" });
+  const dateColor = "rgba(255,255,255,0.85)";
+  line(ctx, s.candidateName, 245, symbol ? 1100 : 1116, { family: f.display, weight: 800, max: 54, min: 34, w: 500, color: GOLD });
+  line(ctx, roleLine(s), 245, symbol ? 1157 : 1176, { family: f.body, weight: 600, max: 31, min: 19, w: symbol ? 565 : 770, color: "#fff" });
+  if (symbol) line(ctx, c.date, 245, 1204, { family: f.body, weight: 500, max: 26, min: 18, w: 565, color: dateColor });
+  else line(ctx, c.date, W - 60, 1116, { family: f.body, weight: 500, max: 27, min: 18, w: 250, color: dateColor, align: "right" });
+  plate(ctx, symbol, s, f, { x: 836, y: 1068, w: 190, h: 164 });
   footer(ctx, s, f, { h: 100, bg: GOLD, date: GREEN_DARK, url: GREEN_DARK });
   return L.fit.truncated;
 };
@@ -446,11 +462,11 @@ function cardFonts(): CardFonts {
 export async function drawKomolCard(ctx: Ctx, c: KomolCard, s: CardStrings): Promise<boolean> {
   const f = cardFonts();
   const { draw, face } = designs[c.template];
-  const [cutout, avatar, picture] = await Promise.all([
-    opt("/img/komol-cutout.webp"), opt("/img/komol-avatar.webp"), opt(c.template === "photo" ? c.photo : null),
+  const [cutout, avatar, picture, symbol] = await Promise.all([
+    opt("/img/komol-cutout.webp"), opt("/img/komol-avatar.webp"), opt(c.template === "photo" ? c.photo : null), loadSymbolArt(),
     loadFonts(f, c.text + s.candidateName), face && loadFace(face),
   ]);
-  return draw(ctx, c, s, { f, cutout, avatar, photo: picture });
+  return draw(ctx, c, s, { f, cutout, avatar, photo: picture, symbol });
 }
 
 // ---------- supporters' posts (কেন কমল?) ----------
@@ -547,8 +563,8 @@ const supporterThemes: Record<SupporterTemplateId, SupporterTheme> = {
 
 export async function drawSupporterCard(ctx: Ctx, c: SupporterCard, s: CardStrings): Promise<boolean> {
   const f = cardFonts(), t = supporterThemes[c.template];
-  const [cutout, picture] = await Promise.all([
-    opt("/img/komol-cutout.webp"), opt(c.photo), loadFonts(f, c.text + c.name + s.candidateName), t.face && loadFace(t.face),
+  const [cutout, picture, symbol] = await Promise.all([
+    opt("/img/komol-cutout.webp"), opt(c.photo), loadSymbolArt(), loadFonts(f, c.text + c.name + s.candidateName), t.face && loadFace(t.face),
   ]);
   t.paint(ctx);
   label(ctx, s.supporterLabel, 72, 70, { family: f.display, ...t.label });
@@ -581,9 +597,17 @@ export async function drawSupporterCard(ctx: Ctx, c: SupporterCard, s: CardStrin
   // campaign band, Komol standing in front of it
   ctx.fillStyle = t.band.bg; ctx.fillRect(0, BAND, W, H - BAND);
   komol(ctx, cutout, 885, H - FOOT, 440, { outline: t.outline });
-  const w = 610;
-  line(ctx, s.candidateName, 72, 1128, { family: f.display, weight: 800, max: 60, min: 36, w, color: t.band.name });
-  line(ctx, roleLine(s), 72, 1192, { family: f.body, weight: 600, max: 32, min: 21, w, color: t.band.text });
+  if (symbol) { // symbol first, Komol's details in three short lines beside it
+    plate(ctx, symbol, s, f, { x: 60, y: BAND + 14, w: 190, h: 160 });
+    const x = 276, w = 420;
+    line(ctx, s.candidateName, x, 1108, { family: f.display, weight: 800, max: 56, min: 34, w, color: t.band.name });
+    line(ctx, s.role, x, 1164, { family: f.body, weight: 600, max: 32, min: 21, w, color: t.band.text });
+    line(ctx, s.union, x, 1210, { family: f.body, weight: 500, max: 28, min: 20, w, color: t.band.text });
+  } else {
+    const w = 610;
+    line(ctx, s.candidateName, 72, 1128, { family: f.display, weight: 800, max: 60, min: 36, w, color: t.band.name });
+    line(ctx, roleLine(s), 72, 1192, { family: f.body, weight: 600, max: 32, min: 21, w, color: t.band.text });
+  }
   footer(ctx, s, f, { h: FOOT, ...t.foot });
   return fit.truncated;
 }

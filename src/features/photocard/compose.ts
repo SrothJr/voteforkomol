@@ -10,6 +10,8 @@ import type { SupporterTemplateId, TemplateId } from "./template-list";
 export type CardStrings = {
   candidateName: string; role: string; union: string; voteDate: string; url: string;
   supporterLabel: string; komolLabel: string; speechLabel: string; kenoTitle: string;
+  /** Name under the election symbol, e.g. "মোটরসাইকেল মার্কা" (only drawn when a symbol is set). */
+  symbolCaption: string;
 };
 export type KomolCard = { kind: "komol"; text: string; speech: boolean; date: string; photo: string | null; template: TemplateId };
 export type SupporterCard = { kind: "supporter"; text: string; name: string; meta: string; photo: string | null; template: SupporterTemplateId };

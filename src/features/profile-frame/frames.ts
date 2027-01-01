@@ -1,3 +1,5 @@
+import { drawSymbolDisc } from "@/features/symbol/canvas";
+
 /**
  * Profile picture frames: transparent 1080×1080 overlays rendered from the private design/templates/profile-frame.html
  * (f1–f4: a ring with a round hole) and profile-frame-2.html (f5–f8: the photo fills the square, the design covers
@@ -15,6 +17,14 @@ export const defaultFrame: FrameId = frameRows[0][0];
 /** Photo size at zoom 1 for a frame (the photo just covers this square, centred). */
 export const holeOf = (id: FrameId) => (["f1", "f2", "f3", "f4"].includes(id) ? HOLE : SIZE);
 export const frameAsset = (id: FrameId, thumb = false) => `/frames/${id}${thumb ? "-thumb" : ""}.webp`;
+
+/** Where the election symbol's round badge sits (drawn live over the frame, inside Facebook's circle). */
+export const symbolSpots: Record<FrameId, { cx: number; cy: number; r: number; edge?: string }> = {
+  f1: { cx: 920, cy: 492, r: 108, edge: "#ffd400" }, f2: { cx: 900, cy: 470, r: 118, edge: "#ffffff" },
+  f3: { cx: 160, cy: 492, r: 108, edge: "#ffd400" }, f4: { cx: 920, cy: 492, r: 108, edge: "#0a7a35" },
+  f5: { cx: 848, cy: 640, r: 118, edge: "#ffd54a" }, f6: { cx: 812, cy: 790, r: 138, edge: "#ffd54a" },
+  f7: { cx: 858, cy: 690, r: 118, edge: "#f2c94c" }, f8: { cx: 268, cy: 618, r: 118, edge: "#ffd54a" },
+};
 
 export type View = { zoom: number; dx: number; dy: number }; // offset of the photo's centre from the frame's centre, in frame pixels
 export const MIN_ZOOM = 0.6, MAX_ZOOM = 5;
@@ -50,7 +60,8 @@ export function makeBackdrop(src: HTMLCanvasElement) {
   return c;
 }
 
-export function drawFrame(canvas: HTMLCanvasElement, frame: HTMLImageElement, photo: { src: HTMLCanvasElement; backdrop: HTMLCanvasElement; view: View; hole: number } | null, silhouette: HTMLImageElement) {
+export function drawFrame(canvas: HTMLCanvasElement, frame: HTMLImageElement, photo: { src: HTMLCanvasElement; backdrop: HTMLCanvasElement; view: View; hole: number } | null, silhouette: HTMLImageElement,
+  badge: { art: HTMLImageElement | null; id: FrameId }) {
   const ctx = canvas.getContext("2d")!;
   ctx.imageSmoothingQuality = "high";
   ctx.fillStyle = "#dfe7e1";
@@ -64,4 +75,5 @@ export function drawFrame(canvas: HTMLCanvasElement, frame: HTMLImageElement, ph
     ctx.drawImage(silhouette, SIZE / 2 - 360, 130, 720, 926);
   }
   ctx.drawImage(frame, 0, 0, SIZE, SIZE);
+  drawSymbolDisc(ctx, badge.art, symbolSpots[badge.id]);
 }
